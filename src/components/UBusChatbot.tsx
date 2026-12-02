@@ -83,7 +83,7 @@ export default function UBusChatbot({ theme = "dark" }: UBusChatbotProps) {
   };
 
   return (
-    <div className="fixed bottom-20 right-3 md:bottom-5 md:right-5 z-[560] select-none">
+    <div className="fixed bottom-[152px] right-3 md:bottom-5 md:right-5 z-[560] select-none">
       {isOpen && (
         <div
           className={`mb-2.5 w-80 sm:w-88 border rounded-lg shadow-2xl overflow-hidden flex flex-col animate-in fade-in slide-in-from-bottom-2 duration-150 ${

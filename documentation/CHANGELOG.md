@@ -2,6 +2,13 @@
 
 All notable changes to **UBUS V2** are documented in this file.
 
+## [2.0.8] - 2026-12-02
+
+### Changed
+- **Mobile Bottom Nav (`MobileBottomNav.tsx`)**: Renamed `Busses` tab to `Departure` and added a 2-option popup (`My Device` human icon + `Bus Near Me` bus icon) on the center Track FAB.
+- **Mobile Standard Header (`page.tsx`)**: Replaced `Track Near Me` / `Fullscreen` buttons with live `Time` & `Date` pills in minimized mode (Fullscreen remains on the map corner).
+- **Mobile Map Controls & Chatbot (`Map.tsx`, `UBusChatbot.tsx`)**: Shrunk top floating map pills on mobile, repositioned Layer Studio & Chatbot above `BottomBusCard` to eliminate overlaps.
+
 ## [2.0.7] - 2026-12-02
 
 ### Changed

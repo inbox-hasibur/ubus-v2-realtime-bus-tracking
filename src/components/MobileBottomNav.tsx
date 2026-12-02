@@ -1,24 +1,28 @@
 "use client";
 
-import { Map, Bus, Calendar, Settings, Navigation } from "lucide-react";
+import { useState } from "react";
+import { Map, Bus, Calendar, Settings, Navigation, User } from "lucide-react";
 
 interface MobileBottomNavProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
-  onCenterTrack: () => void;
+  onTrackDevice: () => void;
+  onTrackNearestBus: () => void;
   theme?: "dark" | "light";
 }
 
 export default function MobileBottomNav({
   activeTab,
   setActiveTab,
-  onCenterTrack,
+  onTrackDevice,
+  onTrackNearestBus,
   theme = "dark",
 }: MobileBottomNavProps) {
+  const [showTrackMenu, setShowTrackMenu] = useState(false);
   const isLight = theme === "light";
 
   const itemClass = (isActive: boolean) =>
-    `flex flex-col items-center justify-center gap-0.5 py-1.5 px-2 rounded-xl transition-all active:scale-95 ${
+    `flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-lg transition-all active:scale-95 ${
       isActive
         ? isLight
           ? "text-slate-950 font-black"
@@ -39,32 +43,77 @@ export default function MobileBottomNav({
       {/* 1. Live Map */}
       <button
         type="button"
-        onClick={() => setActiveTab("dashboard")}
+        onClick={() => {
+          setShowTrackMenu(false);
+          setActiveTab("dashboard");
+        }}
         className={itemClass(activeTab === "dashboard")}
       >
         <Map className="w-5 h-5 stroke-[2.2]" />
         <span className="text-[10px] leading-none">Map</span>
       </button>
 
-      {/* 2. Bus Schedule */}
+      {/* 2. Departure Schedule */}
       <button
         type="button"
-        onClick={() => setActiveTab("schedule")}
+        onClick={() => {
+          setShowTrackMenu(false);
+          setActiveTab("schedule");
+        }}
         className={itemClass(activeTab === "schedule")}
       >
         <Bus className="w-5 h-5 stroke-[2.2]" />
-        <span className="text-[10px] leading-none">Buses</span>
+        <span className="text-[10px] leading-none">Departure</span>
       </button>
 
-      {/* 3. Center Raised Track FAB */}
-      <div className="flex items-center justify-center">
+      {/* 3. Center Raised Track FAB with 2-option popup (My Device / Bus Near Me) */}
+      <div className="relative flex items-center justify-center">
+        {showTrackMenu && (
+          <div className="absolute -top-24 left-1/2 -translate-x-1/2 flex items-center gap-3 z-[600] animate-in fade-in slide-in-from-bottom-2 duration-150">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab("dashboard");
+                onTrackDevice();
+                setShowTrackMenu(false);
+              }}
+              className={`flex flex-col items-center gap-1 px-3 py-2 rounded-lg border shadow-xl active:scale-95 transition-all ${
+                isLight
+                  ? "bg-white border-slate-200 text-slate-900"
+                  : "bg-[#161916] border-[#262a25] text-white"
+              }`}
+            >
+              <div className="w-7 h-7 rounded-full bg-blue-500/15 text-blue-500 flex items-center justify-center">
+                <User className="w-4 h-4" />
+              </div>
+              <span className="text-[9px] font-black whitespace-nowrap">My Device</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab("dashboard");
+                onTrackNearestBus();
+                setShowTrackMenu(false);
+              }}
+              className={`flex flex-col items-center gap-1 px-3 py-2 rounded-lg border shadow-xl active:scale-95 transition-all ${
+                isLight
+                  ? "bg-white border-slate-200 text-slate-900"
+                  : "bg-[#161916] border-[#262a25] text-white"
+              }`}
+            >
+              <div className="w-7 h-7 rounded-full bg-[#facc15]/20 text-[#facc15] flex items-center justify-center">
+                <Bus className="w-4 h-4" />
+              </div>
+              <span className="text-[9px] font-black whitespace-nowrap">Bus Near Me</span>
+            </button>
+          </div>
+        )}
+
         <button
           type="button"
-          onClick={() => {
-            setActiveTab("dashboard");
-            onCenterTrack();
-          }}
-          title="Track Near Me"
+          onClick={() => setShowTrackMenu((prev) => !prev)}
+          title="Track Device or Nearest Bus"
           className={`-mt-6 w-12 h-12 rounded-full bg-gradient-to-tr from-[#eab308] to-[#facc15] text-black flex items-center justify-center shadow-lg shadow-yellow-500/30 border-4 active:scale-95 transition-transform ${
             isLight ? "border-white" : "border-[#121411]"
           }`}
@@ -76,7 +125,10 @@ export default function MobileBottomNav({
       {/* 4. Class Schedule */}
       <button
         type="button"
-        onClick={() => setActiveTab("class")}
+        onClick={() => {
+          setShowTrackMenu(false);
+          setActiveTab("class");
+        }}
         className={itemClass(activeTab === "class")}
       >
         <Calendar className="w-5 h-5 stroke-[2.2]" />
@@ -86,7 +138,10 @@ export default function MobileBottomNav({
       {/* 5. Settings */}
       <button
         type="button"
-        onClick={() => setActiveTab("settings")}
+        onClick={() => {
+          setShowTrackMenu(false);
+          setActiveTab("settings");
+        }}
         className={itemClass(activeTab === "settings")}
       >
         <Settings className="w-5 h-5 stroke-[2.2]" />

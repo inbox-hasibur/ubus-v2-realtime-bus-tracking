@@ -25,7 +25,7 @@ import {
   KnownStop 
 } from "@/lib/routing";
 import { BusLocationItem } from "@/components/Map";
-import { SlidersHorizontal, Bus, Bell, Maximize2, Minimize2, Navigation } from "lucide-react";
+import { SlidersHorizontal, Bus, Bell, Maximize2, Minimize2, Clock, Calendar } from "lucide-react";
 
 const MapView = dynamic(() => import("@/components/Map"), { 
   ssr: false,
@@ -106,6 +106,21 @@ export default function App() {
     window.addEventListener("user-location", handler);
     return () => window.removeEventListener("user-location", handler);
   }, []);
+
+  // Live time & date for mobile standard header
+  const [mobileNow, setMobileNow] = useState<Date>(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setMobileNow(new Date()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+  const mobileTime = mobileNow.toLocaleTimeString("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
+  const mobileDate = mobileNow
+    .toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
+    .toUpperCase();
 
   // Sync theme for desktop wrapper and footer
   const [appTheme, setAppTheme] = useState<"dark" | "light">(() => {
@@ -461,32 +476,26 @@ export default function App() {
                         }`
                   }
                 >
-                  {/* Top Quick Action Bar (Standard Mode) */}
+                  {/* Top Time, Date & Quick Actions (Standard Mode) */}
                   {!isMobileFullscreenMap && (
                     <div className="flex items-center justify-between gap-2 shrink-0">
                       <div className="flex items-center gap-1.5">
-                        <button
-                          onClick={handleUseMyLocation}
-                          className={`text-[11px] font-black px-2.5 py-1.5 rounded-lg flex items-center gap-1 shadow-sm active:scale-95 transition-all ${
-                            appTheme === "light"
-                              ? "bg-[#1a1a1a] text-white"
-                              : "bg-[#facc15] text-black"
-                          }`}
-                        >
-                          <Navigation className="w-3 h-3 stroke-[2.5]" />
-                          <span>Track Near Me</span>
-                        </button>
-                        <button
-                          onClick={() => setIsMobileFullscreenMap(true)}
-                          className={`text-[11px] font-bold px-2.5 py-1.5 rounded-lg border flex items-center gap-1 active:scale-95 transition-all ${
-                            appTheme === "light"
-                              ? "bg-white border-slate-200 text-slate-800"
-                              : "bg-[#1c201a] border-[#2c3327] text-slate-200"
-                          }`}
-                        >
-                          <Maximize2 className="w-3 h-3 text-[#facc15]" />
-                          <span>Fullscreen</span>
-                        </button>
+                        <div className={`text-[11px] font-bold px-2.5 py-1.5 rounded-lg border flex items-center gap-1 ${
+                          appTheme === "light"
+                            ? "bg-white border-slate-200 text-slate-800"
+                            : "bg-[#1c201a] border-[#2c3327] text-slate-200"
+                        }`}>
+                          <Clock className="w-3 h-3 text-[#facc15]" />
+                          <span>{mobileTime}</span>
+                        </div>
+                        <div className={`text-[11px] font-bold px-2.5 py-1.5 rounded-lg border flex items-center gap-1 ${
+                          appTheme === "light"
+                            ? "bg-white border-slate-200 text-slate-800"
+                            : "bg-[#1c201a] border-[#2c3327] text-slate-200"
+                        }`}>
+                          <Calendar className="w-3 h-3 text-slate-400" />
+                          <span>{mobileDate}</span>
+                        </div>
                       </div>
 
                       <div className="flex items-center gap-1.5">
@@ -657,7 +666,8 @@ export default function App() {
       <MobileBottomNav
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        onCenterTrack={handleUseMyLocation}
+        onTrackDevice={handleUseMyLocation}
+        onTrackNearestBus={handleStartNavigation}
         theme={appTheme}
       />
 

@@ -29,6 +29,7 @@
 - [x] Mobile standard unobstructed map view + desktop-aligned controls & fullscreen mode (`page.tsx`, `Map.tsx`)
 - [x] Persistent mobile `MapView` (`ResizeObserver`), 1-row minimized `BottomBusCard`, and `z-[600]` `RightPanel` overlap fix
 - [x] Theme-yellow rounded bus markers, bus-stand icon-only pins, and Bus 19 Abdullahpur default
+- [x] Mobile live Time/Date header, `Departure` tab, dual `My Device`/`Bus Near Me` Track FAB, and compact mobile map pills
 
 ## Sprint 4 — Next Up (Pending)
 - [ ] Hydrate `BusSchedule.tsx` directly from Supabase `routes` table instead of `DEFAULT_BUS_ROUTES` fallback
