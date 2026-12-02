@@ -48,17 +48,23 @@ export default function MobileBottomNav({
 
   return (
     <>
-      {/* Backdrop to dismiss floating rounded track options */}
+      {/* Transparent click-outside layer (NO blur) */}
       {showTrackMenu && (
         <div
           onClick={() => setShowTrackMenu(false)}
-          className="md:hidden fixed inset-0 z-[655] bg-black/20 backdrop-blur-[1px]"
+          className="md:hidden fixed inset-0 z-[655]"
         />
       )}
 
-      {/* Floating Rounded Dual Track Options (My Device & Bus Near Me) */}
+      {/* Sleek Kidney-Bean / Curved Pill Dual Track Dock */}
       {showTrackMenu && (
-        <div className="md:hidden fixed bottom-[72px] left-1/2 -translate-x-1/2 z-[660] flex items-center gap-4 animate-in fade-in slide-in-from-bottom-2 duration-150">
+        <div
+          className={`md:hidden fixed bottom-[68px] left-1/2 -translate-x-1/2 z-[660] flex items-center gap-5 px-4 py-2 rounded-[28px] border shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-150 ${
+            isLight
+              ? "bg-white border-slate-200 text-slate-900 shadow-slate-900/15"
+              : "bg-[#161916] border-[#2f352d] text-white shadow-black/60"
+          }`}
+        >
           <button
             type="button"
             onClick={() => {
@@ -66,21 +72,15 @@ export default function MobileBottomNav({
               onTrackDevice();
               setShowTrackMenu(false);
             }}
-            className="flex flex-col items-center gap-1 active:scale-95 transition-transform"
+            className="flex items-center gap-1.5 px-2 py-1 rounded-full active:scale-95 transition-transform"
           >
-            <div className={`w-12 h-12 rounded-full border-2 shadow-xl flex items-center justify-center ${
-              isLight
-                ? "bg-white border-blue-500 text-blue-600"
-                : "bg-[#161916] border-blue-400 text-blue-400"
-            }`}>
-              <User className="w-5 h-5 stroke-[2.4]" />
+            <div className="w-8 h-8 rounded-full bg-blue-500/15 text-blue-500 flex items-center justify-center">
+              <User className="w-4 h-4 stroke-[2.4]" />
             </div>
-            <span className={`text-[9px] font-black px-2 py-0.5 rounded-full shadow ${
-              isLight ? "bg-white text-slate-900" : "bg-[#161916] text-white"
-            }`}>
-              My Device
-            </span>
+            <span className="text-[10px] font-black whitespace-nowrap">My Device</span>
           </button>
+
+          <div className={`w-px h-6 ${isLight ? "bg-slate-200" : "bg-[#262a25]"}`} />
 
           <button
             type="button"
@@ -89,20 +89,12 @@ export default function MobileBottomNav({
               onTrackNearestBus();
               setShowTrackMenu(false);
             }}
-            className="flex flex-col items-center gap-1 active:scale-95 transition-transform"
+            className="flex items-center gap-1.5 px-2 py-1 rounded-full active:scale-95 transition-transform"
           >
-            <div className={`w-12 h-12 rounded-full border-2 shadow-xl flex items-center justify-center ${
-              isLight
-                ? "bg-white border-amber-500 text-amber-600"
-                : "bg-[#161916] border-[#facc15] text-[#facc15]"
-            }`}>
-              <Bus className="w-5 h-5 stroke-[2.4]" />
+            <div className="w-8 h-8 rounded-full bg-[#facc15]/20 text-[#facc15] flex items-center justify-center">
+              <Bus className="w-4 h-4 stroke-[2.4]" />
             </div>
-            <span className={`text-[9px] font-black px-2 py-0.5 rounded-full shadow ${
-              isLight ? "bg-white text-slate-900" : "bg-[#161916] text-white"
-            }`}>
-              Bus Near Me
-            </span>
+            <span className="text-[10px] font-black whitespace-nowrap">Bus Near Me</span>
           </button>
         </div>
       )}

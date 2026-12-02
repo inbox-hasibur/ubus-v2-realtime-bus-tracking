@@ -2,6 +2,12 @@
 
 All notable changes to **UBUS V2** are documented in this file.
 
+## [2.0.10] - 2026-12-02
+
+### Fixed
+- **Mobile Viewport Height Collapse (`page.tsx`)**: Replaced `flex-1` mobile wrapper with explicit `fixed inset-x-0 top-[53px] bottom-[60px] z-10` so the map, top Time/Date/Notify/Settings bar, `LocationSearchBar`, and `BottomBusCard` always render at full viewport height.
+- **Kidney-Bean Track Pill (`MobileBottomNav.tsx`)**: Removed background blur/dimming and unified `My Device` + `Bus Near Me` into a sleek `rounded-[28px]` pill dock above the center Track button.
+
 ## [2.0.9] - 2026-12-02
 
 ### Changed

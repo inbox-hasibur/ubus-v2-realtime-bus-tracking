@@ -31,6 +31,7 @@
 - [x] Theme-yellow rounded bus markers, bus-stand icon-only pins, and Bus 19 Abdullahpur default
 - [x] Mobile live Time/Date header, `Departure` tab, dual `My Device`/`Bus Near Me` Track FAB, and compact mobile map pills
 - [x] Unified always-maximized mobile map, icon-only right-stack Layer Studio, draggable `UBusChatbot`, and `z-[700]`+ drawers/modals
+- [x] Fixed `fixed inset-x-0 top-[53px] bottom-[60px]` mobile map bounds and non-blurred kidney-bean Track dock
 
 ## Sprint 4 — Next Up (Pending)
 - [ ] Hydrate `BusSchedule.tsx` directly from Supabase `routes` table instead of `DEFAULT_BUS_ROUTES` fallback

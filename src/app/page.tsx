@@ -459,18 +459,17 @@ export default function App() {
             </div>
 
             {/* ========================================================
-                B. MOBILE VIEWPORT (md:hidden) -> Standard & Fullscreen Map + Bottom Nav
+                B. MOBILE VIEWPORT (md:hidden) -> Always-Maximized Map + Bottom Nav
                ======================================================== */}
-            <div className="flex md:hidden flex-col flex-1 h-[calc(100dvh-53px)] overflow-hidden">
-              <div className="flex-1 min-h-0 relative overflow-hidden">
+            <div className="md:hidden fixed inset-x-0 top-[53px] bottom-[60px] z-10 overflow-hidden">
               {activeTab === "dashboard" && (
                 <div
-                  className={`relative h-full w-full overflow-hidden pb-[62px] ${
+                  className={`relative w-full h-full overflow-hidden ${
                     appTheme === "light" ? "bg-[#f8fafc]" : "bg-[#141613]"
                   }`}
                 >
                   {/* Full-Bleed Persistent Mobile Map */}
-                  <div className="relative w-full h-full overflow-hidden">
+                  <div className="absolute inset-0 z-0">
                     <MapView
                       navigationRoute={navigationRoute}
                       userCoords={userCoords}
@@ -532,7 +531,7 @@ export default function App() {
                   </div>
 
                   {/* Floating Search Bar below Time/Date row */}
-                  <div className="absolute top-12 left-2.5 right-2.5 z-[450] pointer-events-auto">
+                  <div className="absolute top-11 left-2.5 right-2.5 z-[450] pointer-events-auto">
                     <LocationSearchBar
                       currentStopName={startPoint}
                       isLoading={isLoadingRoute}
@@ -546,7 +545,7 @@ export default function App() {
                   </div>
 
                   {/* Minimized / Expandable Bottom Bus Card above MobileBottomNav */}
-                  <div className="absolute bottom-[70px] left-2.5 right-2.5 z-[450] pointer-events-auto">
+                  <div className="absolute bottom-2.5 left-2.5 right-2.5 z-[450] pointer-events-auto">
                     <BottomBusCard
                       data={bottomBusData}
                       theme={appTheme}
@@ -573,29 +572,28 @@ export default function App() {
               />
 
               {activeTab === "schedule" && (
-                <div className={`h-full overflow-y-auto ${appTheme === "light" ? "bg-slate-100" : "bg-[#141613]"} custom-scrollbar p-3 pb-24 transition-colors`}>
+                <div className={`h-full overflow-y-auto ${appTheme === "light" ? "bg-slate-100" : "bg-[#141613]"} custom-scrollbar p-3 pb-10 transition-colors`}>
                   <BusSchedule theme={appTheme} />
                 </div>
               )}
 
               {activeTab === "class" && (
-                <div className={`h-full overflow-y-auto ${appTheme === "light" ? "bg-slate-100" : "bg-[#141613]"} custom-scrollbar p-3 pb-24 transition-colors`}>
+                <div className={`h-full overflow-y-auto ${appTheme === "light" ? "bg-slate-100" : "bg-[#141613]"} custom-scrollbar p-3 pb-10 transition-colors`}>
                   <ClassSchedule theme={appTheme} />
                 </div>
               )}
 
               {activeTab === "settings" && (
-                <div className={`h-full overflow-y-auto ${appTheme === "light" ? "bg-slate-100" : "bg-[#141613]"} custom-scrollbar p-3 pb-24 transition-colors`}>
+                <div className={`h-full overflow-y-auto ${appTheme === "light" ? "bg-slate-100" : "bg-[#141613]"} custom-scrollbar p-3 pb-10 transition-colors`}>
                   <Settings theme={appTheme} />
                 </div>
               )}
 
               {activeTab === "driver" && (
-                <div className={`h-full overflow-y-auto ${appTheme === "light" ? "bg-slate-100" : "bg-[#141613]"} custom-scrollbar p-3 pb-24 transition-colors`}>
+                <div className={`h-full overflow-y-auto ${appTheme === "light" ? "bg-slate-100" : "bg-[#141613]"} custom-scrollbar p-3 pb-10 transition-colors`}>
                   <DriverCockpit theme={appTheme} onBack={() => setActiveTab("dashboard")} />
                 </div>
               )}
-              </div>
             </div>
           </>
         )}
