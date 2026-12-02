@@ -2,6 +2,11 @@
 
 All notable changes to **UBUS V2** are documented in this file.
 
+## [2.0.11] - 2026-12-02
+
+### Changed
+- **Decluttered Mobile Map (`page.tsx`, `Map.tsx`)**: Moved `2D / 3D` engine switcher into the top header bar next to Date, moved `Overpass Stops` as an icon-only `<Radio />` button into the right-side control stack below `<Layers />`, and hid the redundant floating top bar on mobile.
+
 ## [2.0.10] - 2026-12-02
 
 ### Fixed

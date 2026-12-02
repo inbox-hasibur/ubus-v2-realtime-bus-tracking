@@ -212,8 +212,22 @@ export default function Map({
     setMapEngine(engine);
     if (typeof window !== "undefined") {
       localStorage.setItem("ubus_map_engine", engine);
+      window.dispatchEvent(new CustomEvent("ubus-engine-changed", { detail: engine }));
     }
   };
+
+  useEffect(() => {
+    const onSwitchEngine = (e: Event) => {
+      const custom = e as CustomEvent<"leaflet" | "maplibre">;
+      if (custom.detail) {
+        setMapEngine(custom.detail);
+      } else {
+        setMapEngine((prev) => (prev === "leaflet" ? "maplibre" : "leaflet"));
+      }
+    };
+    window.addEventListener("switch-map-engine", onSwitchEngine);
+    return () => window.removeEventListener("switch-map-engine", onSwitchEngine);
+  }, []);
 
   // Smooth real-time animation of Bus 12 along turn-by-turn navigation coordinates
   useEffect(() => {
@@ -730,8 +744,8 @@ export default function Map({
         {markers}
       </MapContainer>
 
-      {/* --- TOP FLOATING ENGINE & STOPS BAR (Compact on Mobile) --- */}
-      <div className={`absolute ${isFullscreen ? "top-[108px] md:top-16 left-2.5 md:left-4 right-2.5 md:right-96" : "top-2.5 left-2.5 right-14"} z-[400] flex items-center gap-1.5 md:gap-2 overflow-x-auto no-scrollbar pointer-events-auto`}>
+      {/* --- TOP FLOATING ENGINE & STOPS BAR (Desktop/Windowed; Mobile Fullscreen uses top bar & right stack) --- */}
+      <div className={`absolute ${isFullscreen ? "hidden md:flex top-16 left-4 right-96" : "flex top-2.5 left-2.5 right-14"} z-[400] items-center gap-1.5 md:gap-2 overflow-x-auto no-scrollbar pointer-events-auto`}>
         {/* Frontend Map Engine Switcher: Leaflet vs MapLibre */}
         <div className={`flex items-center rounded-lg p-0.5 md:p-1 border shadow-lg backdrop-blur-md shrink-0 ${
           theme === "light" ? "bg-white/95 border-slate-300" : "bg-[#141613]/90 border-[#262a25]"
@@ -888,6 +902,22 @@ export default function Map({
           }`}
         >
           <Layers className="w-4 h-4" />
+        </button>
+
+        {/* Mobile Icon-Only Overpass Transit Stops Toggle inside Right Stack */}
+        <button
+          onClick={handleToggleOverpass}
+          disabled={isLoadingOverpass}
+          title={enableOverpassOverlay ? "Hide Overpass OSM Stops" : "Show Overpass OSM Stops"}
+          className={`md:hidden w-9 h-9 rounded-lg flex items-center justify-center shadow-xl border backdrop-blur-md active:scale-95 transition-all ${
+            enableOverpassOverlay
+              ? "bg-sky-600 text-white border-sky-500"
+              : theme === "light"
+              ? "bg-white/95 border-slate-300 text-sky-600 hover:bg-slate-100"
+              : "bg-[#161916]/90 border-[#262a25] text-sky-400"
+          }`}
+        >
+          <Radio className={`w-4 h-4 ${isLoadingOverpass ? "animate-spin text-amber-400" : ""}`} />
         </button>
       </div>
 

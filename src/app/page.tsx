@@ -106,7 +106,17 @@ export default function App() {
     return () => window.removeEventListener("user-location", handler);
   }, []);
 
-  // Live time & date for mobile standard header
+  // Live time & date + map engine sync for mobile top bar
+  const [mobileEngine, setMobileEngine] = useState<"leaflet" | "maplibre">("leaflet");
+  useEffect(() => {
+    const onEngine = (e: Event) => {
+      const custom = e as CustomEvent<"leaflet" | "maplibre">;
+      if (custom.detail) setMobileEngine(custom.detail);
+    };
+    window.addEventListener("ubus-engine-changed", onEngine);
+    return () => window.removeEventListener("ubus-engine-changed", onEngine);
+  }, []);
+
   const [mobileNow, setMobileNow] = useState<Date>(() => new Date());
   useEffect(() => {
     const timer = setInterval(() => setMobileNow(new Date()), 30000);
@@ -482,10 +492,10 @@ export default function App() {
                     />
                   </div>
 
-                  {/* Top Overlay: Live Time, Date, Notice Bell & Trip Settings */}
-                  <div className="absolute top-2 left-2.5 right-2.5 z-[450] flex items-center justify-between gap-2 pointer-events-auto">
-                    <div className="flex items-center gap-1.5">
-                      <div className={`text-[10px] font-bold px-2 py-1 rounded-lg border shadow-md backdrop-blur-md flex items-center gap-1 ${
+                  {/* Top Overlay: Live Time, Date, 2D/3D Switcher, Notice Bell & Trip Settings */}
+                  <div className="absolute top-2 left-2.5 right-2.5 z-[450] flex items-center justify-between gap-1.5 pointer-events-auto">
+                    <div className="flex items-center gap-1 min-w-0">
+                      <div className={`text-[10px] font-bold px-2 py-1 rounded-lg border shadow-md backdrop-blur-md flex items-center gap-1 shrink-0 ${
                         appTheme === "light"
                           ? "bg-white/95 border-slate-200 text-slate-800"
                           : "bg-[#141613]/90 border-[#2c3327] text-slate-200"
@@ -493,7 +503,7 @@ export default function App() {
                         <Clock className="w-3 h-3 text-[#facc15]" />
                         <span>{mobileTime}</span>
                       </div>
-                      <div className={`text-[10px] font-bold px-2 py-1 rounded-lg border shadow-md backdrop-blur-md flex items-center gap-1 ${
+                      <div className={`text-[10px] font-bold px-2 py-1 rounded-lg border shadow-md backdrop-blur-md flex items-center gap-1 shrink-0 ${
                         appTheme === "light"
                           ? "bg-white/95 border-slate-200 text-slate-800"
                           : "bg-[#141613]/90 border-[#2c3327] text-slate-200"
@@ -503,7 +513,43 @@ export default function App() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1.5">
+                    {/* Compact 2D / 3D Map Engine Switcher in the empty top space */}
+                    <div className={`flex items-center rounded-lg p-0.5 border shadow-md backdrop-blur-md shrink-0 ${
+                      appTheme === "light"
+                        ? "bg-white/95 border-slate-200"
+                        : "bg-[#141613]/90 border-[#2c3327]"
+                    }`}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMobileEngine("leaflet");
+                          window.dispatchEvent(new CustomEvent("switch-map-engine", { detail: "leaflet" }));
+                        }}
+                        className={`px-1.5 py-0.5 rounded text-[10px] font-black transition-all ${
+                          mobileEngine === "leaflet"
+                            ? "bg-[#facc15] text-black"
+                            : appTheme === "light" ? "text-slate-600" : "text-slate-400"
+                        }`}
+                      >
+                        2D
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMobileEngine("maplibre");
+                          window.dispatchEvent(new CustomEvent("switch-map-engine", { detail: "maplibre" }));
+                        }}
+                        className={`px-1.5 py-0.5 rounded text-[10px] font-black transition-all ${
+                          mobileEngine === "maplibre"
+                            ? "bg-[#facc15] text-black"
+                            : appTheme === "light" ? "text-slate-600" : "text-slate-400"
+                        }`}
+                      >
+                        3D
+                      </button>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         onClick={() => setIsNoticeBoardOpen(true)}
                         title="Notices & Alerts"
