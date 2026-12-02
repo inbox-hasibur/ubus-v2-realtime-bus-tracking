@@ -6,7 +6,7 @@ Quick reference for fixing layout, responsiveness, theme, and visual bugs.
 
 | Breakpoint | Active Shell | Source |
 | :--- | :--- | :--- |
-| `< 768px` (Mobile) | Fullscreen Map + `LocationSearchBar` + `BottomBusCard` + `MobileBottomNav` + `RightPanel` | `src/app/page.tsx` (`md:hidden`, `h-[calc(100dvh-53px)]`) |
+| `< 768px` (Mobile) | Quick Actions + `LocationSearchBar` + `360px` Map Box + `BottomBusCard` + `MobileBottomNav` (or Fullscreen Map) | `src/app/page.tsx` (`md:hidden`, `h-[calc(100dvh-53px)]`) |
 | `>= 768px` (`md:` Tablet) | Full-bleed `DesktopDashboard` with `w-20` icon-only sidebar | `src/components/DesktopDashboard.tsx` |
 | `>= 1024px` (`lg:` Desktop) | Full-bleed `DesktopDashboard` with `w-52` sidebar + 12-col grid (8/9 map, 4/3 form) | `src/components/DesktopDashboard.tsx` |
 | Fullscreen (`F` / button) | Edge-to-edge map (`h-[calc(100vh-53px)] min-h-[540px]`) + floating card | `src/components/DesktopDashboard.tsx` |

@@ -26,6 +26,7 @@
 - [x] Fixed `MobileBottomNav` position, Guest/Auth state sync, minimal `LandingPage`, and reliable `Leaflet 2D` default
 - [x] `Google Streets` default across all modes, grayed-out unavailable layers, CARTO GL 3D vector fix, and Gemini AI chatbot (`/api/chat`)
 - [x] Fullscreen map overlap fix, extra map navigation controls, custom bot-smile icon, passwordless Student ID login & routine image scan (`/api/scan-schedule`)
+- [x] Mobile standard unobstructed map view + desktop-aligned controls & fullscreen mode (`page.tsx`, `Map.tsx`)
 
 ## Sprint 4 — Next Up (Pending)
 - [ ] Hydrate `BusSchedule.tsx` directly from Supabase `routes` table instead of `DEFAULT_BUS_ROUTES` fallback

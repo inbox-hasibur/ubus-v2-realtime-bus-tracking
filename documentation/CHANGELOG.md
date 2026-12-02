@@ -2,6 +2,11 @@
 
 All notable changes to **UBUS V2** are documented in this file.
 
+## [2.0.5] - 2026-12-02
+
+### Fixed
+- **Mobile Standard & Fullscreen Map Views (`page.tsx`, `Map.tsx`)**: Redesigned mobile dashboard into a clean standard view (Quick Action Bar + `LocationSearchBar` + dedicated `360px` unobstructed map box with all Desktop map controls + `BottomBusCard` below) and a non-overlapping mobile fullscreen mode with responsive control offsets.
+
 ## [2.0.4] - 2026-11-26
 
 ### Added

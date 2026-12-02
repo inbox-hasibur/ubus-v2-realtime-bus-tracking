@@ -735,7 +735,7 @@ export default function Map({
       </MapContainer>
 
       {/* --- TOP FLOATING ENGINE & STOPS BAR --- */}
-      <div className={`absolute ${isFullscreen ? "top-16 left-4 right-96" : "top-3 left-3 right-16"} z-[400] flex items-center gap-2 overflow-x-auto no-scrollbar pointer-events-auto`}>
+      <div className={`absolute ${isFullscreen ? "top-[76px] md:top-16 left-3 md:left-4 right-3 md:right-96" : "top-3 left-3 right-16"} z-[400] flex items-center gap-2 overflow-x-auto no-scrollbar pointer-events-auto`}>
         {/* Frontend Map Engine Switcher: Leaflet vs MapLibre */}
         <div className={`flex items-center rounded-xl p-1 border shadow-xl backdrop-blur-md shrink-0 ${
           theme === "light" ? "bg-white/95 border-slate-300" : "bg-[#141613]/90 border-[#262a25]"
@@ -804,7 +804,7 @@ export default function Map({
       )}
 
       {/* --- RIGHT FLOATING MAP CONTROLS --- */}
-      <div className={`absolute top-16 ${isFullscreen ? "right-[364px]" : "right-3"} z-[400] flex flex-col gap-2 items-end pointer-events-auto`}>
+      <div className={`absolute ${isFullscreen ? "top-[124px] md:top-16 right-3 md:right-[364px]" : "top-16 right-3"} z-[400] flex flex-col gap-2 items-end pointer-events-auto`}>
         {/* Reset North / Route Corridor */}
         <button
           onClick={handleResetNorth}
@@ -881,7 +881,7 @@ export default function Map({
       </div>
 
       {/* --- FLOATING MAP STUDIO & TILE PROVIDER SWITCHER --- */}
-      <div className={`absolute bottom-5 ${isFullscreen ? "left-28" : "left-4"} z-[400]`}>
+      <div className={`absolute bottom-5 ${isFullscreen ? "left-4 md:left-28" : "left-4"} z-[400]`}>
         <div className="relative">
           <button
             onClick={() => setShowLayerStudio(!showLayerStudio)}
