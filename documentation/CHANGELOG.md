@@ -2,6 +2,13 @@
 
 All notable changes to **UBUS V2** are documented in this file.
 
+## [2.0.7] - 2026-12-02
+
+### Changed
+- **Unified Yellow Rounded Bus Markers (`Map.tsx`, `MapLibreView.tsx`)**: Removed rectangular `12` bus boxes and changed all rounded bus markers (`19`, `32`, `07`, `04`) to theme-yellow (`#facc15`) circular badges.
+- **Clean Bus-Stand Icon Markers (`Map.tsx`, `MapLibreView.tsx`)**: Replaced floating stop text labels with minimal circular bus-stand SVG icons (stop names still appear on click in `Popup`).
+- **Default Dummy Bus (`page.tsx`)**: Updated default active bus from `12` (`Hossen Market`) to `19` (`Abdullahpur Bus Stand, Uttara`).
+
 ## [2.0.6] - 2026-12-02
 
 ### Fixed

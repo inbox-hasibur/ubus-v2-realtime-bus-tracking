@@ -57,13 +57,13 @@ export default function App() {
   const [navigationRoute, setNavigationRoute] = useState<RouteResult | null>(null);
   const [isNavigating, setIsNavigating] = useState(false);
   const [isLoadingRoute, setIsLoadingRoute] = useState(false);
-  const [selectedBusNo, setSelectedBusNo] = useState<string | null>("12");
+  const [selectedBusNo, setSelectedBusNo] = useState<string | null>("19");
 
-  // Bottom Floating Card Data (Matches Video & Mobile Figma)
+  // Bottom Floating Card Data
   const [bottomBusData, setBottomBusData] = useState<BottomBusCardData>({
-    busNo: "12",
-    currentLocationName: "Hossen Market, Tongi, Gazipur",
-    nextStopName: "Cherag Ali, Tongi, Gazipur",
+    busNo: "19",
+    currentLocationName: "Abdullahpur Bus Stand, Uttara",
+    nextStopName: "Kamarpara, IUBAT University",
     etaToNext: "00:12 M",
     destinationName: "Kamarpara, IUBAT University",
     totalEta: "00:12 M",

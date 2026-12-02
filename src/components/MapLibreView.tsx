@@ -192,10 +192,14 @@ export default function MapLibreView({
     KNOWN_STOPS.forEach((stop) => {
       const el = document.createElement("div");
       el.className = "maplibre-stop-marker";
+      el.title = stop.name;
       el.innerHTML = `
-        <div style="display:flex; align-items:center; gap:4px; background:rgba(255,255,255,0.95); backdrop-filter:blur(4px); padding:2px 6px; border-radius:10px; border:1.5px solid #0f172a; box-shadow:0 3px 6px rgba(0,0,0,0.3); cursor:pointer;">
-          <span style="width:7px; height:7px; border-radius:9999px; background-color:#3b82f6;"></span>
-          <span style="font-size:9px; font-weight:800; color:#0f172a; white-space:nowrap;">${stop.name.split("(")[0].trim()}</span>
+        <div style="width:22px; height:22px; border-radius:9999px; background:rgba(255,255,255,0.96); border:2px solid #0f172a; box-shadow:0 2px 6px rgba(0,0,0,0.3); display:flex; align-items:center; justify-content:center; cursor:pointer;">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/>
+            <path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/>
+            <circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>
+          </svg>
         </div>
       `;
 
@@ -219,43 +223,42 @@ export default function MapLibreView({
 
     const buses: BusLocationItem[] = [
       {
+        latitude: 23.8920,
+        longitude: 90.4020,
+        speed: 34,
+        buses: { bus_no: "19", route_name: "Abdullahpur - IUBAT Campus", status: "active" },
+      },
+      {
         latitude: 23.9005,
         longitude: 90.4005,
-        speed: 34,
-        buses: { bus_no: "12", route_name: "Tongi - IUBAT Campus", status: "active" },
-      },
-      {
-        latitude: 23.8820,
-        longitude: 90.4030,
         speed: 28,
-        buses: { bus_no: "07", route_name: "Abdullahpur - IUBAT Campus", status: "active" },
+        buses: { bus_no: "32", route_name: "Tongi - IUBAT Campus", status: "active" },
       },
       {
-        latitude: 23.8740,
+        latitude: 23.8745,
         longitude: 90.3980,
         speed: 42,
-        buses: { bus_no: "04", route_name: "House Building - IUBAT Campus", status: "active" },
+        buses: { bus_no: "07", route_name: "House Building - IUBAT Campus", status: "active" },
       },
       {
-        latitude: 23.8950,
-        longitude: 90.4020,
+        latitude: 23.8860,
+        longitude: 90.3870,
         speed: 16,
-        buses: { bus_no: "19", route_name: "Station Road - IUBAT Campus", status: "active" },
+        buses: { bus_no: "04", route_name: "Kamarpara - IUBAT Campus", status: "active" },
       },
     ];
 
     buses.forEach((bus) => {
-      const busNo = bus.buses?.bus_no || "12";
+      const busNo = bus.buses?.bus_no || "19";
       const isSelected = selectedBusNo ? busNo.includes(selectedBusNo) : false;
 
       const el = document.createElement("div");
       el.className = "maplibre-bus-marker";
       el.innerHTML = `
-        <div style="position:relative; display:flex; flex-direction:column; align-items:center; cursor:pointer; transform:scale(${isSelected || busNo === "12" ? "1.15" : "1"});">
-          <div style="background-color:${isSelected || busNo === "12" ? "#facc15" : "#dc2626"}; color:${isSelected || busNo === "12" ? "#000000" : "#ffffff"}; font-weight:900; font-size:12px; width:32px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center; border:2px solid #ffffff; box-shadow:0 4px 10px rgba(0,0,0,0.35);">
+        <div style="position:relative; display:flex; align-items:center; justify-content:center; cursor:pointer; transform:scale(${isSelected ? "1.18" : "1"});">
+          <div style="background-color:#facc15; color:#000000; font-weight:900; font-size:11px; width:26px; height:26px; border-radius:9999px; display:flex; align-items:center; justify-content:center; border:2px solid #ffffff; box-shadow:0 3px 8px rgba(0,0,0,0.38);">
             ${busNo}
           </div>
-          <div style="width:0; height:0; border-left:4px solid transparent; border-right:4px solid transparent; border-top:5px solid ${isSelected || busNo === "12" ? "#facc15" : "#dc2626"}; margin-top:-1px;"></div>
         </div>
       `;
 

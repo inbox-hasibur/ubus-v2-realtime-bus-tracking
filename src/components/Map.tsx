@@ -63,28 +63,28 @@ export interface MapProps {
 
 const DEFAULT_CAMPUS_BUSES: BusLocationItem[] = [
   {
+    latitude: 23.8920,
+    longitude: 90.4020,
+    speed: 34,
+    buses: { bus_no: "19", route_name: "Abdullahpur - IUBAT Campus", driver_number: "seats_available", status: "active" },
+  },
+  {
     latitude: 23.9005,
     longitude: 90.4005,
-    speed: 34,
-    buses: { bus_no: "12", route_name: "Tongi - IUBAT Campus", driver_number: "seats_available", status: "active" },
-  },
-  {
-    latitude: 23.8820,
-    longitude: 90.4030,
     speed: 28,
-    buses: { bus_no: "07", route_name: "Abdullahpur - IUBAT Campus", driver_number: "standing_only", status: "active" },
+    buses: { bus_no: "32", route_name: "Tongi - IUBAT Campus", driver_number: "standing_only", status: "active" },
   },
   {
-    latitude: 23.8740,
+    latitude: 23.8745,
     longitude: 90.3980,
     speed: 42,
-    buses: { bus_no: "04", route_name: "House Building - IUBAT Campus", driver_number: "seats_available", status: "active" },
+    buses: { bus_no: "07", route_name: "House Building - IUBAT Campus", driver_number: "seats_available", status: "active" },
   },
   {
-    latitude: 23.8950,
-    longitude: 90.4020,
-    speed: 14,
-    buses: { bus_no: "19", route_name: "Station Road - IUBAT Campus", driver_number: "full", status: "active" },
+    latitude: 23.8860,
+    longitude: 90.3870,
+    speed: 18,
+    buses: { bus_no: "04", route_name: "Kamarpara - IUBAT Campus", driver_number: "seats_available", status: "active" },
   },
 ];
 
@@ -301,41 +301,23 @@ export default function Map({
     );
   }, []);
 
-  // Bus DivIcon with dynamic speed color dot
-  const createBusIcon = useCallback((busNo: string, speed: number, isSelected: boolean = false) => {
+  // Rounded Theme-Yellow Bus DivIcon (no rectangular 12 boxes)
+  const createBusIcon = useCallback((busNo: string, _speed: number, isSelected: boolean = false) => {
     const digits = (busNo || "").toString().replace(/\D+/g, "");
     const display = digits ? digits.slice(-2) : (busNo || "").toString().slice(-2);
-    const speedColor = speed >= 30 ? "#22c55e" : speed >= 15 ? "#eab308" : "#ef4444";
-
-    if (isSelected || display === "12") {
-      return L.divIcon({
-        className: "custom-bus-marker-selected",
-        html: `
-          <div style="position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer; transform: scale(1.15);">
-            <div style="background-color: #facc15; color: #000000; font-weight: 900; font-size: 13px; width: 34px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; border: 2px solid #ffffff; box-shadow: 0 6px 14px rgba(0,0,0,0.4); position: relative;">
-              ${display || "12"}
-              <span style="position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; background-color: ${speedColor}; border: 1.5px solid white; border-radius: 9999px;"></span>
-            </div>
-            <div style="width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid #facc15; margin-top: -1px;"></div>
-          </div>
-        `,
-        iconSize: [36, 40],
-        iconAnchor: [18, 38],
-      });
-    }
 
     return L.divIcon({
       className: "custom-bus-marker-dot",
       html: `
-        <div style="position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer;">
-          <span style="position: absolute; width: 26px; height: 26px; border-radius: 9999px; background-color: #ef4444; opacity: 0.35; animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;"></span>
-          <div style="width: 22px; height: 22px; border-radius: 9999px; background-color: #dc2626; border: 2px solid #ffffff; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(0,0,0,0.35); color: white; font-weight: 900; font-size: 10px;">
+        <div style="position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; transform: scale(${isSelected ? "1.18" : "1"});">
+          <span style="position: absolute; width: 30px; height: 30px; border-radius: 9999px; background-color: #facc15; opacity: 0.4; animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;"></span>
+          <div style="width: 26px; height: 26px; border-radius: 9999px; background-color: #facc15; border: 2px solid #ffffff; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(0,0,0,0.38); color: #000000; font-weight: 900; font-size: 11px;">
             ${display || '•'}
           </div>
         </div>
       `,
-      iconSize: [26, 26],
-      iconAnchor: [13, 13],
+      iconSize: [30, 30],
+      iconAnchor: [15, 15],
     });
   }, []);
 
@@ -354,18 +336,23 @@ export default function Map({
     });
   }, []);
 
-  // Station DivIcon
+  // Clean Bus-Stand Icon Only (no text clutter on map; name shows in Popup on click)
   const createStationIcon = useCallback((name: string, isOverpass: boolean = false) => {
+    const borderCol = isOverpass ? "#0284c7" : "#0f172a";
+    const fillCol = isOverpass ? "#0284c7" : "#1e293b";
     return L.divIcon({
       className: isOverpass ? "osm-overpass-marker" : "station-marker",
       html: `
-        <div style="display: flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.95); backdrop-filter: blur(4px); padding: 2px 6px; border-radius: 12px; border: 1.5px solid ${isOverpass ? '#0284c7' : '#cbd5e1'}; box-shadow: 0 2px 4px rgba(0,0,0,0.15); cursor: pointer;">
-          <span style="width: 7px; height: 7px; border-radius: 9999px; background-color: ${isOverpass ? '#0284c7' : '#3b82f6'}; shrink-0;"></span>
-          <span style="font-size: 9px; font-weight: 800; color: #1e293b; white-space: nowrap;">${name}</span>
+        <div title="${name}" style="width: 22px; height: 22px; border-radius: 9999px; background: rgba(255,255,255,0.96); border: 2px solid ${borderCol}; box-shadow: 0 2px 6px rgba(0,0,0,0.28); display: flex; align-items: center; justify-content: center; cursor: pointer;">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="${fillCol}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/>
+            <path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/>
+            <circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>
+          </svg>
         </div>
       `,
-      iconSize: [120, 24],
-      iconAnchor: [12, 12],
+      iconSize: [22, 22],
+      iconAnchor: [11, 11],
     });
   }, []);
 
