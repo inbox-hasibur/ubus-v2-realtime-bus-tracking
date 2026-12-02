@@ -450,65 +450,20 @@ export default function App() {
             <div className="flex md:hidden flex-col flex-1 h-[calc(100dvh-53px)] overflow-hidden">
               <div className="flex-1 min-h-0 relative overflow-hidden">
               {activeTab === "dashboard" && (
-                isMobileFullscreenMap ? (
-                  /* --- MOBILE FULLSCREEN MAP MODE --- */
-                  <div className="relative h-full w-full overflow-hidden">
-                    <div className="absolute inset-0 z-0">
-                      <MapView
-                        navigationRoute={navigationRoute}
-                        userCoords={userCoords}
-                        selectedBusNo={selectedBusNo}
-                        theme={appTheme}
-                        isFullscreen={true}
-                        onMapClick={handleMapClick}
-                        onSelectBus={handleSelectBus}
-                        onSelectStop={handleSelectStop}
-                      />
-                    </div>
-
-                    {/* Top Floating Search + Minimize */}
-                    <div className="absolute top-2.5 left-3 right-3 z-20 flex items-center gap-2 pointer-events-auto">
-                      <div className="flex-1 min-w-0">
-                        <LocationSearchBar
-                          currentStopName={startPoint}
-                          isLoading={isLoadingRoute}
-                          theme={appTheme}
-                          onSelectStopName={(stopName, isDest) => {
-                            if (isDest) setDestination(stopName);
-                            else setStartPoint(stopName);
-                          }}
-                          onEnter={handleStartNavigation}
-                        />
-                      </div>
-                      <button
-                        onClick={() => setIsMobileFullscreenMap(false)}
-                        title="Exit Fullscreen Map"
-                        className={`w-10 h-10 rounded-lg border flex items-center justify-center shadow-xl shrink-0 active:scale-95 transition-all ${
-                          appTheme === "light"
-                            ? "bg-white/95 border-slate-200 text-slate-900"
-                            : "bg-[#141613]/95 border-[#262a25] text-[#facc15]"
-                        }`}
-                      >
-                        <Minimize2 className="w-4 h-4" />
-                      </button>
-                    </div>
-
-                    {/* Compact Bottom Bus Card */}
-                    <div className="absolute bottom-20 left-3 right-3 z-20 pointer-events-auto">
-                      <BottomBusCard
-                        data={bottomBusData}
-                        theme={appTheme}
-                        onSelectBus={() => setSelectedBusNo(bottomBusData.busNo)}
-                      />
-                    </div>
-                  </div>
-                ) : (
-                  /* --- MOBILE STANDARD VIEW (Clean Unobstructed Map + All Desktop Features) --- */
-                  <div className={`h-full overflow-y-auto custom-scrollbar px-3 pt-2.5 pb-24 space-y-2.5 ${
-                    appTheme === "light" ? "bg-[#f8fafc]" : "bg-[#141613]"
-                  }`}>
-                    {/* Quick Action Bar matching Desktop */}
-                    <div className="flex items-center justify-between gap-2">
+                <div
+                  className={
+                    isMobileFullscreenMap
+                      ? `fixed inset-0 top-[53px] bottom-[62px] z-[420] flex flex-col ${
+                          appTheme === "light" ? "bg-[#f8fafc]" : "bg-[#141613]"
+                        }`
+                      : `h-full flex flex-col px-3 pt-2 pb-[74px] gap-2 overflow-hidden ${
+                          appTheme === "light" ? "bg-[#f8fafc]" : "bg-[#141613]"
+                        }`
+                  }
+                >
+                  {/* Top Quick Action Bar (Standard Mode) */}
+                  {!isMobileFullscreenMap && (
+                    <div className="flex items-center justify-between gap-2 shrink-0">
                       <div className="flex items-center gap-1.5">
                         <button
                           onClick={handleUseMyLocation}
@@ -560,40 +515,71 @@ export default function App() {
                         </button>
                       </div>
                     </div>
+                  )}
 
-                    {/* Location Search Bar */}
-                    <LocationSearchBar
-                      currentStopName={startPoint}
-                      isLoading={isLoadingRoute}
+                  {/* Search Bar (inline in Standard Mode, floating top in Fullscreen Mode) */}
+                  <div
+                    className={
+                      isMobileFullscreenMap
+                        ? "absolute top-2.5 left-3 right-3 z-[450] flex items-center gap-2 pointer-events-auto"
+                        : "shrink-0 z-20"
+                    }
+                  >
+                    <div className="flex-1 min-w-0">
+                      <LocationSearchBar
+                        currentStopName={startPoint}
+                        isLoading={isLoadingRoute}
+                        theme={appTheme}
+                        onSelectStopName={(stopName, isDest) => {
+                          if (isDest) setDestination(stopName);
+                          else setStartPoint(stopName);
+                        }}
+                        onEnter={handleStartNavigation}
+                      />
+                    </div>
+                    {isMobileFullscreenMap && (
+                      <button
+                        onClick={() => setIsMobileFullscreenMap(false)}
+                        title="Exit Fullscreen Map"
+                        className={`w-10 h-10 rounded-lg border flex items-center justify-center shadow-xl shrink-0 active:scale-95 transition-all ${
+                          appTheme === "light"
+                            ? "bg-white/95 border-slate-200 text-slate-900"
+                            : "bg-[#141613]/95 border-[#262a25] text-[#facc15]"
+                        }`}
+                      >
+                        <Minimize2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Persistent Map Container (NEVER unmounts on fullscreen toggle) */}
+                  <div
+                    className={
+                      isMobileFullscreenMap
+                        ? "relative flex-1 w-full h-full overflow-hidden"
+                        : `relative flex-1 min-h-[260px] w-full rounded-lg overflow-hidden border shadow-md ${
+                            appTheme === "light"
+                              ? "bg-slate-100 border-slate-200"
+                              : "bg-[#121411] border-[#262a25]"
+                          }`
+                    }
+                  >
+                    <MapView
+                      navigationRoute={navigationRoute}
+                      userCoords={userCoords}
+                      selectedBusNo={selectedBusNo}
                       theme={appTheme}
-                      onSelectStopName={(stopName, isDest) => {
-                        if (isDest) setDestination(stopName);
-                        else setStartPoint(stopName);
-                      }}
-                      onEnter={handleStartNavigation}
+                      isFullscreen={isMobileFullscreenMap}
+                      onMapClick={handleMapClick}
+                      onSelectBus={handleSelectBus}
+                      onSelectStop={handleSelectStop}
                     />
 
-                    {/* Dedicated Unobstructed Map Box (All Map Controls Visible) */}
-                    <div className={`relative w-full h-[360px] sm:h-[420px] rounded-lg overflow-hidden border shadow-md ${
-                      appTheme === "light"
-                        ? "bg-slate-100 border-slate-200"
-                        : "bg-[#121411] border-[#262a25]"
-                    }`}>
-                      <MapView
-                        navigationRoute={navigationRoute}
-                        userCoords={userCoords}
-                        selectedBusNo={selectedBusNo}
-                        theme={appTheme}
-                        onMapClick={handleMapClick}
-                        onSelectBus={handleSelectBus}
-                        onSelectStop={handleSelectStop}
-                      />
-
-                      {/* Expand Fullscreen Button at bottom-right of map box */}
+                    {!isMobileFullscreenMap && (
                       <button
                         onClick={() => setIsMobileFullscreenMap(true)}
                         title="Expand Fullscreen Map"
-                        className={`absolute bottom-5 right-3 z-[400] w-9 h-9 rounded-lg border flex items-center justify-center shadow-lg active:scale-95 transition-all ${
+                        className={`absolute bottom-4 right-3 z-[400] w-9 h-9 rounded-lg border flex items-center justify-center shadow-lg active:scale-95 transition-all ${
                           appTheme === "light"
                             ? "bg-white/95 border-slate-300 text-slate-800"
                             : "bg-[#1c201a]/95 border-[#2c3327] text-white"
@@ -601,16 +587,24 @@ export default function App() {
                       >
                         <Maximize2 className="w-4 h-4 text-[#facc15]" />
                       </button>
-                    </div>
+                    )}
+                  </div>
 
-                    {/* Bottom Bus Telemetry Card */}
+                  {/* Minimized / Expandable Bottom Bus Card */}
+                  <div
+                    className={
+                      isMobileFullscreenMap
+                        ? "absolute bottom-2 left-3 right-3 z-[450] pointer-events-auto"
+                        : "shrink-0"
+                    }
+                  >
                     <BottomBusCard
                       data={bottomBusData}
                       theme={appTheme}
                       onSelectBus={() => setSelectedBusNo(bottomBusData.busNo)}
                     />
                   </div>
-                )
+                </div>
               )}
 
               <RightPanel
@@ -626,6 +620,7 @@ export default function App() {
                 onStart={handleStartNavigation}
                 onReset={handleResetNavigation}
                 onUseMyLocation={handleUseMyLocation}
+                onClose={() => setIsRightPanelOpen(false)}
               />
 
               {activeTab === "schedule" && (

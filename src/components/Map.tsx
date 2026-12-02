@@ -88,13 +88,22 @@ const DEFAULT_CAMPUS_BUSES: BusLocationItem[] = [
   },
 ];
 
-// Subcomponent to capture map instance cleanly inside MapContainer
+// Subcomponent to capture map instance and auto-invalidate size on container resize
 function MapController({ onMapReady }: { onMapReady: (map: L.Map) => void }) {
   const map = useMap();
   useEffect(() => {
-    if (map) {
-      onMapReady(map);
-    }
+    if (!map) return;
+    onMapReady(map);
+    const container = map.getContainer();
+    const timer = setTimeout(() => map.invalidateSize(), 150);
+    const observer = new ResizeObserver(() => {
+      map.invalidateSize();
+    });
+    observer.observe(container);
+    return () => {
+      clearTimeout(timer);
+      observer.disconnect();
+    };
   }, [map, onMapReady]);
   return null;
 }
@@ -881,7 +890,7 @@ export default function Map({
       </div>
 
       {/* --- FLOATING MAP STUDIO & TILE PROVIDER SWITCHER --- */}
-      <div className={`absolute bottom-5 ${isFullscreen ? "left-4 md:left-28" : "left-4"} z-[400]`}>
+      <div className={`absolute ${isFullscreen ? "bottom-[104px] md:bottom-5 left-3 md:left-28" : "bottom-4 left-3"} z-[400]`}>
         <div className="relative">
           <button
             onClick={() => setShowLayerStudio(!showLayerStudio)}

@@ -2,6 +2,13 @@
 
 All notable changes to **UBUS V2** are documented in this file.
 
+## [2.0.6] - 2026-12-02
+
+### Fixed
+- **Persistent Mobile Map & Fullscreen Resize (`page.tsx`, `Map.tsx`)**: Kept a single persistent `<MapView>` across standard and fullscreen toggles with a `ResizeObserver` calling `map.invalidateSize()` so the map never disappears on maximize.
+- **Collapsible `BottomBusCard.tsx`**: Minimized by default to a single compact `Bus current location` row, maximizing mobile map height; expands on tap for ETA, Destination, Speed, Seats, and AI Flow.
+- **Overlay Z-Index Hierarchy (`RightPanel.tsx`, `TopNavbar.tsx`, `MobileBottomNav.tsx`, `UBusChatbot.tsx`)**: Raised `RightPanel` (`z-[600]` + Close button), `TopNavbar` (`z-[650]`), `UBusChatbot` (`z-[560]`), and `MobileBottomNav` (`z-[550]`) above Leaflet's `z-[400]` controls so panels never overlap map buttons.
+
 ## [2.0.5] - 2026-12-02
 
 ### Fixed

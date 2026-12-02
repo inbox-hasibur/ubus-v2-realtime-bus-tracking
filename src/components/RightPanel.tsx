@@ -1,6 +1,6 @@
 "use client";
 
-import { Navigation2, RotateCcw, MapPin, Bus, Compass, Loader2 } from "lucide-react";
+import { Navigation2, RotateCcw, MapPin, Bus, Compass, Loader2, X } from "lucide-react";
 import { PanelCard, InfoBlock } from "@/components/DashboardUI";
 import { KNOWN_STOPS } from "@/lib/routing";
 
@@ -29,6 +29,7 @@ interface RightPanelProps {
   onStart: () => void;
   onReset: () => void;
   onUseMyLocation?: () => void;
+  onClose?: () => void;
 }
 
 export default function RightPanel({
@@ -44,9 +45,22 @@ export default function RightPanel({
   onStart,
   onReset,
   onUseMyLocation,
+  onClose,
 }: RightPanelProps) {
   return (
-    <div className={`absolute top-16 right-3 left-3 sm:left-auto sm:top-20 sm:right-4 w-auto sm:w-[340px] space-y-3 z-30 transition-all duration-300 ${isOpen ? 'translate-x-0 opacity-100' : 'translate-x-[120%] opacity-0 pointer-events-none'}`}>
+    <div className={`fixed sm:absolute top-14 sm:top-20 right-3 left-3 sm:left-auto w-auto sm:w-[340px] max-h-[calc(100dvh-145px)] overflow-y-auto custom-scrollbar space-y-3 z-[600] transition-all duration-300 ${isOpen ? 'translate-x-0 opacity-100' : 'translate-x-[120%] opacity-0 pointer-events-none'}`}>
+      {onClose && (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-2.5 py-1 rounded-lg bg-[#161916]/95 border border-[#262a25] text-slate-300 hover:text-white text-xs font-bold flex items-center gap-1 shadow-xl"
+          >
+            <X className="w-3.5 h-3.5" />
+            <span>Close</span>
+          </button>
+        </div>
+      )}
       
       {/* Live Estimated Travel Time Card */}
       <PanelCard title="Live Estimated Travel Time">

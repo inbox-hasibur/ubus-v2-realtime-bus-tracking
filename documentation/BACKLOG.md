@@ -27,6 +27,7 @@
 - [x] `Google Streets` default across all modes, grayed-out unavailable layers, CARTO GL 3D vector fix, and Gemini AI chatbot (`/api/chat`)
 - [x] Fullscreen map overlap fix, extra map navigation controls, custom bot-smile icon, passwordless Student ID login & routine image scan (`/api/scan-schedule`)
 - [x] Mobile standard unobstructed map view + desktop-aligned controls & fullscreen mode (`page.tsx`, `Map.tsx`)
+- [x] Persistent mobile `MapView` (`ResizeObserver`), 1-row minimized `BottomBusCard`, and `z-[600]` `RightPanel` overlap fix
 
 ## Sprint 4 — Next Up (Pending)
 - [ ] Hydrate `BusSchedule.tsx` directly from Supabase `routes` table instead of `DEFAULT_BUS_ROUTES` fallback

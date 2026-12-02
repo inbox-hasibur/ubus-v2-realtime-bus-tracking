@@ -28,11 +28,11 @@ Quick reference for fixing layout, responsiveness, theme, and visual bugs.
 | Layer | Z-Index | Component |
 | :--- | :--- | :--- |
 | Map canvas | `z-0` | `Map.tsx` / `MapLibreView.tsx` |
-| Map internal controls / expand button | `z-[400]` | `DesktopDashboard.tsx` / Leaflet controls |
-| Mobile floating search, action buttons, bottom card | `z-20` | `page.tsx`, `LocationSearchBar.tsx`, `BottomBusCard.tsx` |
-| Mobile filter dropdown | `z-30` / `z-50` | `BusSchedule.tsx`, `LocationSearchBar.tsx` |
-| `TopNavbar` sticky header & mobile drawer | `z-50` | `TopNavbar.tsx` |
-| Modals (`AuthModal`, `NoticeBoardModal`, fullscreen schedule) | `z-50` | `page.tsx`, `DesktopDashboard.tsx` |
+| Map internal controls / expand button | `z-[400]` | `DesktopDashboard.tsx`, `Map.tsx` / Leaflet controls |
+| Mobile bottom nav & AI chatbot | `z-[550]` / `z-[560]` | `MobileBottomNav.tsx`, `UBusChatbot.tsx` |
+| Mobile Trip Details drawer (`RightPanel`) | `z-[600]` | `RightPanel.tsx` |
+| `TopNavbar` sticky header & mobile drawer | `z-[650]` | `TopNavbar.tsx` |
+| Modals (`AuthModal`, `NoticeBoardModal`, fullscreen schedule) | `z-[700]` / `z-50` | `page.tsx`, `DesktopDashboard.tsx` |
 
 ## 4. UI Component & Styling Map
 

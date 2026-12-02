@@ -56,17 +56,20 @@ export default function BottomBusCard({
           </div>
         </div>
 
-        {/* 1. Bus Current Location Row */}
-        <div className="mb-1.5">
+        {/* 1. Bus Current Location Row (Always visible, even when minimized) */}
+        <div>
           <p className={`text-[9px] font-bold uppercase tracking-wider mb-1 flex items-center gap-1 ${
             isLight ? "text-slate-500" : "text-slate-400"
           }`}>
             <MapPin className="w-2.5 h-2.5 text-[#facc15]" />
             <span>Bus current location</span>
           </p>
-          <div className={`flex items-center gap-2.5 border rounded-xl p-1.5 sm:p-2 ${
-            isLight ? "bg-slate-100 border-slate-200" : "bg-[#1b1e1a] border-[#2f352d]"
-          }`}>
+          <div
+            onClick={() => setIsExpanded(!isExpanded)}
+            className={`flex items-center gap-2.5 border rounded-lg p-1.5 sm:p-2 cursor-pointer ${
+              isLight ? "bg-slate-100 border-slate-200" : "bg-[#1b1e1a] border-[#2f352d]"
+            }`}
+          >
             {/* Yellow Square Bus Number Badge */}
             <div className="w-9 h-7 sm:h-8 rounded-lg bg-[#facc15] text-black font-black text-xs flex items-center justify-center shrink-0 shadow-md">
               {data.busNo || "12"}
@@ -78,69 +81,72 @@ export default function BottomBusCard({
                 {data.currentLocationName || "Hossen Market, Tongi, Gazipur"}
               </p>
             </div>
-            <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mr-1" />
-          </div>
-        </div>
-
-        {/* 2. Estimated Time Row */}
-        <div className="mb-1.5">
-          <p className={`text-[9px] font-bold uppercase tracking-wider mb-1 ${
-            isLight ? "text-slate-500" : "text-slate-400"
-          }`}>
-            Estimated time
-          </p>
-          <div className={`flex items-center gap-2.5 border rounded-xl p-1.5 sm:p-2 ${
-            isLight ? "bg-slate-100 border-slate-200" : "bg-[#1b1e1a] border-[#2f352d]"
-          }`}>
-            <div className={`px-2.5 h-7 sm:h-8 rounded-lg font-black text-xs flex items-center justify-center shrink-0 border ${
-              isLight
-                ? "bg-white border-slate-200 text-slate-900"
-                : "bg-[#2b0d0d] border-[#4a1818] text-[#fca5a5]"
+            <span className={`text-[10px] font-black px-2 py-1 rounded shrink-0 ${
+              isLight ? "bg-white text-slate-700 border border-slate-200" : "bg-[#141613] text-[#facc15] border border-[#262a25]"
             }`}>
               {data.etaToNext || "00:12 M"}
-            </div>
-            <div className="flex-1 min-w-0 pr-1">
-              <p className={`text-xs sm:text-sm font-bold truncate ${
-                isLight ? "text-slate-800" : "text-slate-200"
-              }`}>
-                {data.nextStopName || "Cherag Ali, Tongi, Gazipur"}
-              </p>
-            </div>
+            </span>
           </div>
         </div>
 
-        {/* 3. Destination Row */}
-        <div>
-          <p className={`text-[9px] font-bold uppercase tracking-wider mb-1 ${
-            isLight ? "text-slate-500" : "text-slate-400"
-          }`}>
-            Destination
-          </p>
-          <div className={`flex items-center gap-2.5 border rounded-xl p-1.5 sm:p-2 ${
-            isLight ? "bg-slate-100 border-slate-200" : "bg-[#1b1e1a] border-[#2f352d]"
-          }`}>
-            <div className={`px-2.5 h-7 sm:h-8 rounded-lg font-black text-xs flex items-center justify-center shrink-0 border ${
-              isLight
-                ? "bg-white border-slate-200 text-slate-900"
-                : "bg-[#2b0d0d] border-[#4a1818] text-[#fca5a5]"
-            }`}>
-              {data.totalEta || "00:12 M"}
-            </div>
-            <div className="flex-1 min-w-0 pr-1">
-              <p className={`text-xs sm:text-sm font-bold truncate ${
-                isLight ? "text-slate-800" : "text-slate-200"
-              }`}>
-                {data.destinationName || "Kamarpara, IUBAT University"}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* --- Expandable Drawer (Telemetry & Traffic Status) --- */}
+        {/* --- Expandable Drawer (ETA, Destination, Telemetry & Traffic Status) --- */}
         {isExpanded && (
           <div className={`mt-2.5 pt-2.5 border-t space-y-2 animate-in fade-in slide-in-from-bottom-2 duration-200 ${
             isLight ? "border-slate-200" : "border-[#242823]"
           }`}>
+            {/* Estimated Time Row */}
+            <div>
+              <p className={`text-[9px] font-bold uppercase tracking-wider mb-1 ${
+                isLight ? "text-slate-500" : "text-slate-400"
+              }`}>
+                Estimated time
+              </p>
+              <div className={`flex items-center gap-2.5 border rounded-lg p-1.5 sm:p-2 ${
+                isLight ? "bg-slate-100 border-slate-200" : "bg-[#1b1e1a] border-[#2f352d]"
+              }`}>
+                <div className={`px-2.5 h-7 rounded-lg font-black text-xs flex items-center justify-center shrink-0 border ${
+                  isLight
+                    ? "bg-white border-slate-200 text-slate-900"
+                    : "bg-[#2b0d0d] border-[#4a1818] text-[#fca5a5]"
+                }`}>
+                  {data.etaToNext || "00:12 M"}
+                </div>
+                <div className="flex-1 min-w-0 pr-1">
+                  <p className={`text-xs font-bold truncate ${
+                    isLight ? "text-slate-800" : "text-slate-200"
+                  }`}>
+                    {data.nextStopName || "Cherag Ali, Tongi, Gazipur"}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Destination Row */}
+            <div>
+              <p className={`text-[9px] font-bold uppercase tracking-wider mb-1 ${
+                isLight ? "text-slate-500" : "text-slate-400"
+              }`}>
+                Destination
+              </p>
+              <div className={`flex items-center gap-2.5 border rounded-lg p-1.5 sm:p-2 ${
+                isLight ? "bg-slate-100 border-slate-200" : "bg-[#1b1e1a] border-[#2f352d]"
+              }`}>
+                <div className={`px-2.5 h-7 rounded-lg font-black text-xs flex items-center justify-center shrink-0 border ${
+                  isLight
+                    ? "bg-white border-slate-200 text-slate-900"
+                    : "bg-[#2b0d0d] border-[#4a1818] text-[#fca5a5]"
+                }`}>
+                  {data.totalEta || "00:12 M"}
+                </div>
+                <div className="flex-1 min-w-0 pr-1">
+                  <p className={`text-xs font-bold truncate ${
+                    isLight ? "text-slate-800" : "text-slate-200"
+                  }`}>
+                    {data.destinationName || "Kamarpara, IUBAT University"}
+                  </p>
+                </div>
+              </div>
+            </div>
             <div className="grid grid-cols-3 gap-2 text-center">
               {/* Live Speed */}
               <div className={`p-2 rounded-xl border ${
