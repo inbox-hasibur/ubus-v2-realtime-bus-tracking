@@ -34,6 +34,8 @@ export default function UBusChatbot({ theme = "dark" }: UBusChatbotProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [dragOffset, setDragOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const dragStartRef = useRef<{ startX: number; startY: number; origX: number; origY: number; moved: boolean } | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: "assistant",
@@ -43,6 +45,37 @@ export default function UBusChatbot({ theme = "dark" }: UBusChatbotProps) {
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const isLight = theme === "light";
+
+  const handlePointerDown = (e: React.PointerEvent) => {
+    dragStartRef.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      origX: dragOffset.x,
+      origY: dragOffset.y,
+      moved: false,
+    };
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent) => {
+    if (!dragStartRef.current) return;
+    const dx = e.clientX - dragStartRef.current.startX;
+    const dy = e.clientY - dragStartRef.current.startY;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+      dragStartRef.current.moved = true;
+    }
+    setDragOffset({
+      x: dragStartRef.current.origX + dx,
+      y: dragStartRef.current.origY + dy,
+    });
+  };
+
+  const handlePointerUp = () => {
+    if (dragStartRef.current && !dragStartRef.current.moved) {
+      setIsOpen((prev) => !prev);
+    }
+    dragStartRef.current = null;
+  };
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -83,7 +116,10 @@ export default function UBusChatbot({ theme = "dark" }: UBusChatbotProps) {
   };
 
   return (
-    <div className="fixed bottom-[152px] right-3 md:bottom-5 md:right-5 z-[560] select-none">
+    <div
+      style={{ transform: `translate(${dragOffset.x}px, ${dragOffset.y}px)` }}
+      className="fixed bottom-[165px] right-2.5 md:bottom-5 md:right-5 z-[560] select-none touch-none"
+    >
       {isOpen && (
         <div
           className={`mb-2.5 w-80 sm:w-88 border rounded-lg shadow-2xl overflow-hidden flex flex-col animate-in fade-in slide-in-from-bottom-2 duration-150 ${
@@ -205,12 +241,14 @@ export default function UBusChatbot({ theme = "dark" }: UBusChatbotProps) {
         </div>
       )}
 
-      {/* Floating Toggle Button */}
+      {/* Movable Floating Toggle Button */}
       <button
         type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        title="UBus AI Assistant"
-        className="ml-auto w-11 h-11 rounded-lg bg-[#facc15] hover:bg-[#eab308] text-black shadow-xl shadow-yellow-500/25 flex items-center justify-center active:scale-95 transition-all border border-yellow-300"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        title="Drag to move • Tap for UBus AI Assistant"
+        className="ml-auto w-11 h-11 rounded-lg bg-[#facc15] hover:bg-[#eab308] text-black shadow-xl shadow-yellow-500/25 flex items-center justify-center active:scale-95 transition-transform border border-yellow-300 cursor-grab active:cursor-grabbing"
       >
         {isOpen ? <X className="w-5 h-5" /> : <BotSmileIcon />}
       </button>

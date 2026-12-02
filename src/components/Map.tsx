@@ -731,7 +731,7 @@ export default function Map({
       </MapContainer>
 
       {/* --- TOP FLOATING ENGINE & STOPS BAR (Compact on Mobile) --- */}
-      <div className={`absolute ${isFullscreen ? "top-[68px] md:top-16 left-2.5 md:left-4 right-2.5 md:right-96" : "top-2.5 left-2.5 right-14"} z-[400] flex items-center gap-1.5 md:gap-2 overflow-x-auto no-scrollbar pointer-events-auto`}>
+      <div className={`absolute ${isFullscreen ? "top-[108px] md:top-16 left-2.5 md:left-4 right-2.5 md:right-96" : "top-2.5 left-2.5 right-14"} z-[400] flex items-center gap-1.5 md:gap-2 overflow-x-auto no-scrollbar pointer-events-auto`}>
         {/* Frontend Map Engine Switcher: Leaflet vs MapLibre */}
         <div className={`flex items-center rounded-lg p-0.5 md:p-1 border shadow-lg backdrop-blur-md shrink-0 ${
           theme === "light" ? "bg-white/95 border-slate-300" : "bg-[#141613]/90 border-[#262a25]"
@@ -800,7 +800,7 @@ export default function Map({
       )}
 
       {/* --- RIGHT FLOATING MAP CONTROLS --- */}
-      <div className={`absolute ${isFullscreen ? "top-[124px] md:top-16 right-3 md:right-[364px]" : "top-16 right-3"} z-[400] flex flex-col gap-2 items-end pointer-events-auto`}>
+      <div className={`absolute ${isFullscreen ? "top-[146px] md:top-16 right-2.5 md:right-[364px]" : "top-16 right-3"} z-[400] flex flex-col gap-2 items-end pointer-events-auto`}>
         {/* Reset North / Route Corridor */}
         <button
           onClick={handleResetNorth}
@@ -874,18 +874,33 @@ export default function Map({
             <Minus className="w-4 h-4" />
           </button>
         </div>
+
+        {/* Mobile Icon-Only Map Layer Studio Button inside Right Stack */}
+        <button
+          onClick={() => setShowLayerStudio(!showLayerStudio)}
+          title={`Map Layer: ${activeProvider.name}`}
+          className={`md:hidden w-9 h-9 rounded-lg flex items-center justify-center shadow-xl border backdrop-blur-md active:scale-95 transition-all ${
+            showLayerStudio
+              ? "bg-[#facc15] text-black border-yellow-400"
+              : theme === "light"
+              ? "bg-white/95 border-slate-300 text-slate-800 hover:bg-slate-100"
+              : "bg-[#161916]/90 border-[#262a25] text-[#facc15]"
+          }`}
+        >
+          <Layers className="w-4 h-4" />
+        </button>
       </div>
 
-      {/* --- FLOATING MAP STUDIO & TILE PROVIDER SWITCHER (Right-aligned on mobile below zoom, bottom-left on desktop) --- */}
-      <div className={`absolute ${isFullscreen ? "bottom-[104px] right-16 md:right-auto md:bottom-5 md:left-28" : "bottom-3 left-3 md:bottom-5 md:left-4"} z-[400]`}>
+      {/* --- FLOATING MAP STUDIO & TILE PROVIDER SWITCHER (Desktop Bottom-Left, Mobile Pops Left of Right Stack) --- */}
+      <div className={`absolute ${isFullscreen ? "top-[146px] right-14 md:top-auto md:right-auto md:bottom-5 md:left-28" : "bottom-3 left-3 md:bottom-5 md:left-4"} z-[400]`}>
         <div className="relative">
           <button
             onClick={() => setShowLayerStudio(!showLayerStudio)}
-            className={`${
+            className={`hidden md:flex ${
               theme === "light"
                 ? "bg-white/95 text-slate-800 border-slate-300 shadow-md hover:bg-slate-100"
                 : "bg-[#141613]/90 text-slate-200 border-[#262a25] hover:text-white"
-            } backdrop-blur-md px-2.5 py-1.5 md:px-3.5 md:py-2 rounded-lg shadow-xl border text-[11px] md:text-xs font-black flex items-center gap-1.5 transition-all active:scale-95`}
+            } backdrop-blur-md px-3.5 py-2 rounded-lg shadow-xl border text-xs font-black items-center gap-1.5 transition-all active:scale-95`}
             title="Switch Map Tiles, Engine & Providers"
           >
             <Layers className={`w-3.5 h-3.5 ${theme === "light" ? "text-blue-600" : "text-[#facc15]"}`} />
@@ -893,7 +908,7 @@ export default function Map({
           </button>
 
           {showLayerStudio && (
-            <div className={`absolute bottom-10 ${isFullscreen ? "right-0 md:right-auto md:left-0" : "left-0"} ${
+            <div className={`absolute ${isFullscreen ? "top-0 right-0 md:top-auto md:right-auto md:bottom-12 md:left-0" : "bottom-10 left-0"} ${
               theme === "light"
                 ? "bg-white/95 border-slate-200 text-slate-800"
                 : "bg-[#161916]/95 border-[#262a25] text-white"

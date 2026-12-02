@@ -25,7 +25,7 @@ import {
   KnownStop 
 } from "@/lib/routing";
 import { BusLocationItem } from "@/components/Map";
-import { SlidersHorizontal, Bus, Bell, Maximize2, Minimize2, Clock, Calendar } from "lucide-react";
+import { SlidersHorizontal, Bus, Bell, Clock, Calendar } from "lucide-react";
 
 const MapView = dynamic(() => import("@/components/Map"), { 
   ssr: false,
@@ -44,7 +44,6 @@ export default function App() {
     mode: "login",
   });
   const [isNoticeBoardOpen, setIsNoticeBoardOpen] = useState(false);
-  const [isMobileFullscreenMap, setIsMobileFullscreenMap] = useState(false);
   
   // UI States
   const [isRightPanelOpen, setIsRightPanelOpen] = useState(false);
@@ -466,147 +465,88 @@ export default function App() {
               <div className="flex-1 min-h-0 relative overflow-hidden">
               {activeTab === "dashboard" && (
                 <div
-                  className={
-                    isMobileFullscreenMap
-                      ? `fixed inset-0 top-[53px] bottom-[62px] z-[420] flex flex-col ${
-                          appTheme === "light" ? "bg-[#f8fafc]" : "bg-[#141613]"
-                        }`
-                      : `h-full flex flex-col px-3 pt-2 pb-[74px] gap-2 overflow-hidden ${
-                          appTheme === "light" ? "bg-[#f8fafc]" : "bg-[#141613]"
-                        }`
-                  }
+                  className={`relative h-full w-full overflow-hidden pb-[62px] ${
+                    appTheme === "light" ? "bg-[#f8fafc]" : "bg-[#141613]"
+                  }`}
                 >
-                  {/* Top Time, Date & Quick Actions (Standard Mode) */}
-                  {!isMobileFullscreenMap && (
-                    <div className="flex items-center justify-between gap-2 shrink-0">
-                      <div className="flex items-center gap-1.5">
-                        <div className={`text-[11px] font-bold px-2.5 py-1.5 rounded-lg border flex items-center gap-1 ${
-                          appTheme === "light"
-                            ? "bg-white border-slate-200 text-slate-800"
-                            : "bg-[#1c201a] border-[#2c3327] text-slate-200"
-                        }`}>
-                          <Clock className="w-3 h-3 text-[#facc15]" />
-                          <span>{mobileTime}</span>
-                        </div>
-                        <div className={`text-[11px] font-bold px-2.5 py-1.5 rounded-lg border flex items-center gap-1 ${
-                          appTheme === "light"
-                            ? "bg-white border-slate-200 text-slate-800"
-                            : "bg-[#1c201a] border-[#2c3327] text-slate-200"
-                        }`}>
-                          <Calendar className="w-3 h-3 text-slate-400" />
-                          <span>{mobileDate}</span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          onClick={() => setIsNoticeBoardOpen(true)}
-                          title="Notices & Alerts"
-                          className={`relative w-8 h-8 rounded-lg border flex items-center justify-center active:scale-95 transition-all ${
-                            appTheme === "light"
-                              ? "bg-white border-slate-200 text-slate-700"
-                              : "bg-[#1c201a] border-[#2c3327] text-[#facc15]"
-                          }`}
-                        >
-                          <Bell className="w-3.5 h-3.5" />
-                          <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-[#facc15] rounded-full" />
-                        </button>
-                        <button
-                          onClick={() => setIsRightPanelOpen(!isRightPanelOpen)}
-                          title="Trip Details & Route Form"
-                          className={`w-8 h-8 rounded-lg border flex items-center justify-center active:scale-95 transition-all ${
-                            appTheme === "light"
-                              ? "bg-white border-slate-200 text-slate-700"
-                              : "bg-[#1c201a] border-[#2c3327] text-slate-200"
-                          }`}
-                        >
-                          <SlidersHorizontal className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Search Bar (inline in Standard Mode, floating top in Fullscreen Mode) */}
-                  <div
-                    className={
-                      isMobileFullscreenMap
-                        ? "absolute top-2.5 left-3 right-3 z-[450] flex items-center gap-2 pointer-events-auto"
-                        : "shrink-0 z-20"
-                    }
-                  >
-                    <div className="flex-1 min-w-0">
-                      <LocationSearchBar
-                        currentStopName={startPoint}
-                        isLoading={isLoadingRoute}
-                        theme={appTheme}
-                        onSelectStopName={(stopName, isDest) => {
-                          if (isDest) setDestination(stopName);
-                          else setStartPoint(stopName);
-                        }}
-                        onEnter={handleStartNavigation}
-                      />
-                    </div>
-                    {isMobileFullscreenMap && (
-                      <button
-                        onClick={() => setIsMobileFullscreenMap(false)}
-                        title="Exit Fullscreen Map"
-                        className={`w-10 h-10 rounded-lg border flex items-center justify-center shadow-xl shrink-0 active:scale-95 transition-all ${
-                          appTheme === "light"
-                            ? "bg-white/95 border-slate-200 text-slate-900"
-                            : "bg-[#141613]/95 border-[#262a25] text-[#facc15]"
-                        }`}
-                      >
-                        <Minimize2 className="w-4 h-4" />
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Persistent Map Container (NEVER unmounts on fullscreen toggle) */}
-                  <div
-                    className={
-                      isMobileFullscreenMap
-                        ? "relative flex-1 w-full h-full overflow-hidden"
-                        : `relative flex-1 min-h-[260px] w-full rounded-lg overflow-hidden border shadow-md ${
-                            appTheme === "light"
-                              ? "bg-slate-100 border-slate-200"
-                              : "bg-[#121411] border-[#262a25]"
-                          }`
-                    }
-                  >
+                  {/* Full-Bleed Persistent Mobile Map */}
+                  <div className="relative w-full h-full overflow-hidden">
                     <MapView
                       navigationRoute={navigationRoute}
                       userCoords={userCoords}
                       selectedBusNo={selectedBusNo}
                       theme={appTheme}
-                      isFullscreen={isMobileFullscreenMap}
+                      isFullscreen={true}
                       onMapClick={handleMapClick}
                       onSelectBus={handleSelectBus}
                       onSelectStop={handleSelectStop}
                     />
-
-                    {!isMobileFullscreenMap && (
-                      <button
-                        onClick={() => setIsMobileFullscreenMap(true)}
-                        title="Expand Fullscreen Map"
-                        className={`absolute bottom-4 right-3 z-[400] w-9 h-9 rounded-lg border flex items-center justify-center shadow-lg active:scale-95 transition-all ${
-                          appTheme === "light"
-                            ? "bg-white/95 border-slate-300 text-slate-800"
-                            : "bg-[#1c201a]/95 border-[#2c3327] text-white"
-                        }`}
-                      >
-                        <Maximize2 className="w-4 h-4 text-[#facc15]" />
-                      </button>
-                    )}
                   </div>
 
-                  {/* Minimized / Expandable Bottom Bus Card */}
-                  <div
-                    className={
-                      isMobileFullscreenMap
-                        ? "absolute bottom-2 left-3 right-3 z-[450] pointer-events-auto"
-                        : "shrink-0"
-                    }
-                  >
+                  {/* Top Overlay: Live Time, Date, Notice Bell & Trip Settings */}
+                  <div className="absolute top-2 left-2.5 right-2.5 z-[450] flex items-center justify-between gap-2 pointer-events-auto">
+                    <div className="flex items-center gap-1.5">
+                      <div className={`text-[10px] font-bold px-2 py-1 rounded-lg border shadow-md backdrop-blur-md flex items-center gap-1 ${
+                        appTheme === "light"
+                          ? "bg-white/95 border-slate-200 text-slate-800"
+                          : "bg-[#141613]/90 border-[#2c3327] text-slate-200"
+                      }`}>
+                        <Clock className="w-3 h-3 text-[#facc15]" />
+                        <span>{mobileTime}</span>
+                      </div>
+                      <div className={`text-[10px] font-bold px-2 py-1 rounded-lg border shadow-md backdrop-blur-md flex items-center gap-1 ${
+                        appTheme === "light"
+                          ? "bg-white/95 border-slate-200 text-slate-800"
+                          : "bg-[#141613]/90 border-[#2c3327] text-slate-200"
+                      }`}>
+                        <Calendar className="w-3 h-3 text-slate-400" />
+                        <span>{mobileDate}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        onClick={() => setIsNoticeBoardOpen(true)}
+                        title="Notices & Alerts"
+                        className={`relative w-8 h-8 rounded-lg border shadow-md backdrop-blur-md flex items-center justify-center active:scale-95 transition-all ${
+                          appTheme === "light"
+                            ? "bg-white/95 border-slate-200 text-slate-700"
+                            : "bg-[#141613]/90 border-[#2c3327] text-[#facc15]"
+                        }`}
+                      >
+                        <Bell className="w-3.5 h-3.5" />
+                        <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-[#facc15] rounded-full" />
+                      </button>
+                      <button
+                        onClick={() => setIsRightPanelOpen(!isRightPanelOpen)}
+                        title="Trip Details & Route Form"
+                        className={`w-8 h-8 rounded-lg border shadow-md backdrop-blur-md flex items-center justify-center active:scale-95 transition-all ${
+                          appTheme === "light"
+                            ? "bg-white/95 border-slate-200 text-slate-700"
+                            : "bg-[#141613]/90 border-[#2c3327] text-slate-200"
+                        }`}
+                      >
+                        <SlidersHorizontal className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Floating Search Bar below Time/Date row */}
+                  <div className="absolute top-12 left-2.5 right-2.5 z-[450] pointer-events-auto">
+                    <LocationSearchBar
+                      currentStopName={startPoint}
+                      isLoading={isLoadingRoute}
+                      theme={appTheme}
+                      onSelectStopName={(stopName, isDest) => {
+                        if (isDest) setDestination(stopName);
+                        else setStartPoint(stopName);
+                      }}
+                      onEnter={handleStartNavigation}
+                    />
+                  </div>
+
+                  {/* Minimized / Expandable Bottom Bus Card above MobileBottomNav */}
+                  <div className="absolute bottom-[70px] left-2.5 right-2.5 z-[450] pointer-events-auto">
                     <BottomBusCard
                       data={bottomBusData}
                       theme={appTheme}

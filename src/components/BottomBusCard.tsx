@@ -33,8 +33,8 @@ export default function BottomBusCard({
 
   return (
     <div className="w-full max-w-md mx-auto select-none transition-all duration-300">
-      {/* --- Main Floating Bottom Card --- */}
-      <div className={`backdrop-blur-xl border rounded-lg p-2.5 sm:p-3 shadow-xl transition-colors ${
+      {/* --- Main Floating Bottom Card (Tight top spacing) --- */}
+      <div className={`backdrop-blur-xl border rounded-lg px-2.5 pt-1.5 pb-2 sm:p-3 shadow-xl transition-colors ${
         isLight
           ? "bg-white/95 border-slate-200 text-slate-900"
           : "bg-[#141613]/95 border-[#262a25] text-white"
@@ -43,22 +43,22 @@ export default function BottomBusCard({
         {/* Top Centered Collapse/Expand Handle (Chevron ^) */}
         <div 
           onClick={() => setIsExpanded(!isExpanded)}
-          className="w-full flex items-center justify-center -mt-0.5 mb-1.5 cursor-pointer group"
+          className="w-full flex items-center justify-center mb-1 cursor-pointer group"
         >
-          <div className={`w-8 h-3.5 rounded-md flex items-center justify-center transition-colors ${
+          <div className={`w-7 h-3 rounded-md flex items-center justify-center transition-colors ${
             isLight ? "bg-slate-200 group-hover:bg-slate-300" : "bg-white/10 group-hover:bg-white/20"
           }`}>
             {isExpanded ? (
-              <ChevronDown className={`w-3.5 h-3.5 ${isLight ? "text-slate-600" : "text-slate-300"}`} />
+              <ChevronDown className={`w-3 h-3 ${isLight ? "text-slate-600" : "text-slate-300"}`} />
             ) : (
-              <ChevronUp className={`w-3.5 h-3.5 ${isLight ? "text-slate-600" : "text-slate-300"}`} />
+              <ChevronUp className={`w-3 h-3 ${isLight ? "text-slate-600" : "text-slate-300"}`} />
             )}
           </div>
         </div>
 
         {/* 1. Bus Current Location Row (Always visible, even when minimized) */}
         <div>
-          <p className={`text-[9px] font-bold uppercase tracking-wider mb-1 flex items-center gap-1 ${
+          <p className={`text-[9px] font-bold uppercase tracking-wider mb-0.5 flex items-center gap-1 leading-none ${
             isLight ? "text-slate-500" : "text-slate-400"
           }`}>
             <MapPin className="w-2.5 h-2.5 text-[#facc15]" />

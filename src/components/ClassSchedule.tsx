@@ -555,7 +555,7 @@ export default function ClassSchedule({ theme: propTheme }: ClassScheduleProps) 
       {showRoutineModal && routineImage && (
         <div
           onClick={() => setShowRoutineModal(false)}
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-[750] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}

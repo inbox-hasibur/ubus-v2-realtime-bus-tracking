@@ -321,7 +321,7 @@ export default function TopNavbar({
       {isMenuOpen && (
         <div
           onClick={() => setIsMenuOpen(false)}
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex flex-col items-center justify-start pt-3 px-4 animate-in fade-in duration-200"
+          className="fixed inset-0 z-[700] bg-black/75 backdrop-blur-md flex flex-col items-center justify-start pt-3 px-4 animate-in fade-in duration-200"
         >
           <div
             onClick={(e) => e.stopPropagation()}

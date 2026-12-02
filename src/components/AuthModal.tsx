@@ -121,7 +121,7 @@ export default function AuthModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-[750] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
       {/* Modal Dialog Card (Clean Crisp Borders, Reduced Roundness) */}
       <div className="relative w-full max-w-[420px] bg-[#161916] border border-[#262a25] rounded-2xl p-6 sm:p-8 shadow-2xl text-white">
         

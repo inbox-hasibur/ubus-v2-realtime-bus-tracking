@@ -2,6 +2,14 @@
 
 All notable changes to **UBUS V2** are documented in this file.
 
+## [2.0.9] - 2026-12-02
+
+### Changed
+- **Unified Mobile Fullscreen Map (`page.tsx`, `Map.tsx`)**: Removed the mobile minimize/maximize toggle so mobile always uses the full-bleed map with top Time, Date, Notice Bell, Trip Settings, and `LocationSearchBar`.
+- **Icon-Only Mobile Layer Studio (`Map.tsx`)**: Placed the `<Layers />` icon button inside the right-side map control stack on mobile.
+- **Draggable Chatbot (`UBusChatbot.tsx`)**: Added pointer drag-to-move support and positioned the default mobile button cleanly above `BottomBusCard` (`bottom-[165px] right-2.5`).
+- **Tighter `BottomBusCard.tsx` & Rounded Track Popup (`MobileBottomNav.tsx`)**: Reduced top padding on `BottomBusCard`, added tap + press-and-hold rounded circular `My Device` / `Bus Near Me` buttons at `z-[660]`, and raised all drawers/modals (`z-[700]` / `z-[750]`) above the map.
+
 ## [2.0.8] - 2026-12-02
 
 ### Changed
