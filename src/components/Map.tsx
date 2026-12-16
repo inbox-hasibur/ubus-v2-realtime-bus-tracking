@@ -1060,7 +1060,7 @@ export default function Map({
       )}
 
       {/* --- RIGHT FLOATING MAP CONTROLS (Google Maps style with Layers at bottom of stack) --- */}
-      <div className={`absolute ${isFullscreen ? "top-[146px] md:top-16 right-2.5 md:right-4" : "top-3 right-3"} ${showLayerStudio ? "z-[460]" : "z-[400]"} flex flex-col gap-2 items-end pointer-events-auto`}>
+      <div className={`absolute ${isFullscreen ? "top-[146px] md:top-1/2 md:-translate-y-1/2 right-2.5 md:right-4" : "top-3 md:top-1/2 md:-translate-y-1/2 right-3"} ${showLayerStudio ? "z-[460]" : "z-[400]"} flex flex-col gap-2 items-end pointer-events-auto`}>
         {/* Reset North / Route Corridor */}
         <button
           onClick={handleResetNorth}

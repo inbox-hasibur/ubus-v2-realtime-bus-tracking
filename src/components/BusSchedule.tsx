@@ -482,11 +482,7 @@ export default function BusSchedule({ theme: propTheme, onTrackRoute }: BusSched
                       : "bg-[#161916] border-[#262a25] hover:border-[#3d453a]"
                   }`}
                 >
-                  <div className="flex items-start gap-3 min-w-0 flex-1">
-                    <span
-                      className="w-1.5 self-stretch rounded-full shrink-0"
-                      style={{ backgroundColor: route.route_color || "#facc15" }}
-                    />
+                  <div className="flex items-start min-w-0 flex-1">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <h3

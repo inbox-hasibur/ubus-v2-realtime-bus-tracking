@@ -294,6 +294,18 @@ export default function LandingPage({
           </form>
         )}
       </section>
+
+      <div className={`pt-4 pb-2 text-center text-xs ${mutedText}`}>
+        Developed by{" "}
+        <a
+          href="https://incodebd.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-bold text-[#eab308] hover:text-[#facc15] underline-offset-4 hover:underline transition-colors"
+        >
+          Incode BD
+        </a>
+      </div>
     </div>
   );
 }

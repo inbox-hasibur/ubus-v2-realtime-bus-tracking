@@ -2,6 +2,13 @@
 
 All notable changes to **UBUS V2** are documented in this file.
 
+## [2.1.4] - 2026-12-16
+
+### Changed
+- **Bus Schedule Visual Cleanup (`BusSchedule.tsx`)**: Removed the multi-colored left vertical indicator bars from route schedule cards for a cleaner, uniform layout.
+- **Incode BD Developer Credit (`src/app/page.tsx`, `LandingPage.tsx`)**: Added `"Developed by Incode BD"` with a clickable external redirect link to `https://incodebd.com` in the site footer and About bottom section.
+- **Vertically Centered Floating Map Controls & Fullscreen Panel (`DesktopDashboard.tsx`, `Map.tsx`, `MapLibreView.tsx`)**: Vertically centered the left collapsible Navigation & Stats card (`top-1/2 -translate-y-1/2`) in desktop fullscreen and vertically centered the right-side map control stack (`md:top-1/2 md:-translate-y-1/2`) across both `Leaflet 2D` and `MapLibre 3D` renderers while keeping top/bottom action buttons clear.
+
 ## [2.1.3] - 2026-12-16
 
 ### Changed

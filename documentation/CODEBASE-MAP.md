@@ -25,13 +25,13 @@ src/
 │   ├── RightPanel.tsx          # Theme-aware mobile slide-over trip info & navigation form
 │   ├── LocationSearchBar.tsx   # Mobile top floating stop selector & navigation trigger
 │   ├── BottomBusCard.tsx       # Mobile bottom floating live bus card + freshness badge + telemetry drawer
-│   ├── BusSchedule.tsx         # Hydrated Supabase route list, shuttle/city filter, stop drilldown & Map Track
+│   ├── BusSchedule.tsx         # Hydrated Supabase route list, shuttle/city filter, stop drilldown & Map Track (clean borderless cards)
 │   ├── ClassSchedule.tsx       # Supabase + localStorage student routine, day filter, live countdown & departure helper
 │   ├── DriverCockpit.tsx       # Redesigned driver GPS & shuttle broadcaster, road incident & occupancy cockpit
 │   ├── Settings.tsx            # Admin route CRUD (Supabase `routes`) & system overview
 │   ├── AuthModal.tsx           # Theme-aware Login / Sign-up modal (Supabase Auth + localStorage student_id)
 │   ├── NoticeBoardModal.tsx    # Theme-aware Notice Board merging live /api/crowd jam alerts & campus notices
-│   ├── LandingPage.tsx         # About & Team overview + /api/crowd connected contact form
+│   ├── LandingPage.tsx         # About & Team overview, /api/crowd connected contact form & Incode BD credit link
 │   ├── UBusChatbot.tsx         # Draggable Gemini AI campus transit assistant widget
 │   ├── DashboardUI.tsx         # Reusable PanelCard, InfoBlock, NavItem primitives
 │   ├── Sidebar.tsx             # Legacy collapsible sidebar (superseded by DesktopDashboard)

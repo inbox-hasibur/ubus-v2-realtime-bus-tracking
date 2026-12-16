@@ -9,7 +9,7 @@ Quick reference for fixing layout, responsiveness, theme, and visual bugs.
 | `< 768px` (Mobile) | Always-maximized map + top Time/Date/Notify/Settings + `LocationSearchBar` + 1-row `BottomBusCard` + `MobileBottomNav` | `src/app/page.tsx` (`md:hidden`, `h-[calc(100dvh-53px)]`) |
 | `>= 768px` (`md:` Tablet) | Full-bleed `DesktopDashboard` with `w-20` icon-only sidebar | `src/components/DesktopDashboard.tsx` |
 | `>= 1024px` (`lg:` Desktop) | Full-bleed `DesktopDashboard` with `w-52` sidebar + 12-col grid (8/9 map, 4/3 form) | `src/components/DesktopDashboard.tsx` |
-| Fullscreen (`F` / button) | Viewport-locked map (`fixed inset-x-0 top-[53px] bottom-0`, no footer), left collapsible panel with 90° right-edge capsule, right-edge map controls | `src/components/DesktopDashboard.tsx` |
+| Fullscreen (`F` / button) | Viewport-locked map (`fixed inset-x-0 top-[53px] bottom-0`, no footer), vertically centered left collapsible panel with 90° capsule, centered right map controls | `src/components/DesktopDashboard.tsx` |
 
 ## 2. Theme System (Dark / Light Sync)
 
@@ -41,10 +41,10 @@ Quick reference for fixing layout, responsiveness, theme, and visual bugs.
 | Global CSS & Map Markers | `src/app/globals.css` | `.bus-marker-badge`, `.bus-marker-pointer`, `.user-gps-marker`, `.user-pulse-ring` |
 | Header & Mobile Menu | `src/components/TopNavbar.tsx` | Elevated sticky header (`shadow-md`/`shadow-lg`), logo home reset (`ubus-go-home`), centered `menu` pill (`< lg`), right-aligned theme toggle |
 | Mobile Bottom Nav | `src/components/MobileBottomNav.tsx` | Fixed `bottom-0 z-40` 5-slot bar (`Map`, `Departure`, raised yellow Track FAB, `Classes`, `Settings`) |
-| Desktop Frame | `src/components/DesktopDashboard.tsx` | Full-bleed `w-full` block, sidebar (`w-16 md:w-20 lg:w-52`), `lg:col-span-7/8` map + `lg:col-span-5/4` trip panel (left collapsible panel in fullscreen) |
-| Map & Layers Popover | `src/components/Map.tsx` & `MapLibreView.tsx` | Right-side control stack (`Compass`, `Campus`, `Fit Buses`, `GPS`, `+/-`, `<Layers />`) opening a Google-Maps-style Map Type, 2D/3D, Overpass & Routing popover |
+| Desktop Frame | `src/components/DesktopDashboard.tsx` | Full-bleed `w-full` block, sidebar (`w-16 md:w-20 lg:w-52`), `lg:col-span-7/8` map + `lg:col-span-5/4` trip panel (vertically centered left collapsible panel in fullscreen) |
+| Map & Layers Popover | `src/components/Map.tsx` & `MapLibreView.tsx` | Vertically centered desktop right-side control stack (`Compass`, `Campus`, `Fit Buses`, `GPS`, `+/-`, `<Layers />`) opening a Google-Maps-style Map Type, 2D/3D, Overpass & Routing popover |
 | Rider Check-In & Shake | `src/components/QuickRideModal.tsx` & `src/hooks/useShakeDetector.ts` | Shake-to-report & 1-tap modal for Rider GPS sharing, seat occupancy, jam reports & feedback |
-| About & Team | `src/components/LandingPage.tsx` | Minimal theme-aware overview, 3-card highlights, testimonials, team, `/api/crowd` contact form |
+| About & Team | `src/components/LandingPage.tsx` | Minimal theme-aware overview, 3-card highlights, testimonials, team, `/api/crowd` contact form, and `Incode BD` credit link |
 | AI Assistant | `src/components/UBusChatbot.tsx` | Floating bottom-right (`bottom-20 md:bottom-5 right-3 md:right-5 z-40`) Gemini chat widget |
 | Mobile Search Bar | `src/components/LocationSearchBar.tsx` | `max-w-md`, mode switcher (`Current` / `Destination`), stop dropdown |
 | Mobile Bottom Card | `src/components/BottomBusCard.tsx` | Docked `rounded-t-2xl` bottom sheet (`bottom-0 inset-x-0`), half-outside `-top-3` up/down arrow handle, freshness badge, expandable telemetry drawer |

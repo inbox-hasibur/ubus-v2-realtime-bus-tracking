@@ -660,10 +660,24 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className={`pt-5 flex items-center justify-between text-xs border-t ${
+                <div className={`pt-5 flex flex-wrap items-center justify-between gap-3 text-xs border-t ${
                   appTheme === "light" ? "border-slate-200 text-slate-500" : "border-[#242823] text-slate-500"
                 }`}>
-                  <p>Copyright 2026. All rights reserved</p>
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span>Copyright 2026. All rights reserved</span>
+                    <span aria-hidden="true">•</span>
+                    <span>
+                      Developed by{" "}
+                      <a
+                        href="https://incodebd.com"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold text-[#eab308] hover:text-[#facc15] underline-offset-4 hover:underline transition-colors"
+                      >
+                        Incode BD
+                      </a>
+                    </span>
+                  </p>
                   <div className="flex items-center gap-4 text-slate-400">
                     <span className="hover:text-[#facc15] cursor-pointer">Facebook</span>
                     <span className="hover:text-[#facc15] cursor-pointer">LinkedIn</span>

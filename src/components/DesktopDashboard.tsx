@@ -481,7 +481,7 @@ export default function DesktopDashboard({
               LEFT SIDE OVERLAY: Collapsible Navigation & Stats Card + 90° Right-Edge Capsule Toggle
              ------------------------------------------------------------- */}
           <div
-            className={`absolute top-16 left-0 z-20 flex items-center transition-transform duration-300 ease-out ${
+            className={`absolute top-1/2 -translate-y-1/2 left-0 z-20 flex items-center transition-transform duration-300 ease-out ${
               isFullscreenPanelCollapsed ? "-translate-x-[calc(100%-26px)]" : "translate-x-4"
             }`}
           >
