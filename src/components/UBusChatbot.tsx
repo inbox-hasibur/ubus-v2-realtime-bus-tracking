@@ -118,7 +118,7 @@ export default function UBusChatbot({ theme = "dark" }: UBusChatbotProps) {
   return (
     <div
       style={{ transform: `translate(${dragOffset.x}px, ${dragOffset.y}px)` }}
-      className="fixed bottom-[165px] right-2.5 md:bottom-5 md:right-5 z-[560] select-none touch-none"
+      className="fixed bottom-[168px] right-2.5 md:bottom-5 md:right-5 z-[560] select-none touch-none"
     >
       {isOpen && (
         <div

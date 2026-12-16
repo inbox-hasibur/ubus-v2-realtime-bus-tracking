@@ -2,6 +2,11 @@
 
 All notable changes to **UBUS V2** are documented in this file.
 
+## [2.1.1] - 2026-12-16
+
+### Fixed
+- **Mobile Top Bar & Docked Bottom Sheet (`page.tsx`, `BottomBusCard.tsx`, `UBusChatbot.tsx`)**: Removed the redundant `2D/3D` toggle from the mobile top bar (now accessed solely inside the right-side `<Layers />` popover) so `Time`, `Date`, `On Bus`, `Bell`, and `Settings` align at `h-8` without clipping; docked `BottomBusCard` flush to the bottom edge with a minimal pill handle and aligned freshness badge (`bottom-[168px]` on `UBusChatbot`).
+
 ## [2.1.0] - 2026-12-16
 
 ### Added

@@ -47,7 +47,7 @@ Quick reference for fixing layout, responsiveness, theme, and visual bugs.
 | About & Team | `src/components/LandingPage.tsx` | Minimal theme-aware overview, 3-card highlights, testimonials, team, `/api/crowd` contact form |
 | AI Assistant | `src/components/UBusChatbot.tsx` | Floating bottom-right (`bottom-20 md:bottom-5 right-3 md:right-5 z-40`) Gemini chat widget |
 | Mobile Search Bar | `src/components/LocationSearchBar.tsx` | `max-w-md`, mode switcher (`Current` / `Destination`), stop dropdown |
-| Mobile Bottom Card | `src/components/BottomBusCard.tsx` | `max-w-md`, freshness badge (`Live`, `Rider`, `Est.`), expandable 3-col telemetry drawer (`Speed`, `Seats`, `AI Flow`) |
+| Mobile Bottom Card | `src/components/BottomBusCard.tsx` | Docked `rounded-t-2xl` bottom sheet (`bottom-0 inset-x-0`), pill handle, freshness badge, expandable 3-col telemetry drawer |
 | Mobile Trip Drawer | `src/components/RightPanel.tsx` | Theme-aware slide-over panel triggered by `SlidersHorizontal` button |
 | Bus Timetable | `src/components/BusSchedule.tsx` | Hydrated Supabase routes, `All / Shuttles / City Routes` filter, stop drilldown & `Track` map jump |
 | Class Routine | `src/components/ClassSchedule.tsx` | Supabase + localStorage persistence, day filter, live countdowns, shuttle leave-by banner & CRUD |
