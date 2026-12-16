@@ -21,7 +21,8 @@ import {
   Crosshair,
   MapPin,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  User
 } from "lucide-react";
 import BusSchedule from "@/components/BusSchedule";
 import ClassSchedule from "@/components/ClassSchedule";
@@ -96,7 +97,6 @@ export default function DesktopDashboard({
   onMapClick,
   onOpenDriver,
   onOpenNotices,
-  onOpenAuth,
   onOpenQuickRide,
   isSharingRide = false,
   sharingBusNo = "",
@@ -153,10 +153,32 @@ export default function DesktopDashboard({
   }, []);
 
   const [now, setNow] = useState<Date>(() => new Date());
+  const [weatherInfo, setWeatherInfo] = useState<{ tempC: number; icon: string }>({ tempC: 28, icon: "🌤️" });
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 30000);
     return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const [lat, lng] = ACTIVE_CAMPUS.campusGateCoords;
+    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current_weather=true`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        const cw = data?.current_weather;
+        if (active && cw && typeof cw.temperature === "number") {
+          const code = Number(cw.weathercode ?? 0);
+          const icon = code >= 61 ? "🌧️" : code >= 45 ? "☁️" : code >= 2 ? "⛅" : "🌤️";
+          setWeatherInfo({ tempC: Math.round(cw.temperature), icon });
+        }
+      })
+      .catch(() => {
+        // retain default Dhaka weather
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const currentTime = now.toLocaleTimeString("en-US", {
@@ -885,7 +907,7 @@ export default function DesktopDashboard({
             </button>
           </div>
 
-          {/* Log Out / Sign In */}
+          {/* Log Out / Guest */}
           {storedUser ? (
             <button
               onClick={handleLogout}
@@ -900,18 +922,17 @@ export default function DesktopDashboard({
               <span className="hidden lg:inline">Log Out</span>
             </button>
           ) : (
-            <button
-              onClick={() => onOpenAuth?.("login")}
-              title="Sign In"
-              className={`w-full flex items-center justify-center lg:justify-start gap-3 px-3 lg:px-3.5 py-2.5 rounded-lg text-xs font-black transition-all ${
+            <div
+              title="Guest Mode"
+              className={`w-full flex items-center justify-center lg:justify-start gap-3 px-3 lg:px-3.5 py-2.5 rounded-lg text-xs font-bold ${
                 theme === "light"
-                  ? "text-slate-700 hover:bg-slate-100"
-                  : "text-[#facc15] hover:bg-[#1f241d]"
+                  ? "text-slate-600 bg-slate-100/80 border border-slate-200"
+                  : "text-slate-300 bg-[#1a1d18] border border-[#262a25]"
               }`}
             >
-              <LogOut className="w-4 h-4 shrink-0 rotate-180" />
-              <span className="hidden lg:inline">Sign In</span>
-            </button>
+              <User className="w-4 h-4 shrink-0 text-[#eab308]" />
+              <span className="hidden lg:inline">Guest</span>
+            </div>
           )}
         </aside>
 
@@ -941,8 +962,8 @@ export default function DesktopDashboard({
                 {currentDate}
               </div>
 
-              {/* Corridor Status */}
-              <div className={`hidden md:flex h-9 items-center gap-2 px-3 rounded-xl text-xs font-bold border ${
+              {/* Weather & Road Status */}
+              <div className={`hidden md:flex h-9 items-center gap-2 px-3 rounded-xl text-xs font-bold border tabular-nums ${
                 theme === "light"
                   ? "bg-slate-100 border-slate-200 text-slate-800"
                   : "bg-[#1c201a] border-[#2c3327] text-[#facc15]"
@@ -952,7 +973,12 @@ export default function DesktopDashboard({
                   style={{ backgroundColor: journeyInfo?.trafficColor || "#22c55e" }}
                 />
                 <span>
-                  {ACTIVE_CAMPUS.cityLabel} • {journeyInfo?.trafficLabel || "Clear Corridor"}
+                  {weatherInfo.icon} {weatherInfo.tempC}°C {ACTIVE_CAMPUS.cityLabel} •{" "}
+                  {journeyInfo?.trafficLevel === "congested"
+                    ? "Heavy Jam"
+                    : journeyInfo?.trafficLevel === "moderate"
+                    ? "Moderate Roads"
+                    : "Clear Roads"}
                 </span>
               </div>
 
@@ -973,7 +999,7 @@ export default function DesktopDashboard({
               </button>
             </div>
 
-            {/* User Greeting & Initials Avatar */}
+            {/* User Greeting or Clean Guest Badge */}
             <div className="flex items-center gap-2.5 shrink-0">
               {storedUser ? (
                 <>
@@ -987,17 +1013,16 @@ export default function DesktopDashboard({
                   </div>
                 </>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => onOpenAuth?.("login")}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${
+                <div
+                  className={`h-9 px-3 rounded-xl text-xs font-bold border flex items-center gap-2 ${
                     theme === "light"
-                      ? "bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-800"
-                      : "bg-[#1c201a] hover:bg-[#252b21] border-[#2c3327] text-slate-200"
+                      ? "bg-slate-100 border-slate-200 text-slate-700"
+                      : "bg-[#1c201a] border-[#2c3327] text-slate-300"
                   }`}
                 >
-                  Guest • Sign in
-                </button>
+                  <User className="w-3.5 h-3.5 text-[#eab308]" />
+                  <span>Guest</span>
+                </div>
               )}
             </div>
           </div>

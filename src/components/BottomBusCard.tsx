@@ -35,23 +35,25 @@ export default function BottomBusCard({
 
   return (
     <div className="w-full max-w-lg mx-auto select-none transition-all duration-300">
-      {/* --- Main Docked Bottom Sheet (Zero bottom gap above MobileBottomNav) --- */}
-      <div className={`backdrop-blur-xl border border-b-0 rounded-t-2xl px-3.5 pt-2 pb-2.5 shadow-[0_-8px_24px_rgba(0,0,0,0.28)] transition-colors ${
+      {/* --- Main Docked Bottom Sheet with Half-In/Half-Out Up Arrow --- */}
+      <div className={`relative backdrop-blur-xl border border-b-0 rounded-t-2xl px-3.5 pt-3 pb-2.5 shadow-[0_-8px_24px_rgba(0,0,0,0.28)] transition-colors ${
         isLight
           ? "bg-white/95 border-slate-200 text-slate-900"
           : "bg-[#141613]/95 border-[#262a25] text-white"
       }`}>
         
-        {/* Sleek Minimal Pill Drag Handle */}
+        {/* Centered Up/Down Arrow Button (Half Outside, Half Inside Top Border) */}
         <button
           type="button"
           onClick={() => setIsExpanded(!isExpanded)}
           aria-label={isExpanded ? "Collapse bus card" : "Expand bus card"}
-          className="w-full flex items-center justify-center pb-1.5 cursor-pointer group"
+          className={`absolute -top-3 left-1/2 -translate-x-1/2 z-10 w-9 h-6 rounded-full border shadow-md flex items-center justify-center cursor-pointer active:scale-95 transition-all ${
+            isLight
+              ? "bg-white border-slate-300 text-slate-700 hover:text-black"
+              : "bg-[#1c201a] border-[#2f352d] text-[#facc15] hover:bg-[#252b21]"
+          }`}
         >
-          <span className={`w-10 h-1 rounded-full transition-colors ${
-            isLight ? "bg-slate-300 group-hover:bg-slate-400" : "bg-white/20 group-hover:bg-white/35"
-          }`} />
+          {isExpanded ? <ChevronDown className="w-4 h-4 stroke-[2.5]" /> : <ChevronUp className="w-4 h-4 stroke-[2.5]" />}
         </button>
 
         {/* 1. Bus Current Location Row (Always visible, even when minimized) */}
@@ -63,31 +65,19 @@ export default function BottomBusCard({
               <MapPin className="w-3 h-3 text-[#eab308] shrink-0" />
               <span>Bus current location</span>
             </p>
-            <div className="flex items-center gap-1.5 shrink-0">
-              {data.freshnessLabel && (
-                <span className={`text-[10px] font-black px-2 py-0.5 rounded-md leading-none tabular-nums ${
-                  data.source === "rider"
-                    ? "bg-sky-500/15 text-sky-500"
-                    : data.source === "driver"
-                    ? "bg-emerald-500/15 text-emerald-500"
-                    : isLight
-                    ? "bg-slate-100 text-slate-600"
-                    : "bg-white/10 text-slate-300"
-                }`}>
-                  {data.freshnessLabel}
-                </span>
-              )}
-              <button
-                type="button"
-                onClick={() => setIsExpanded(!isExpanded)}
-                aria-label="Toggle details"
-                className={`w-5 h-5 rounded-md flex items-center justify-center transition-colors ${
-                  isLight ? "bg-slate-100 text-slate-600" : "bg-white/10 text-slate-300"
-                }`}
-              >
-                {isExpanded ? <ChevronDown className="w-3 h-3" /> : <ChevronUp className="w-3 h-3" />}
-              </button>
-            </div>
+            {data.freshnessLabel && (
+              <span className={`text-[10px] font-black px-2 py-0.5 rounded-md leading-none tabular-nums ${
+                data.source === "rider"
+                  ? "bg-sky-500/15 text-sky-500"
+                  : data.source === "driver"
+                  ? "bg-emerald-500/15 text-emerald-500"
+                  : isLight
+                  ? "bg-slate-100 text-slate-600"
+                  : "bg-white/10 text-slate-300"
+              }`}>
+                {data.freshnessLabel}
+              </span>
+            )}
           </div>
           <div
             onClick={() => setIsExpanded(!isExpanded)}

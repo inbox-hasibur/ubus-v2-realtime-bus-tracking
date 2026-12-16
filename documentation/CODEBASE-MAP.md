@@ -27,7 +27,7 @@ src/
 │   ├── BottomBusCard.tsx       # Mobile bottom floating live bus card + freshness badge + telemetry drawer
 │   ├── BusSchedule.tsx         # Hydrated Supabase route list, shuttle/city filter, stop drilldown & Map Track
 │   ├── ClassSchedule.tsx       # Supabase + localStorage student routine, day filter, live countdown & departure helper
-│   ├── DriverCockpit.tsx       # Driver live GPS broadcaster & bus selector
+│   ├── DriverCockpit.tsx       # Redesigned driver GPS & shuttle broadcaster, road incident & occupancy cockpit
 │   ├── Settings.tsx            # Admin route CRUD (Supabase `routes`) & system overview
 │   ├── AuthModal.tsx           # Theme-aware Login / Sign-up modal (Supabase Auth + localStorage student_id)
 │   ├── NoticeBoardModal.tsx    # Theme-aware Notice Board merging live /api/crowd jam alerts & campus notices

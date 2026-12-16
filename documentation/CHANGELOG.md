@@ -2,6 +2,13 @@
 
 All notable changes to **UBUS V2** are documented in this file.
 
+## [2.1.3] - 2026-12-16
+
+### Changed
+- **Driver Cockpit Redesign (`DriverCockpit.tsx`)**: Redesigned the Driver Cockpit with a clean command header (including `Metro-S1`, `College-S2`, `Azampur-S3` shuttles), broadcast session card with `Device GPS` / `Corridor Fallback` badge, live `/api/crowd` mirroring for shuttles, 1-tap road condition broadcasts (`Heavy Jam`, `Slow Traffic`, `Rain Delay`, `Road Diversion`), dynamic per-route checkpoints, and full Light/Dark theme contrast.
+- **Guest Badge & Restored Weather + Road Stats (`DesktopDashboard.tsx`)**: Replaced the redundant `Guest • Sign in` and sidebar `Sign In` buttons with a clean standard `<User />` + `Guest` badge (top-right subheader & bottom-left sidebar), and restored the live weather + road stats pill (`🌤️ 28°C Dhaka • Clear Roads` synced with Open-Meteo + corridor traffic).
+- **Mobile Sheet Up-Arrow Handle (`BottomBusCard.tsx`)**: Replaced the flat top drag bar with a compact centered Up/Down arrow pill placed half-outside / half-inside the top border edge (`-top-3`) and tightened top card padding.
+
 ## [2.1.2] - 2026-12-16
 
 ### Fixed
