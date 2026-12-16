@@ -184,8 +184,17 @@ export default function DesktopDashboard({
         setFullscreenModal(null);
       }
     };
+    const handleGoHome = () => {
+      setIsFullscreen(false);
+      setShowFullscreenMenu(false);
+      setFullscreenModal(null);
+    };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("ubus-go-home", handleGoHome);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("ubus-go-home", handleGoHome);
+    };
   }, []);
 
   const handleLogout = async () => {
@@ -886,29 +895,6 @@ export default function DesktopDashboard({
                 <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-[#facc15] rounded-full animate-ping" />
                 <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-[#facc15] rounded-full" />
               </button>
-
-              {/* --- Theme Switcher Pill (Light / Dark Mode Toggle) --- */}
-              <button
-                onClick={toggleTheme}
-                title={`Switch to ${theme === "dark" ? "Light" : "Dark"} Mode`}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 active:scale-95 transition-all ${
-                  theme === "light"
-                    ? "bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-800"
-                    : "bg-[#1c201a] hover:bg-[#252b21] border-[#2c3327] text-slate-200"
-                }`}
-              >
-                {theme === "light" ? (
-                  <>
-                    <Moon className="w-3.5 h-3.5 text-indigo-600" />
-                    <span>Dark Mode</span>
-                  </>
-                ) : (
-                  <>
-                    <Sun className="w-3.5 h-3.5 text-[#facc15]" />
-                    <span>Light Mode</span>
-                  </>
-                )}
-              </button>
             </div>
 
             {/* User Greeting & Initials Avatar */}
@@ -970,20 +956,6 @@ export default function DesktopDashboard({
                   >
                     <Navigation className="w-3.5 h-3.5 stroke-[2.5]" />
                     <span>Track Near Me</span>
-                  </button>
-
-                  {/* Fullscreen Map Toggle */}
-                  <button
-                    onClick={() => setIsFullscreen(true)}
-                    className={`border font-bold text-xs px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 active:scale-95 ${
-                      theme === "light"
-                        ? "bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-800"
-                        : "bg-[#1c201a] hover:bg-[#252b21] border-[#2c3327] text-slate-200"
-                    }`}
-                    title="Enter Fullscreen Map View (Press F)"
-                  >
-                    <Maximize2 className={`w-3.5 h-3.5 ${theme === "light" ? "text-slate-700" : "text-[#facc15]"}`} />
-                    <span>Fullscreen Map</span>
                   </button>
 
                   {/* Live Google Map / Satellite Layer Switcher */}

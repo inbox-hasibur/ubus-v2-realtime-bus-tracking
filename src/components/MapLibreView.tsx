@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback, type ReactNode } from "react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { RouteResult, KNOWN_STOPS, KnownStop } from "@/lib/routing";
@@ -13,6 +13,8 @@ interface MapLibreViewProps {
   selectedBusNo?: string | null;
   theme?: "dark" | "light";
   styleUrl?: string;
+  isFullscreen?: boolean;
+  layerControl?: ReactNode;
   onMapClick?: (coords: [number, number]) => void;
   onSelectBus?: (bus: BusLocationItem) => void;
   onSelectStop?: (stop: KnownStop) => void;
@@ -24,6 +26,8 @@ export default function MapLibreView({
   selectedBusNo = "12",
   theme = "dark",
   styleUrl = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
+  isFullscreen = false,
+  layerControl,
   onMapClick,
   onSelectBus,
   onSelectStop,
@@ -340,7 +344,7 @@ export default function MapLibreView({
       <div ref={containerRef} className="w-full h-full" />
 
       {/* Floating 3D Vector Controls */}
-      <div className="absolute top-16 right-3 z-30 flex flex-col gap-2 items-end pointer-events-auto">
+      <div className={`absolute ${isFullscreen ? "top-[146px] md:top-16 right-2.5 md:right-[364px]" : "top-3 right-3"} z-[400] flex flex-col gap-2 items-end pointer-events-auto`}>
         {/* 3D / 2D Perspective Toggle */}
         <button
           onClick={toggle3D}
@@ -403,6 +407,8 @@ export default function MapLibreView({
             <Minus className="w-4 h-4" />
           </button>
         </div>
+
+        {layerControl}
       </div>
     </div>
   );

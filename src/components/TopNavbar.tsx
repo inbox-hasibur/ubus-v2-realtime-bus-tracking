@@ -16,7 +16,6 @@ interface TopNavbarProps {
 export default function TopNavbar({
   activeTab,
   setActiveTab,
-  onTrackNow,
   onOpenDriver,
   onOpenAuth,
   onOpenNotices,
@@ -64,6 +63,9 @@ export default function TopNavbar({
   const handleNav = (tab: string) => {
     setActiveTab(tab);
     setIsMenuOpen(false);
+    if (tab === "dashboard" && typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("ubus-go-home"));
+    }
   };
 
   const handleSignOut = async () => {
@@ -179,8 +181,8 @@ export default function TopNavbar({
           </button>
         </nav>
 
-        {/* Center Mobile Pill Switcher (from Frame 69.png) */}
-        <div className="flex lg:hidden items-center gap-1.5">
+        {/* Center Mobile Pill Switcher */}
+        <div className="flex lg:hidden items-center">
           <button
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             className={`flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold transition-all active:scale-95 shadow-md border ${
@@ -196,33 +198,22 @@ export default function TopNavbar({
               <ChevronDown className="w-2.5 h-2.5 text-yellow-500" />
             </div>
           </button>
+        </div>
 
-          {/* Quick theme toggle for mobile header */}
+        {/* Right Section: Theme Toggle, Notices, Profile & Auth Triggers */}
+        <div className="flex items-center gap-1.5 sm:gap-2.5">
+          {/* Theme Switcher Button (Right-aligned across all viewports) */}
           <button
+            type="button"
             onClick={toggleTheme}
-            title="Toggle Light / Dark Mode"
-            className={`w-8 h-8 rounded-xl flex items-center justify-center border transition-all ${
+            title={`Switch to ${isLight ? "Dark" : "Light"} Mode`}
+            className={`w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer transition-all active:scale-95 border ${
               isLight
-                ? "bg-slate-100 border-slate-300 text-indigo-600 hover:bg-slate-200"
+                ? "bg-slate-100 border-slate-200 text-indigo-600 hover:bg-slate-200"
                 : "bg-[#171a16] border-[#262a25] text-[#facc15] hover:bg-[#252a23]"
             }`}
           >
             {isLight ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
-          </button>
-        </div>
-
-        {/* Right Section: Status Badges, Profile & Auth Triggers */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5">
-          {/* Mobile Quick Map Button */}
-          <button
-            onClick={() => {
-              if (activeTab !== "dashboard") handleNav("dashboard");
-              else if (onTrackNow) onTrackNow();
-            }}
-            className="lg:hidden bg-[#facc15] hover:bg-[#eab308] text-black font-black text-[11px] px-2.5 py-1.5 rounded-xl flex items-center gap-1 shadow-md shadow-yellow-500/20 active:scale-95 transition-transform"
-          >
-            <Bus className="w-3.5 h-3.5 stroke-[2.5]" />
-            <span>MAP</span>
           </button>
 
           {/* Compact Mobile Auth Trigger when logged out */}
@@ -239,22 +230,8 @@ export default function TopNavbar({
             </button>
           )}
 
-          {/* Desktop Theme & Notice Controls (Time/Date live in Dashboard) */}
+          {/* Desktop Notice Control (Time/Date live in Dashboard) */}
           <div className="hidden lg:flex items-center gap-2">
-            {/* Desktop Theme Switcher Button */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              title={`Switch to ${isLight ? "Dark" : "Light"} Mode`}
-              className={`w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer transition-all active:scale-95 border ${
-                isLight
-                  ? "bg-slate-100 border-slate-200 text-indigo-600 hover:bg-slate-200"
-                  : "bg-[#171a16] border-[#262a25] text-[#facc15] hover:bg-[#252a23]"
-              }`}
-            >
-              {isLight ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
-            </button>
-
             <button
               type="button"
               onClick={() => onOpenNotices?.()}

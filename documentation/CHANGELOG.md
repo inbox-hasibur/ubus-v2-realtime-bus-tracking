@@ -2,6 +2,13 @@
 
 All notable changes to **UBUS V2** are documented in this file.
 
+## [2.0.12] - 2026-12-16
+
+### Changed
+- **Top Navbar Cleanup (`TopNavbar.tsx`)**: Removed the duplicate yellow `MAP` button (the `UBus` brand logo always navigates to the home Live Map view and dispatches `ubus-go-home`), kept `menu` centered on mobile/tablet (`< lg`), and aligned the Dark/Light theme toggle to the right side next to Auth/Profile across all viewports.
+- **Removed Duplicate Dashboard Controls (`DesktopDashboard.tsx`)**: Removed the repeated `Light Mode` / `Dark Mode` button from the subheader and the repeated `Fullscreen Map` button from the welcome bar (keeping the bottom-right map expand button), and wired `ubus-go-home` to exit fullscreen when returning home via the logo.
+- **Google-Maps-Style Side Layers Menu (`Map.tsx`, `MapLibreView.tsx`)**: Removed the top-left floating engine/OSM/routing bar and bottom-left `Google Streets` pill; added a unified `<Layers />` icon button to the right-side control stack in both `Leaflet 2D` and `MapLibre 3D` modes that opens a Google-Maps-style popover with Map Type cards (`Default`, `Satellite`, `Terrain`, `OSM`), `Leaflet 2D` / `MapLibre 3D` switcher, `OSM Stops` (Overpass), `Routing` (`OSRM` / `Valhalla`), and `Live Traffic Flow` toggles.
+
 ## [2.0.11] - 2026-12-02
 
 ### Changed

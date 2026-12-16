@@ -39,9 +39,10 @@ Quick reference for fixing layout, responsiveness, theme, and visual bugs.
 | Area | File | Key Elements / Classes |
 | :--- | :--- | :--- |
 | Global CSS & Map Markers | `src/app/globals.css` | `.bus-marker-badge`, `.bus-marker-pointer`, `.user-gps-marker`, `.user-pulse-ring` |
-| Header & Mobile Menu | `src/components/TopNavbar.tsx` | Elevated sticky header (`shadow-md`/`shadow-lg`), live clock/date, `menu` pill, mobile drawer |
-| Mobile Bottom Nav | `src/components/MobileBottomNav.tsx` | Fixed `bottom-0 z-40` 5-slot bar (`Map`, `Buses`, raised yellow Track FAB, `Classes`, `Settings`) |
-| Desktop Frame | `src/components/DesktopDashboard.tsx` | Full-bleed `w-full` block, sidebar (`w-16 md:w-20 lg:w-52`), Guest/Auth header, map (`h-[calc(100vh-215px)]`) |
+| Header & Mobile Menu | `src/components/TopNavbar.tsx` | Elevated sticky header (`shadow-md`/`shadow-lg`), logo home reset (`ubus-go-home`), centered `menu` pill (`< lg`), right-aligned theme toggle |
+| Mobile Bottom Nav | `src/components/MobileBottomNav.tsx` | Fixed `bottom-0 z-40` 5-slot bar (`Map`, `Departure`, raised yellow Track FAB, `Classes`, `Settings`) |
+| Desktop Frame | `src/components/DesktopDashboard.tsx` | Full-bleed `w-full` block, sidebar (`w-16 md:w-20 lg:w-52`), Guest/Auth header, map (`h-[calc(100vh-215px)]`) with bottom-right fullscreen button |
+| Map & Layers Popover | `src/components/Map.tsx` & `MapLibreView.tsx` | Right-side control stack (`Compass`, `Campus`, `Fit Buses`, `GPS`, `+/-`, `<Layers />`) opening a Google-Maps-style Map Type, 2D/3D, Overpass & Routing popover |
 | About & Team | `src/components/LandingPage.tsx` | Minimal theme-aware overview, 3-card highlights, testimonials, team, contact form |
 | AI Assistant | `src/components/UBusChatbot.tsx` | Floating bottom-right (`bottom-20 md:bottom-5 right-3 md:right-5 z-40`) Gemini chat widget |
 | Mobile Search Bar | `src/components/LocationSearchBar.tsx` | `max-w-md`, mode switcher (`Current` / `Destination`), stop dropdown |

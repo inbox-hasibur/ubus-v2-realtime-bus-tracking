@@ -14,11 +14,11 @@ src/
 │   ├── api/chat/route.ts       # POST Gemini-powered UBus AI Assistant endpoint (with local fallback)
 │   └── api/scan-schedule/route.ts # POST Gemini Vision routine image OCR endpoint
 ├── components/
-│   ├── TopNavbar.tsx           # Elevated sticky header, live clock, theme toggle, mobile drawer
+│   ├── TopNavbar.tsx           # Elevated sticky header, logo home nav, right-aligned theme toggle, mobile drawer
 │   ├── MobileBottomNav.tsx     # Mobile 5-slot bottom nav bar with raised center Track FAB
 │   ├── DesktopDashboard.tsx    # Full-bleed edge-to-edge + fullscreen dashboard, sidebar, map & trip form
-│   ├── Map.tsx                 # Dual-engine map wrapper (Leaflet 2D + MapLibre 3D), Supabase sub, GPS
-│   ├── MapLibreView.tsx        # MapLibre GL 3D vector renderer + custom DOM markers
+│   ├── Map.tsx                 # Dual-engine map wrapper (Leaflet 2D + MapLibre 3D), Google-style side Layers popover, Supabase sub, GPS
+│   ├── MapLibreView.tsx        # MapLibre GL 3D vector renderer + custom DOM markers + shared right-stack layerControl slot
 │   ├── RightPanel.tsx          # Mobile slide-over trip info & navigation form
 │   ├── LocationSearchBar.tsx   # Mobile top floating stop selector & navigation trigger
 │   ├── BottomBusCard.tsx       # Mobile bottom floating live bus card + expandable telemetry drawer
@@ -82,7 +82,7 @@ src/
   - `src/app/driver/page.tsx` (`DriverPage`): owns `theme` and renders `DriverCockpit`.
 - **State & Persistence**:
   - `localStorage`: `ubus_theme` (`"dark" | "light"`), `student_id`, `user_display_name`.
-  - `window` events: `set-map-theme`, `set-app-theme`, `track-user`, `toggle-map-layer`, `user-location`.
+  - `window` events: `set-map-theme`, `set-app-theme`, `track-user`, `toggle-map-layer`, `user-location`, `ubus-go-home`, `switch-map-engine`, `ubus-engine-changed`.
 - **CSS**:
   - `src/app/globals.css`: `@import "tailwindcss"`, `.bus-marker-badge`, `.bus-marker-pointer`, `.leaflet-interactive`, `.user-gps-marker`, `.user-pulse-ring`, `.user-dot`.
   - Tailwind CSS v4 inline utility classes across all components.

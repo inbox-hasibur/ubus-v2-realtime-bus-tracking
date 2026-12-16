@@ -33,6 +33,7 @@
 - [x] Unified always-maximized mobile map, icon-only right-stack Layer Studio, draggable `UBusChatbot`, and `z-[700]`+ drawers/modals
 - [x] Fixed `fixed inset-x-0 top-[53px] bottom-[60px]` mobile map bounds and non-blurred kidney-bean Track dock
 - [x] Decluttered mobile map: `2D/3D` in top header gap and icon-only Overpass `<Radio />` in right stack
+- [x] Cleaned up `TopNavbar` & `DesktopDashboard` duplicate buttons, right-aligned theme toggle, and moved map controls into a Google-Maps-style right-side `<Layers />` popover (`Map.tsx`, `MapLibreView.tsx`)
 
 ## Sprint 4 — Next Up (Pending)
 - [ ] Hydrate `BusSchedule.tsx` directly from Supabase `routes` table instead of `DEFAULT_BUS_ROUTES` fallback

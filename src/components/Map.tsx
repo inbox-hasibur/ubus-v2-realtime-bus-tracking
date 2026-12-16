@@ -25,7 +25,12 @@ import {
   Zap,
   Route as RouteIcon,
   Bus,
-  MapPin
+  MapPin,
+  X,
+  Globe,
+  Satellite,
+  Mountain,
+  Map as MapIcon
 } from "lucide-react";
 import MapLibreView from "@/components/MapLibreView";
 
@@ -180,6 +185,22 @@ export default function Map({
   const [enableOverpassOverlay, setEnableOverpassOverlay] = useState(false);
 
   const mapInstanceRef = useRef<L.Map | null>(null);
+  const layerStudioRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!showLayerStudio) return;
+    const handleOutside = (e: MouseEvent | TouchEvent) => {
+      if (layerStudioRef.current && !layerStudioRef.current.contains(e.target as Node)) {
+        setShowLayerStudio(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("touchstart", handleOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("touchstart", handleOutside);
+    };
+  }, [showLayerStudio]);
 
   const handleZoomIn = useCallback(() => {
     if (mapInstanceRef.current) mapInstanceRef.current.zoomIn();
@@ -523,6 +544,223 @@ export default function Map({
 
   if (!isClient) return null;
 
+  const mapTypeVisuals: Record<string, { shortLabel: string; previewClass: string; icon: typeof MapIcon }> = {
+    google: {
+      shortLabel: "Default",
+      previewClass: "from-emerald-100 via-amber-50 to-sky-100 text-slate-800",
+      icon: MapIcon,
+    },
+    google_satellite: {
+      shortLabel: "Satellite",
+      previewClass: "from-slate-800 via-emerald-950 to-slate-900 text-emerald-300",
+      icon: Satellite,
+    },
+    google_terrain: {
+      shortLabel: "Terrain",
+      previewClass: "from-emerald-200 via-lime-100 to-amber-100 text-emerald-900",
+      icon: Mountain,
+    },
+    osm: {
+      shortLabel: "OSM",
+      previewClass: "from-sky-100 via-slate-100 to-indigo-100 text-sky-800",
+      icon: Globe,
+    },
+  };
+
+  const activeMapTypes = MAP_PROVIDERS.filter((p) => !p.disabled);
+
+  const renderLayerControl = () => (
+    <div ref={layerStudioRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setShowLayerStudio((prev) => !prev)}
+        title={`Map Layers: ${mapEngine === "maplibre" ? "3D Vector" : activeProvider.name}`}
+        className={`w-9 h-9 rounded-lg flex items-center justify-center shadow-xl border backdrop-blur-md active:scale-95 transition-all ${
+          showLayerStudio
+            ? "bg-[#facc15] text-black border-yellow-400"
+            : theme === "light"
+            ? "bg-white/95 border-slate-300 text-slate-800 hover:bg-slate-100"
+            : "bg-[#161916]/90 border-[#262a25] text-[#facc15] hover:bg-[#1f241d]"
+        }`}
+      >
+        <Layers className="w-4 h-4" />
+      </button>
+
+      {showLayerStudio && (
+        <div
+          className={`absolute bottom-0 right-11 z-[500] w-[268px] sm:w-80 max-h-[calc(100vh-140px)] overflow-y-auto custom-scrollbar rounded-2xl p-3 shadow-2xl border backdrop-blur-xl space-y-2.5 animate-in fade-in slide-in-from-right-2 ${
+            theme === "light"
+              ? "bg-white/95 border-slate-200 text-slate-800 shadow-slate-900/15"
+              : "bg-[#161916]/95 border-[#262a25] text-white shadow-black/60"
+          }`}
+        >
+          {/* Header */}
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">
+              Map Type &amp; Layers
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowLayerStudio(false)}
+              className={`w-6 h-6 rounded-lg flex items-center justify-center transition-colors ${
+                theme === "light" ? "hover:bg-slate-100 text-slate-500" : "hover:bg-white/10 text-slate-400"
+              }`}
+              title="Close Layers"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {/* Google-Maps-style Map Type Thumbnail Grid */}
+          <div className="grid grid-cols-4 gap-1.5">
+            {activeMapTypes.map((provider) => {
+              const visual = mapTypeVisuals[provider.id] || mapTypeVisuals.google;
+              const IconComp = visual.icon;
+              const isSelected = mapEngine === "leaflet" && selectedProviderId === provider.id;
+
+              return (
+                <button
+                  key={provider.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedProviderId(provider.id);
+                    if (mapEngine !== "leaflet") handleEngineSwitch("leaflet");
+                  }}
+                  title={provider.name}
+                  className="flex flex-col items-center gap-1 group text-center"
+                >
+                  <div
+                    className={`relative w-full h-11 rounded-xl bg-gradient-to-br ${visual.previewClass} flex items-center justify-center border-2 transition-all ${
+                      isSelected
+                        ? "border-[#facc15] ring-2 ring-[#facc15]/35 scale-[1.02]"
+                        : theme === "light"
+                        ? "border-slate-200 group-hover:border-slate-400"
+                        : "border-[#2c3327] group-hover:border-slate-500"
+                    }`}
+                  >
+                    <IconComp className="w-5 h-5" />
+                    {isSelected && (
+                      <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#facc15] text-black flex items-center justify-center shadow">
+                        <Check className="w-2.5 h-2.5 stroke-[3]" />
+                      </span>
+                    )}
+                  </div>
+                  <span
+                    className={`text-[10px] font-bold leading-tight truncate w-full ${
+                      isSelected
+                        ? theme === "light" ? "text-slate-950 font-black" : "text-[#facc15] font-black"
+                        : theme === "light" ? "text-slate-600" : "text-slate-400"
+                    }`}
+                  >
+                    {visual.shortLabel}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Map View Engine (2D / 3D) */}
+          <div className={`pt-2 border-t ${theme === "light" ? "border-slate-200" : "border-[#242823]"} space-y-1.5`}>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+              Map View
+            </span>
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={() => handleEngineSwitch("leaflet")}
+                className={`py-1.5 px-2 rounded-xl text-[11px] font-black border transition-all text-center ${
+                  mapEngine === "leaflet"
+                    ? "bg-[#facc15] text-black border-yellow-400 shadow-sm"
+                    : theme === "light"
+                    ? "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200"
+                    : "bg-[#1a1d18] border-[#2c3327] text-slate-300 hover:text-white"
+                }`}
+              >
+                Leaflet 2D
+              </button>
+              <button
+                type="button"
+                onClick={() => handleEngineSwitch("maplibre")}
+                className={`py-1.5 px-2 rounded-xl text-[11px] font-black border transition-all flex items-center justify-center gap-1 ${
+                  (mapEngine as string) === "maplibre"
+                    ? "bg-[#facc15] text-black border-yellow-400 shadow-sm"
+                    : theme === "light"
+                    ? "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200"
+                    : "bg-[#1a1d18] border-[#2c3327] text-slate-300 hover:text-white"
+                }`}
+              >
+                <Sparkles className="w-3 h-3 text-amber-500" />
+                <span>MapLibre 3D</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Map Details & Routing (Overpass Stops, Routing Engine, Traffic) */}
+          <div className={`pt-2 border-t ${theme === "light" ? "border-slate-200" : "border-[#242823]"} space-y-1.5`}>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+              Map Details &amp; Routing
+            </span>
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={handleToggleOverpass}
+                disabled={isLoadingOverpass}
+                title="Fetch Real-Time OpenStreetMap Bus Stations"
+                className={`flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-xl text-[11px] font-bold border transition-all ${
+                  enableOverpassOverlay
+                    ? "bg-sky-600 text-white border-sky-500"
+                    : theme === "light"
+                    ? "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200"
+                    : "bg-[#1a1d18] border-[#2c3327] text-slate-300 hover:text-white"
+                }`}
+              >
+                <Radio className={`w-3.5 h-3.5 shrink-0 ${isLoadingOverpass ? "animate-spin text-amber-400" : enableOverpassOverlay ? "text-white" : "text-sky-500"}`} />
+                <span className="truncate">{isLoadingOverpass ? "Querying..." : enableOverpassOverlay ? "OSM Active" : "OSM Stops"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setRoutingEngine((prev) => (prev === "osrm" ? "valhalla" : "osrm"))}
+                title="Switch Routing Model: OSRM vs Valhalla Map-Matching"
+                className={`flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-xl text-[11px] font-bold border transition-all ${
+                  theme === "light"
+                    ? "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200"
+                    : "bg-[#1a1d18] border-[#2c3327] text-slate-300 hover:text-white"
+                }`}
+              >
+                <RouteIcon className="w-3.5 h-3.5 shrink-0 text-[#facc15]" />
+                <span className="truncate">{routingEngine === "osrm" ? "OSRM" : "Valhalla"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowTrafficLayer((prev) => !prev)}
+                title="Toggle Route Traffic Segments"
+                className={`col-span-2 flex items-center justify-between px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all ${
+                  showTrafficLayer
+                    ? theme === "light"
+                      ? "bg-emerald-50 border-emerald-300 text-emerald-800"
+                      : "bg-emerald-950/50 border-emerald-700/60 text-emerald-300"
+                    : theme === "light"
+                    ? "bg-slate-100 border-slate-200 text-slate-600"
+                    : "bg-[#1a1d18] border-[#2c3327] text-slate-400"
+                }`}
+              >
+                <span className="flex items-center gap-1.5">
+                  <Zap className="w-3.5 h-3.5 text-[#facc15]" />
+                  <span>Live Traffic Flow</span>
+                </span>
+                <span className="text-[10px] font-black uppercase">
+                  {showTrafficLayer ? "On" : "Off"}
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
   // Render MapLibre GL 3D Vector Engine
   if (mapEngine === "maplibre") {
     return (
@@ -532,6 +770,8 @@ export default function Map({
           userCoords={userCoords}
           selectedBusNo={selectedBusNo}
           theme={theme}
+          isFullscreen={isFullscreen}
+          layerControl={renderLayerControl()}
           styleUrl={
             theme === "dark"
               ? "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json"
@@ -541,30 +781,6 @@ export default function Map({
           onSelectBus={onSelectBus}
           onSelectStop={onSelectStop}
         />
-
-        {/* Engine Switcher Overlay Pill on MapLibre */}
-        <div className="absolute top-3 left-3 z-30 flex items-center gap-2 pointer-events-auto">
-          <div className={`backdrop-blur-md border rounded-xl p-1 flex items-center gap-1 shadow-2xl ${
-            theme === "light"
-              ? "bg-white/95 border-slate-200"
-              : "bg-[#141613]/90 border-[#262a25]"
-          }`}>
-            <button
-              onClick={() => handleEngineSwitch("leaflet")}
-              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
-                theme === "light" ? "text-slate-600 hover:text-black" : "text-slate-300 hover:text-white"
-              }`}
-            >
-              Leaflet 2D
-            </button>
-            <button
-              onClick={() => handleEngineSwitch("maplibre")}
-              className="px-2.5 py-1 rounded-lg text-xs font-black bg-[#facc15] text-black shadow-sm"
-            >
-              MapLibre 3D Vector
-            </button>
-          </div>
-        </div>
       </div>
     );
   }
@@ -744,77 +960,16 @@ export default function Map({
         {markers}
       </MapContainer>
 
-      {/* --- TOP FLOATING ENGINE & STOPS BAR (Desktop/Windowed; Mobile Fullscreen uses top bar & right stack) --- */}
-      <div className={`absolute ${isFullscreen ? "hidden md:flex top-16 left-4 right-96" : "flex top-2.5 left-2.5 right-14"} z-[400] items-center gap-1.5 md:gap-2 overflow-x-auto no-scrollbar pointer-events-auto`}>
-        {/* Frontend Map Engine Switcher: Leaflet vs MapLibre */}
-        <div className={`flex items-center rounded-lg p-0.5 md:p-1 border shadow-lg backdrop-blur-md shrink-0 ${
-          theme === "light" ? "bg-white/95 border-slate-300" : "bg-[#141613]/90 border-[#262a25]"
-        }`}>
-          <button
-            onClick={() => handleEngineSwitch("leaflet")}
-            className={`px-2 md:px-2.5 py-0.5 md:py-1 rounded-md text-[10px] md:text-xs font-black transition-all ${
-              mapEngine === "leaflet"
-                ? "bg-[#facc15] text-black shadow-sm"
-                : theme === "light" ? "text-slate-600 hover:text-black" : "text-slate-400 hover:text-white"
-            }`}
-          >
-            Leaflet 2D
-          </button>
-          <button
-            onClick={() => handleEngineSwitch("maplibre")}
-            className={`px-2 md:px-2.5 py-0.5 md:py-1 rounded-md text-[10px] md:text-xs font-black transition-all flex items-center gap-1 ${
-              (mapEngine as string) === "maplibre"
-                ? "bg-[#facc15] text-black shadow-sm"
-                : theme === "light" ? "text-slate-600 hover:text-black" : "text-slate-400 hover:text-white"
-            }`}
-          >
-            <Sparkles className="w-2.5 h-2.5 md:w-3 md:h-3 text-amber-500" />
-            <span>MapLibre 3D</span>
-          </button>
-        </div>
-
-        {/* Live Overpass API Bus Stations Query Button */}
-        <button
-          onClick={handleToggleOverpass}
-          disabled={isLoadingOverpass}
-          className={`flex items-center gap-1 px-2 md:px-3 py-1 md:py-1.5 rounded-lg text-[10px] md:text-xs font-black shadow-lg border backdrop-blur-md shrink-0 active:scale-95 transition-all ${
-            enableOverpassOverlay
-              ? "bg-sky-600 text-white border-sky-500"
-              : theme === "light"
-              ? "bg-white/95 border-slate-300 text-slate-800 hover:bg-slate-100"
-              : "bg-[#141613]/90 border-[#262a25] text-slate-200 hover:text-white"
-          }`}
-          title="Fetch Real-Time OpenStreetMap Bus Stations & Transit Nodes"
-        >
-          <Radio className={`w-3 h-3 md:w-3.5 md:h-3.5 ${isLoadingOverpass ? "animate-spin text-amber-400" : enableOverpassOverlay ? "text-white" : "text-sky-500"}`} />
-          <span>{isLoadingOverpass ? "Querying..." : enableOverpassOverlay ? "OSM Active" : "Overpass Stops"}</span>
-        </button>
-
-        {/* Routing Engine Indicator */}
-        <button
-          onClick={() => setRoutingEngine(prev => prev === "osrm" ? "valhalla" : "osrm")}
-          className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black shadow-xl border backdrop-blur-md shrink-0 active:scale-95 transition-all ${
-            theme === "light"
-              ? "bg-white/95 border-slate-300 text-slate-800"
-              : "bg-[#141613]/90 border-[#262a25] text-slate-200"
-          }`}
-          title="Switch Routing Model: OSRM Road Geometry vs Valhalla Map-Matching"
-        >
-          <RouteIcon className="w-3.5 h-3.5 text-[#facc15]" />
-          <span>Routing: {routingEngine === "osrm" ? "OSRM" : "Valhalla Snapped"}</span>
-        </button>
-      </div>
-
       {/* --- GPS STATUS TOAST NOTICE --- */}
       {gpsStatusNotice && (
-        <div className="absolute top-16 left-1/2 -translate-x-1/2 z-[500] px-3.5 py-1.5 rounded-xl bg-black/90 border border-yellow-500/50 text-[#facc15] font-black text-xs shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-top-2 flex items-center gap-1.5">
+        <div className={`absolute ${isFullscreen ? "top-[104px] md:top-16" : "top-3"} left-1/2 -translate-x-1/2 z-[500] px-3.5 py-1.5 rounded-xl bg-black/90 border border-yellow-500/50 text-[#facc15] font-black text-xs shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-top-2 flex items-center gap-1.5`}>
           <Zap className="w-3.5 h-3.5" />
           <span>{gpsStatusNotice}</span>
         </div>
       )}
 
-      {/* --- RIGHT FLOATING MAP CONTROLS --- */}
-      <div className={`absolute ${isFullscreen ? "top-[146px] md:top-16 right-2.5 md:right-[364px]" : "top-16 right-3"} z-[400] flex flex-col gap-2 items-end pointer-events-auto`}>
+      {/* --- RIGHT FLOATING MAP CONTROLS (Google Maps style with Layers at bottom of stack) --- */}
+      <div className={`absolute ${isFullscreen ? "top-[146px] md:top-16 right-2.5 md:right-[364px]" : "top-3 right-3"} ${showLayerStudio ? "z-[460]" : "z-[400]"} flex flex-col gap-2 items-end pointer-events-auto`}>
         {/* Reset North / Route Corridor */}
         <button
           onClick={handleResetNorth}
@@ -889,134 +1044,8 @@ export default function Map({
           </button>
         </div>
 
-        {/* Mobile Icon-Only Map Layer Studio Button inside Right Stack */}
-        <button
-          onClick={() => setShowLayerStudio(!showLayerStudio)}
-          title={`Map Layer: ${activeProvider.name}`}
-          className={`md:hidden w-9 h-9 rounded-lg flex items-center justify-center shadow-xl border backdrop-blur-md active:scale-95 transition-all ${
-            showLayerStudio
-              ? "bg-[#facc15] text-black border-yellow-400"
-              : theme === "light"
-              ? "bg-white/95 border-slate-300 text-slate-800 hover:bg-slate-100"
-              : "bg-[#161916]/90 border-[#262a25] text-[#facc15]"
-          }`}
-        >
-          <Layers className="w-4 h-4" />
-        </button>
-
-        {/* Mobile Icon-Only Overpass Transit Stops Toggle inside Right Stack */}
-        <button
-          onClick={handleToggleOverpass}
-          disabled={isLoadingOverpass}
-          title={enableOverpassOverlay ? "Hide Overpass OSM Stops" : "Show Overpass OSM Stops"}
-          className={`md:hidden w-9 h-9 rounded-lg flex items-center justify-center shadow-xl border backdrop-blur-md active:scale-95 transition-all ${
-            enableOverpassOverlay
-              ? "bg-sky-600 text-white border-sky-500"
-              : theme === "light"
-              ? "bg-white/95 border-slate-300 text-sky-600 hover:bg-slate-100"
-              : "bg-[#161916]/90 border-[#262a25] text-sky-400"
-          }`}
-        >
-          <Radio className={`w-4 h-4 ${isLoadingOverpass ? "animate-spin text-amber-400" : ""}`} />
-        </button>
-      </div>
-
-      {/* --- FLOATING MAP STUDIO & TILE PROVIDER SWITCHER (Desktop Bottom-Left, Mobile Pops Left of Right Stack) --- */}
-      <div className={`absolute ${isFullscreen ? "top-[146px] right-14 md:top-auto md:right-auto md:bottom-5 md:left-28" : "bottom-3 left-3 md:bottom-5 md:left-4"} z-[400]`}>
-        <div className="relative">
-          <button
-            onClick={() => setShowLayerStudio(!showLayerStudio)}
-            className={`hidden md:flex ${
-              theme === "light"
-                ? "bg-white/95 text-slate-800 border-slate-300 shadow-md hover:bg-slate-100"
-                : "bg-[#141613]/90 text-slate-200 border-[#262a25] hover:text-white"
-            } backdrop-blur-md px-3.5 py-2 rounded-lg shadow-xl border text-xs font-black items-center gap-1.5 transition-all active:scale-95`}
-            title="Switch Map Tiles, Engine & Providers"
-          >
-            <Layers className={`w-3.5 h-3.5 ${theme === "light" ? "text-blue-600" : "text-[#facc15]"}`} />
-            <span>{activeProvider.name.split('(')[0].trim()}</span>
-          </button>
-
-          {showLayerStudio && (
-            <div className={`absolute ${isFullscreen ? "top-0 right-0 md:top-auto md:right-auto md:bottom-12 md:left-0" : "bottom-10 left-0"} ${
-              theme === "light"
-                ? "bg-white/95 border-slate-200 text-slate-800"
-                : "bg-[#161916]/95 border-[#262a25] text-white"
-            } backdrop-blur-md rounded-lg p-3 shadow-2xl border w-64 sm:w-72 space-y-2 animate-in fade-in slide-in-from-bottom-2`}>
-              <div className="flex items-center justify-between pb-1.5 border-b border-black/5 dark:border-white/5">
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
-                  Map Engine & Layers Studio
-                </span>
-                <span className="text-[9px] font-bold text-[#facc15]">Zero API Cost</span>
-              </div>
-
-              {/* Rendering Engine Selector */}
-              <div className="space-y-1">
-                <label className="text-[10px] font-bold text-slate-400 block">Frontend Engine:</label>
-                <div className="grid grid-cols-2 gap-1.5">
-                  <button
-                    onClick={() => handleEngineSwitch("leaflet")}
-                    className={`py-1.5 px-2 rounded-lg text-xs font-black border transition-all text-center ${
-                      mapEngine === "leaflet"
-                        ? "bg-[#facc15] text-black border-yellow-400 shadow-sm"
-                        : theme === "light" ? "bg-slate-100 border-slate-200 text-slate-700" : "bg-[#1a1d18] border-[#2c3327] text-slate-300"
-                    }`}
-                  >
-                    Leaflet JS
-                  </button>
-                  <button
-                    onClick={() => handleEngineSwitch("maplibre")}
-                    className={`py-1.5 px-2 rounded-lg text-xs font-black border transition-all text-center ${
-                      (mapEngine as string) === "maplibre"
-                        ? "bg-[#facc15] text-black border-yellow-400 shadow-sm"
-                        : theme === "light" ? "bg-slate-100 border-slate-200 text-slate-700" : "bg-[#1a1d18] border-[#2c3327] text-slate-300"
-                    }`}
-                  >
-                    MapLibre GL 3D
-                  </button>
-                </div>
-              </div>
-
-              {/* Tile Providers List */}
-              <div className="space-y-1 pt-1">
-                <label className="text-[10px] font-bold text-slate-400 block">Base Tile Provider:</label>
-                <div className="max-h-48 overflow-y-auto custom-scrollbar space-y-1">
-                  {MAP_PROVIDERS.map((provider) => (
-                    <button
-                      key={provider.id}
-                      disabled={provider.disabled}
-                      onClick={() => {
-                        if (provider.disabled) return;
-                        setSelectedProviderId(provider.id);
-                        setShowLayerStudio(false);
-                      }}
-                      className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-between ${
-                        provider.disabled
-                          ? "opacity-40 cursor-not-allowed text-slate-400"
-                          : selectedProviderId === provider.id
-                          ? theme === "light"
-                            ? "bg-slate-900 text-white"
-                            : "bg-[#facc15] text-black"
-                          : theme === "light"
-                            ? "hover:bg-slate-100 text-slate-700"
-                            : "hover:bg-white/5 text-slate-300"
-                      }`}
-                    >
-                      <span className="truncate">{provider.name}</span>
-                      {provider.disabled ? (
-                        <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-500/20 text-slate-400 shrink-0 ml-1">
-                          API Req
-                        </span>
-                      ) : selectedProviderId === provider.id ? (
-                        <Check className="w-3 h-3 shrink-0 ml-1" />
-                      ) : null}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
+        {/* Google-Maps-Style Layers Button + Popover */}
+        {renderLayerControl()}
       </div>
     </div>
   );
