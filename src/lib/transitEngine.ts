@@ -414,7 +414,166 @@ export interface LiveRouteTimelineData {
   stops: TimelineStopEntry[];
 }
 
+export interface BusCatalogEntry {
+  busNo: string;
+  routeName: string;
+  isShuttle: boolean;
+}
+
+export const ALL_BUS_CATALOG: BusCatalogEntry[] = [
+  // Featured Campus Shuttles
+  { busNo: "Metro-S1", routeName: "Uttara North Metro", isShuttle: true },
+  { busNo: "College-S2", routeName: "Tongi College Gate", isShuttle: true },
+  { busNo: "Azampur-S3", routeName: "Azampur Bus Stand", isShuttle: true },
+  // City Route Buses (numerical)
+  { busNo: "1", routeName: "Kaliganj - Campus", isShuttle: false },
+  { busNo: "2", routeName: "Chandura / Rampura", isShuttle: false },
+  { busNo: "3", routeName: "Motijheel / Notun Bazar", isShuttle: false },
+  { busNo: "4", routeName: "Konabari, Mouchak", isShuttle: false },
+  { busNo: "11", routeName: "Shimultali, Gazipur", isShuttle: false },
+  { busNo: "12", routeName: "Tongi - IUBAT Campus", isShuttle: false },
+  { busNo: "14", routeName: "Kalyanpur / Savar", isShuttle: false },
+  { busNo: "16", routeName: "Rajendrapur Cantt.", isShuttle: false },
+  { busNo: "17", routeName: "Razbari, Gazipur", isShuttle: false },
+  { busNo: "19", routeName: "Abdullahpur / Kuril", isShuttle: false },
+  { busNo: "23", routeName: "Signboard - Campus", isShuttle: false },
+  { busNo: "28", routeName: "Chandura / Mohammadpur", isShuttle: false },
+  { busNo: "29", routeName: "ScienceLab / Motijheel", isShuttle: false },
+  { busNo: "31", routeName: "Kalsi, Mirpur", isShuttle: false },
+  { busNo: "32", routeName: "Uttara / Kuril", isShuttle: false },
+];
+
+/**
+ * Returns shuttles first followed by all numbered buses sorted numerically
+ * in ascending (`1 -> 32`) or descending (`32 -> 1`) order.
+ */
+export function getSortedBusCatalog(
+  fleet: FusedBusTelemetry[] = [],
+  sortOrder: "asc" | "desc" = "asc"
+): { shuttles: BusCatalogEntry[]; buses: BusCatalogEntry[] } {
+  const byBus = new Map<string, BusCatalogEntry>();
+  for (const item of ALL_BUS_CATALOG) {
+    byBus.set(item.busNo, item);
+  }
+  for (const live of fleet) {
+    if (!live.busNo || byBus.has(live.busNo)) continue;
+    const isShuttle = live.busNo.includes("-S") || live.routeName.toLowerCase().includes("shuttle");
+    byBus.set(live.busNo, {
+      busNo: live.busNo,
+      routeName: live.routeName || "Campus Route",
+      isShuttle,
+    });
+  }
+
+  const all = Array.from(byBus.values());
+  const shuttles = all.filter((b) => b.isShuttle);
+  const buses = all
+    .filter((b) => !b.isShuttle)
+    .sort((a, b) => {
+      const na = parseInt(a.busNo, 10);
+      const nb = parseInt(b.busNo, 10);
+      if (!Number.isNaN(na) && !Number.isNaN(nb)) {
+        return sortOrder === "asc" ? na - nb : nb - na;
+      }
+      return sortOrder === "asc"
+        ? a.busNo.localeCompare(b.busNo)
+        : b.busNo.localeCompare(a.busNo);
+    });
+
+  return { shuttles, buses };
+}
+
 const CORRIDOR_TIMELINE_STOPS: Record<string, { routeName: string; stops: CorridorStopPoint[] }> = {
+  "1": {
+    routeName: "Kaliganj - Tongi - IUBAT",
+    stops: [
+      { name: "Kaliganj Stand", coords: [23.9245, 90.5620] },
+      { name: "Tongi Station Road", coords: [23.8950, 90.4020] },
+      { name: "Abdullahpur Bus Stand", coords: [23.8920, 90.4020] },
+      { name: "Kamarpara Bridge & Stand", coords: [23.8860, 90.3870] },
+      { name: "IUBAT Campus (Main Gate)", coords: [23.8759, 90.3795] },
+    ],
+  },
+  "2": {
+    routeName: "Rampura - Kuril - IUBAT",
+    stops: [
+      { name: "Rampura Bridge", coords: [23.7650, 90.4220] },
+      { name: "Notun Bazar", coords: [23.7980, 90.4250] },
+      { name: "Kuril Bishwa Road", coords: [23.8190, 90.4190] },
+      { name: "Hazrat Shahjalal Airport", coords: [23.8500, 90.4080] },
+      { name: "Abdullahpur Bus Stand", coords: [23.8920, 90.4020] },
+      { name: "Kamarpara Bridge & Stand", coords: [23.8860, 90.3870] },
+      { name: "IUBAT Campus (Main Gate)", coords: [23.8759, 90.3795] },
+    ],
+  },
+  "3": {
+    routeName: "Motijheel - Notun Bazar - IUBAT",
+    stops: [
+      { name: "Shapla Chottor (Motijheel)", coords: [23.7330, 90.4170] },
+      { name: "Rampura Bazar", coords: [23.7640, 90.4220] },
+      { name: "Notun Bazar", coords: [23.7980, 90.4250] },
+      { name: "Kuril Bishwa Road", coords: [23.8190, 90.4190] },
+      { name: "Hazrat Shahjalal Airport", coords: [23.8500, 90.4080] },
+      { name: "Azampur Bus Stand", coords: [23.8680, 90.4010] },
+      { name: "Abdullahpur Bus Stand", coords: [23.8920, 90.4020] },
+      { name: "Kamarpara Bridge & Stand", coords: [23.8860, 90.3870] },
+      { name: "IUBAT Campus (Main Gate)", coords: [23.8759, 90.3795] },
+    ],
+  },
+  "4": {
+    routeName: "Konabari - Gazipur - IUBAT",
+    stops: [
+      { name: "Mouchak / Konabari", coords: [24.0060, 90.3150] },
+      { name: "Gazipur Chowrastha", coords: [23.9980, 90.3800] },
+      { name: "Cherag Ali Bus Stand (Tongi)", coords: [23.9005, 90.4005] },
+      { name: "Abdullahpur Bus Stand", coords: [23.8920, 90.4020] },
+      { name: "Kamarpara Bridge & Stand", coords: [23.8860, 90.3870] },
+      { name: "IUBAT Campus (Main Gate)", coords: [23.8759, 90.3795] },
+    ],
+  },
+  "11": {
+    routeName: "Shimultali - Gazipur - IUBAT",
+    stops: [
+      { name: "Shimultali, Gazipur", coords: [24.0180, 90.4120] },
+      { name: "Gazipur Chowrastha", coords: [23.9980, 90.3800] },
+      { name: "Cherag Ali Bus Stand (Tongi)", coords: [23.9005, 90.4005] },
+      { name: "Abdullahpur Bus Stand", coords: [23.8920, 90.4020] },
+      { name: "Kamarpara Bridge & Stand", coords: [23.8860, 90.3870] },
+      { name: "IUBAT Campus (Main Gate)", coords: [23.8759, 90.3795] },
+    ],
+  },
+  "14": {
+    routeName: "Kalyanpur / Savar - IUBAT",
+    stops: [
+      { name: "Kalyanpur / Savar Stand", coords: [23.7795, 90.3605] },
+      { name: "Mirpur Bus Stand", coords: [23.8165, 90.3675] },
+      { name: "Uttara North Metro Station", coords: [23.8692, 90.3676] },
+      { name: "Kamarpara Bridge & Stand", coords: [23.8860, 90.3870] },
+      { name: "IUBAT Campus (Main Gate)", coords: [23.8759, 90.3795] },
+    ],
+  },
+  "16": {
+    routeName: "Rajendrapur - Gazipur - IUBAT",
+    stops: [
+      { name: "Rajendrapur Cantonment", coords: [24.0920, 90.4220] },
+      { name: "Gazipur Chowrastha", coords: [23.9980, 90.3800] },
+      { name: "Cherag Ali Bus Stand (Tongi)", coords: [23.9005, 90.4005] },
+      { name: "Abdullahpur Bus Stand", coords: [23.8920, 90.4020] },
+      { name: "Kamarpara Bridge & Stand", coords: [23.8860, 90.3870] },
+      { name: "IUBAT Campus (Main Gate)", coords: [23.8759, 90.3795] },
+    ],
+  },
+  "17": {
+    routeName: "Razbari - Gazipur - IUBAT",
+    stops: [
+      { name: "Razbari, Gazipur", coords: [23.9990, 90.4210] },
+      { name: "Gazipur Chowrastha", coords: [23.9980, 90.3800] },
+      { name: "Tongi Station Road", coords: [23.8950, 90.4020] },
+      { name: "Abdullahpur Bus Stand", coords: [23.8920, 90.4020] },
+      { name: "Kamarpara Bridge & Stand", coords: [23.8860, 90.3870] },
+      { name: "IUBAT Campus (Main Gate)", coords: [23.8759, 90.3795] },
+    ],
+  },
   "19": {
     routeName: "Kuril - Abdullahpur - IUBAT",
     stops: [
@@ -423,6 +582,51 @@ const CORRIDOR_TIMELINE_STOPS: Record<string, { routeName: string; stops: Corrid
       { name: "Jashimuddin Avenue", coords: [23.8580, 90.4000] },
       { name: "Azampur Bus Stand", coords: [23.8680, 90.4010] },
       { name: "House Building (Uttara)", coords: [23.8745, 90.3980] },
+      { name: "Abdullahpur Bus Stand", coords: [23.8920, 90.4020] },
+      { name: "Kamarpara Bridge & Stand", coords: [23.8860, 90.3870] },
+      { name: "IUBAT Campus (Main Gate)", coords: [23.8759, 90.3795] },
+    ],
+  },
+  "23": {
+    routeName: "Signboard - Airport - IUBAT",
+    stops: [
+      { name: "Signboard Stand", coords: [23.6940, 90.4780] },
+      { name: "Hazrat Shahjalal Airport", coords: [23.8500, 90.4080] },
+      { name: "Azampur Bus Stand", coords: [23.8680, 90.4010] },
+      { name: "Abdullahpur Bus Stand", coords: [23.8920, 90.4020] },
+      { name: "Kamarpara Bridge & Stand", coords: [23.8860, 90.3870] },
+      { name: "IUBAT Campus (Main Gate)", coords: [23.8759, 90.3795] },
+    ],
+  },
+  "28": {
+    routeName: "Mohammadpur / Chandura - IUBAT",
+    stops: [
+      { name: "Physical / Mohammadpur", coords: [23.7610, 90.3590] },
+      { name: "Hazrat Shahjalal Airport", coords: [23.8500, 90.4080] },
+      { name: "Azampur Bus Stand", coords: [23.8680, 90.4010] },
+      { name: "Abdullahpur Bus Stand", coords: [23.8920, 90.4020] },
+      { name: "Kamarpara Bridge & Stand", coords: [23.8860, 90.3870] },
+      { name: "IUBAT Campus (Main Gate)", coords: [23.8759, 90.3795] },
+    ],
+  },
+  "29": {
+    routeName: "New Market - Motijheel - IUBAT",
+    stops: [
+      { name: "ScienceLab / New Market", coords: [23.7385, 90.3845] },
+      { name: "Shapla Chottor (Motijheel)", coords: [23.7330, 90.4170] },
+      { name: "Kuril Bishwa Road", coords: [23.8190, 90.4190] },
+      { name: "Azampur Bus Stand", coords: [23.8680, 90.4010] },
+      { name: "Abdullahpur Bus Stand", coords: [23.8920, 90.4020] },
+      { name: "Kamarpara Bridge & Stand", coords: [23.8860, 90.3870] },
+      { name: "IUBAT Campus (Main Gate)", coords: [23.8759, 90.3795] },
+    ],
+  },
+  "31": {
+    routeName: "Kalsi, Mirpur - Airport - IUBAT",
+    stops: [
+      { name: "Dha Block / Kalshi Mirpur", coords: [23.8220, 90.3720] },
+      { name: "Hazrat Shahjalal Airport", coords: [23.8500, 90.4080] },
+      { name: "Azampur Bus Stand", coords: [23.8680, 90.4010] },
       { name: "Abdullahpur Bus Stand", coords: [23.8920, 90.4020] },
       { name: "Kamarpara Bridge & Stand", coords: [23.8860, 90.3870] },
       { name: "IUBAT Campus (Main Gate)", coords: [23.8759, 90.3795] },

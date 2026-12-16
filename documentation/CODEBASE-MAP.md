@@ -19,13 +19,13 @@ src/
 │   ├── MobileBottomNav.tsx     # Mobile 5-slot bottom nav bar with raised center Track FAB
 │   ├── DesktopDashboard.tsx    # Full-bleed dashboard + viewport-locked fullscreen with left collapsible panel & 90° capsule toggle
 │   ├── LiveFleetBar.tsx        # Reusable fleet/shuttle strip component with source/freshness badges
-│   ├── QuickRideModal.tsx      # Shake-to-report / 1-tap Rider GPS sharing, seat status, jam report & feedback
+│   ├── QuickRideModal.tsx      # Shake-to-report / 1-tap Rider GPS modal with full Shuttles-first & Asc/Desc sorted bus grid
 │   ├── Map.tsx                 # Dual-engine map wrapper (Leaflet 2D + MapLibre 3D), Google-style side Layers popover, crowd fusion
 │   ├── MapLibreView.tsx        # MapLibre GL 3D vector renderer + fused fleet markers + shared layerControl slot
 │   ├── RightPanel.tsx          # Theme-aware mobile slide-over trip info & navigation form
 │   ├── LocationSearchBar.tsx   # Mobile top floating stop selector & navigation trigger
 │   ├── BottomBusCard.tsx       # Mobile bottom floating card with swappable Summary / vertical scrollable RouteTimeline
-│   ├── RouteTimeline.tsx       # Shared vertical scrollable live stop progression component with active bus marker
+│   ├── RouteTimeline.tsx       # Shared vertical scrollable live stop progression (Yellow/White progress) + More All-Buses modal
 │   ├── BusSchedule.tsx         # Hydrated Supabase route list, shuttle/city filter, stop drilldown & Map Track (clean borderless cards)
 │   ├── ClassSchedule.tsx       # Supabase + localStorage student routine, day filter, live countdown & departure helper
 │   ├── DriverCockpit.tsx       # Redesigned driver GPS & shuttle broadcaster, road incident & occupancy cockpit
@@ -41,7 +41,7 @@ src/
 │   └── useShakeDetector.ts     # DeviceMotionEvent shake gesture detector for QuickRideModal
 └── lib/
     ├── campusConfig.ts         # Centralized campus/organization config for multi-campus portability
-    ├── transitEngine.ts        # Telemetry deduplication, rider/driver/schedule fusion, freshness, ETA & live corridor timeline engine
+    ├── transitEngine.ts        # Telemetry deduplication, rider/driver fusion, ETA, corridor timeline & sorted fleet catalog
     ├── supabase.ts             # Supabase client, isSupabaseConfigured, getCurrentUser, signOutUser
     ├── routing.ts              # KNOWN_STOPS, MAP_PROVIDERS, OSRM, Overpass, stop-dwell & ripple jam segmentation
     └── transitData.ts          # Legacy stop coordinates, Haversine distance & ETA helpers

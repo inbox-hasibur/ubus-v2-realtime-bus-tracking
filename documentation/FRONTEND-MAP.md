@@ -43,12 +43,12 @@ Quick reference for fixing layout, responsiveness, theme, and visual bugs.
 | Mobile Bottom Nav | `src/components/MobileBottomNav.tsx` | Fixed `bottom-0 z-40` 5-slot bar (`Map`, `Departure`, raised yellow Track FAB, `Classes`, `Settings`) |
 | Desktop Frame | `src/components/DesktopDashboard.tsx` | Full-bleed `w-full` block, sidebar (`w-16 md:w-20 lg:w-52`), `lg:col-span-7/8` map + swappable `Nav & ETA` / `Route Timeline` panel (with 2-dot capsule switcher in fullscreen) |
 | Map & Layers Popover | `src/components/Map.tsx` & `MapLibreView.tsx` | Vertically centered desktop right-side control stack (`Compass`, `Campus`, `Fit Buses`, `GPS`, `+/-`, `<Layers />`) opening a Google-Maps-style Map Type, 2D/3D, Overpass & Routing popover |
-| Rider Check-In & Shake | `src/components/QuickRideModal.tsx` & `src/hooks/useShakeDetector.ts` | Shake-to-report & 1-tap modal for Rider GPS sharing, seat occupancy, jam reports & feedback |
+| Rider Check-In & Shake | `src/components/QuickRideModal.tsx` & `src/hooks/useShakeDetector.ts` | Shake-to-report & 1-tap modal with Shuttles-first & `1 -> 32` / `32 -> 1` sorted bus grid, seat occupancy, jam reports & feedback |
 | About & Team | `src/components/LandingPage.tsx` | Minimal theme-aware overview, 3-card highlights, testimonials, team, `/api/crowd` contact form, and `Incode BD` credit link |
 | AI Assistant | `src/components/UBusChatbot.tsx` | Floating bottom-right (`bottom-20 md:bottom-5 right-3 md:right-5 z-40`) Gemini chat widget |
 | Mobile Search Bar | `src/components/LocationSearchBar.tsx` | `max-w-md`, mode switcher (`Current` / `Destination`), stop dropdown |
 | Mobile Bottom Card | `src/components/BottomBusCard.tsx` | Docked `rounded-t-2xl` bottom sheet (`bottom-0 inset-x-0`), half-outside `-top-3` up/down arrow handle, swappable Summary & vertical scrollable `RouteTimeline` |
-| Route Progression Timeline | `src/components/RouteTimeline.tsx` | Chronological station list with live green/gray vertical connector, active bus badge, arrival/departure clock ETAs, and click-to-focus map jumps |
+| Route Progression Timeline | `src/components/RouteTimeline.tsx` | Chronological station list with Yellow/White vertical connector, active bus badge, clock ETAs, `"More"` sorted all-bus modal & map jumps |
 | Mobile Trip Drawer | `src/components/RightPanel.tsx` | Theme-aware slide-over panel triggered by `SlidersHorizontal` button |
 | Bus Timetable | `src/components/BusSchedule.tsx` | Hydrated Supabase routes, `All / Shuttles / City Routes` filter, stop drilldown & `Track` map jump |
 | Class Routine | `src/components/ClassSchedule.tsx` | Supabase + localStorage persistence, day filter, live countdowns, shuttle leave-by banner & CRUD |

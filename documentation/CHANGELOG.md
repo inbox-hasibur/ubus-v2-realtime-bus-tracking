@@ -2,6 +2,12 @@
 
 All notable changes to **UBUS V2** are documented in this file.
 
+## [2.1.6] - 2026-12-16
+
+### Changed
+- **Theme-Matched Timeline Progress (`RouteTimeline.tsx`)**: Replaced clashing green progress bars/dots/timestamps with signature UBus Yellow (`#facc15` / amber) for completed & active segments and crisp White/Slate (`white/25`, `slate-300`) for remaining stops across Dark and Light modes.
+- **Complete Sorted All-Bus Catalog & `"More"` Picker Modal (`transitEngine.ts`, `RouteTimeline.tsx`, `QuickRideModal.tsx`)**: Replaced overflowing horizontal bus chips with 3 clean non-clipping quick chips + a **`More`** button that opens a portal-centered **All Buses & Shuttles** tap grid (`Metro-S1`, `College-S2`, `Azampur-S3` shuttles first, followed by all route buses `1 -> 32` with `Asc / Desc` toggle), and upgraded `QuickRideModal` (`I'm On Bus`) to use the same complete sorted tap grid.
+
 ## [2.1.5] - 2026-12-16
 
 ### Added
