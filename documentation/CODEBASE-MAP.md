@@ -15,9 +15,9 @@ src/
 │   ├── api/chat/route.ts       # POST Gemini-powered UBus AI Assistant endpoint (with local fallback)
 │   └── api/scan-schedule/route.ts # POST Gemini Vision routine image OCR endpoint
 ├── components/
-│   ├── TopNavbar.tsx           # Elevated sticky header, logo home nav, right-aligned theme toggle, mobile drawer
-│   ├── MobileBottomNav.tsx     # Mobile 5-slot bottom nav bar with raised center Track FAB
-│   ├── DesktopDashboard.tsx    # Full-bleed dashboard + viewport-locked fullscreen with left collapsible panel & 90° capsule toggle
+│   ├── TopNavbar.tsx           # Elevated sticky header (Map, Departure, Classes, About & Team, Driver App), logo home nav, theme toggle
+│   ├── MobileBottomNav.tsx     # Mobile 5-slot bottom nav bar (Map, Departure, Track FAB, Classes, Settings)
+│   ├── DesktopDashboard.tsx    # Full-bleed dashboard (Map, Departure, Classes, Driver App, Settings) + Route Timeline default panel & fullscreen overlay
 │   ├── LiveFleetBar.tsx        # Reusable fleet/shuttle strip component with source/freshness badges
 │   ├── QuickRideModal.tsx      # Unified side-companion / mobile-popup card (All Buses grid + GPS sharing + Jam & Feedback tabs)
 │   ├── Map.tsx                 # Dual-engine map wrapper (Leaflet 2D + MapLibre 3D), Google-style side Layers popover, crowd fusion

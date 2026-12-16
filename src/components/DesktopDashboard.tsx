@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { 
-  Home, 
+  Map as MapIcon, 
   Clock, 
   Calendar, 
   Settings as SettingsIcon, 
@@ -123,7 +123,7 @@ export default function DesktopDashboard({
   // - 2. Desktop Dashboard 1.1 - White (Fullscreen).jpg
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isFullscreenPanelCollapsed, setIsFullscreenPanelCollapsed] = useState(false);
-  const [panelViewMode, setPanelViewMode] = useState<"summary" | "timeline">("summary");
+  const [panelViewMode, setPanelViewMode] = useState<"summary" | "timeline">("timeline");
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
   const [showFullscreenMenu, setShowFullscreenMenu] = useState(false);
   const [fullscreenModal, setFullscreenModal] = useState<"bus" | "class" | null>(null);
@@ -141,7 +141,7 @@ export default function DesktopDashboard({
     const dy = t.clientY - swipeStartRef.current.y;
     swipeStartRef.current = null;
     if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-      setPanelViewMode(dx < 0 ? "timeline" : "summary");
+      setPanelViewMode(dx < 0 ? "summary" : "timeline");
     }
   };
 
@@ -431,7 +431,7 @@ export default function DesktopDashboard({
                       <span>Exit Fullscreen Mode</span>
                     </button>
 
-                    {/* View Bus Schedule Modal */}
+                    {/* View Departure Modal */}
                     <button
                       onClick={() => {
                         setFullscreenModal("bus");
@@ -441,11 +441,11 @@ export default function DesktopDashboard({
                         theme === "light" ? "hover:bg-slate-100 text-slate-800" : "hover:bg-[#1f241d] text-slate-200"
                       }`}
                     >
-                      <Clock className="w-3.5 h-3.5 text-blue-500" />
-                      <span>Bus Schedule</span>
+                      <Bus className="w-3.5 h-3.5 text-blue-500" />
+                      <span>Departure</span>
                     </button>
 
-                    {/* View Class Schedule Modal */}
+                    {/* View Classes Modal */}
                     <button
                       onClick={() => {
                         setFullscreenModal("class");
@@ -456,10 +456,10 @@ export default function DesktopDashboard({
                       }`}
                     >
                       <Calendar className="w-3.5 h-3.5 text-emerald-500" />
-                      <span>Class Schedule</span>
+                      <span>Classes</span>
                     </button>
 
-                    {/* Driver Companion */}
+                    {/* Driver App */}
                     <button
                       onClick={() => {
                         setIsFullscreen(false);
@@ -471,8 +471,8 @@ export default function DesktopDashboard({
                         theme === "light" ? "hover:bg-slate-100 text-amber-600" : "hover:bg-[#1f241d] text-[#facc15]"
                       }`}
                     >
-                      <Bus className="w-3.5 h-3.5 text-amber-400" />
-                      <span>Driver Companion App</span>
+                      <Navigation className="w-3.5 h-3.5 text-amber-400" />
+                      <span>Driver App</span>
                     </button>
 
                     {/* Campus Notices */}
@@ -522,26 +522,10 @@ export default function DesktopDashboard({
                 ? "bg-white/95 border-slate-200/90 text-slate-900 shadow-slate-900/10"
                 : "bg-[#161916]/90 border-[#262a25] text-white shadow-black/50"
             }`}>
-            {/* Swappable Mode Toggle: Nav & ETA <-> Route Timeline */}
+            {/* Swappable Mode Toggle: Route Timeline (Default) <-> Nav & ETA */}
             <div className={`grid grid-cols-2 p-0.5 rounded-xl border ${
               theme === "light" ? "bg-slate-100 border-slate-200" : "bg-[#121410] border-[#262a25]"
             }`}>
-              <button
-                type="button"
-                onClick={() => setPanelViewMode("summary")}
-                className={`h-7 rounded-lg text-[11px] font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                  panelViewMode === "summary"
-                    ? theme === "light"
-                      ? "bg-white text-slate-900 shadow-sm"
-                      : "bg-[#facc15] text-black shadow-sm"
-                    : theme === "light"
-                    ? "text-slate-500 hover:text-slate-900"
-                    : "text-slate-400 hover:text-white"
-                }`}
-              >
-                <LayoutList className="w-3 h-3" />
-                <span>Nav & ETA</span>
-              </button>
               <button
                 type="button"
                 onClick={() => setPanelViewMode("timeline")}
@@ -557,6 +541,22 @@ export default function DesktopDashboard({
               >
                 <Route className="w-3 h-3" />
                 <span>Route Timeline</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setPanelViewMode("summary")}
+                className={`h-7 rounded-lg text-[11px] font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  panelViewMode === "summary"
+                    ? theme === "light"
+                      ? "bg-white text-slate-900 shadow-sm"
+                      : "bg-[#facc15] text-black shadow-sm"
+                    : theme === "light"
+                    ? "text-slate-500 hover:text-slate-900"
+                    : "text-slate-400 hover:text-white"
+                }`}
+              >
+                <LayoutList className="w-3 h-3" />
+                <span>Nav & ETA</span>
               </button>
             </div>
 
@@ -764,30 +764,6 @@ export default function DesktopDashboard({
                 <button
                   type="button"
                   role="tab"
-                  aria-selected={panelViewMode === "summary"}
-                  onClick={() => {
-                    setPanelViewMode("summary");
-                    setIsFullscreenPanelCollapsed(false);
-                  }}
-                  title="Nav & ETA View"
-                  aria-label="Nav & ETA View"
-                  className="p-0.5 flex items-center justify-center cursor-pointer"
-                >
-                  <span
-                    className={`rounded-full transition-all ${
-                      panelViewMode === "summary"
-                        ? theme === "light"
-                          ? "w-1.5 h-3.5 bg-slate-900"
-                          : "w-1.5 h-3.5 bg-[#facc15]"
-                        : theme === "light"
-                        ? "w-1.5 h-1.5 bg-slate-300 hover:bg-slate-500"
-                        : "w-1.5 h-1.5 bg-white/30 hover:bg-white/60"
-                    }`}
-                  />
-                </button>
-                <button
-                  type="button"
-                  role="tab"
                   aria-selected={panelViewMode === "timeline"}
                   onClick={() => {
                     setPanelViewMode("timeline");
@@ -800,6 +776,30 @@ export default function DesktopDashboard({
                   <span
                     className={`rounded-full transition-all ${
                       panelViewMode === "timeline"
+                        ? theme === "light"
+                          ? "w-1.5 h-3.5 bg-slate-900"
+                          : "w-1.5 h-3.5 bg-[#facc15]"
+                        : theme === "light"
+                        ? "w-1.5 h-1.5 bg-slate-300 hover:bg-slate-500"
+                        : "w-1.5 h-1.5 bg-white/30 hover:bg-white/60"
+                    }`}
+                  />
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={panelViewMode === "summary"}
+                  onClick={() => {
+                    setPanelViewMode("summary");
+                    setIsFullscreenPanelCollapsed(false);
+                  }}
+                  title="Nav & ETA View"
+                  aria-label="Nav & ETA View"
+                  className="p-0.5 flex items-center justify-center cursor-pointer"
+                >
+                  <span
+                    className={`rounded-full transition-all ${
+                      panelViewMode === "summary"
                         ? theme === "light"
                           ? "w-1.5 h-3.5 bg-slate-900"
                           : "w-1.5 h-3.5 bg-[#facc15]"
@@ -912,10 +912,10 @@ export default function DesktopDashboard({
               Menu
             </p>
 
-            {/* 1. Dashboard */}
+            {/* 1. Map */}
             <button
               onClick={() => setActiveTab("dashboard")}
-              title="Dashboard"
+              title="Map"
               className={`w-full flex items-center justify-center lg:justify-start gap-3 px-3 lg:px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all relative ${
                 activeTab === "dashboard"
                   ? theme === "light"
@@ -931,14 +931,14 @@ export default function DesktopDashboard({
                   theme === "light" ? "bg-black" : "bg-[#facc15]"
                 }`} />
               )}
-              <Home className="w-4 h-4 shrink-0" />
-              <span className="hidden lg:inline">Dashboard</span>
+              <MapIcon className="w-4 h-4 shrink-0" />
+              <span className="hidden lg:inline">Map</span>
             </button>
 
-            {/* 2. Bus Schedule */}
+            {/* 2. Departure */}
             <button
               onClick={() => setActiveTab("schedule")}
-              title="Bus Schedule"
+              title="Departure"
               className={`w-full flex items-center justify-center lg:justify-start gap-3 px-3 lg:px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all relative ${
                 activeTab === "schedule"
                   ? theme === "light"
@@ -954,14 +954,14 @@ export default function DesktopDashboard({
                   theme === "light" ? "bg-black" : "bg-[#facc15]"
                 }`} />
               )}
-              <Clock className="w-4 h-4 shrink-0" />
-              <span className="hidden lg:inline">Bus Schedule</span>
+              <Bus className="w-4 h-4 shrink-0" />
+              <span className="hidden lg:inline">Departure</span>
             </button>
 
-            {/* 3. Class Schedule */}
+            {/* 3. Classes */}
             <button
               onClick={() => setActiveTab("class")}
-              title="Class Schedule"
+              title="Classes"
               className={`w-full flex items-center justify-center lg:justify-start gap-3 px-3 lg:px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all relative ${
                 activeTab === "class"
                   ? theme === "light"
@@ -978,13 +978,13 @@ export default function DesktopDashboard({
                 }`} />
               )}
               <Calendar className="w-4 h-4 shrink-0" />
-              <span className="hidden lg:inline">Class Schedule</span>
+              <span className="hidden lg:inline">Classes</span>
             </button>
 
             {/* 4. Driver App */}
             <button
               onClick={() => setActiveTab("driver")}
-              title="Driver Navigation Cockpit"
+              title="Driver App"
               className={`w-full flex items-center justify-center lg:justify-start gap-3 px-3 lg:px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all relative ${
                 activeTab === "driver"
                   ? theme === "light"
@@ -1000,7 +1000,7 @@ export default function DesktopDashboard({
                   theme === "light" ? "bg-black" : "bg-[#facc15]"
                 }`} />
               )}
-              <Bus className="w-4 h-4 shrink-0 text-amber-400" />
+              <Navigation className="w-4 h-4 shrink-0 text-amber-400" />
               <span className="hidden lg:inline">Driver App</span>
             </button>
 
@@ -1285,22 +1285,6 @@ export default function DesktopDashboard({
                   }`}>
                     <button
                       type="button"
-                      onClick={() => setPanelViewMode("summary")}
-                      className={`h-8 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                        panelViewMode === "summary"
-                          ? theme === "light"
-                            ? "bg-slate-900 text-white shadow-sm"
-                            : "bg-[#facc15] text-black shadow-sm"
-                          : theme === "light"
-                          ? "text-slate-500 hover:text-slate-900"
-                          : "text-slate-400 hover:text-white"
-                      }`}
-                    >
-                      <LayoutList className="w-3.5 h-3.5" />
-                      <span>Nav & ETA</span>
-                    </button>
-                    <button
-                      type="button"
                       onClick={() => setPanelViewMode("timeline")}
                       className={`h-8 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                         panelViewMode === "timeline"
@@ -1314,6 +1298,22 @@ export default function DesktopDashboard({
                     >
                       <Route className="w-3.5 h-3.5" />
                       <span>Route Timeline</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPanelViewMode("summary")}
+                      className={`h-8 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                        panelViewMode === "summary"
+                          ? theme === "light"
+                            ? "bg-slate-900 text-white shadow-sm"
+                            : "bg-[#facc15] text-black shadow-sm"
+                          : theme === "light"
+                          ? "text-slate-500 hover:text-slate-900"
+                          : "text-slate-400 hover:text-white"
+                      }`}
+                    >
+                      <LayoutList className="w-3.5 h-3.5" />
+                      <span>Nav & ETA</span>
                     </button>
                   </div>
 

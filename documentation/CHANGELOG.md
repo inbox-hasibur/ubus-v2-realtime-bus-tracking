@@ -2,6 +2,12 @@
 
 All notable changes to **UBUS V2** are documented in this file.
 
+## [2.1.9] - 2026-12-16
+
+### Changed
+- **Unified Mobile & Desktop Navigation Names & Icons (`TopNavbar.tsx`, `DesktopDashboard.tsx`)**: Aligned Desktop header links, sidebar menu items, icons, and Fullscreen dropdown names with Mobile bottom nav (`Map`, `Departure`, `Classes`, `Driver App`, `Settings`).
+- **Default View Set to `Route Timeline` (`DesktopDashboard.tsx`, `BottomBusCard.tsx`)**: Switched default active view across Desktop Fullscreen, Desktop Standard, and Mobile expandable card to **`Route Timeline`** first (`Nav & ETA` / `Summary` accessible via tab or swipe).
+
 ## [2.1.8] - 2026-12-16
 
 ### Changed

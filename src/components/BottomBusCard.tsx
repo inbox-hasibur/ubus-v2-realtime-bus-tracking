@@ -46,7 +46,7 @@ export default function BottomBusCard({
   theme = "dark",
 }: BottomBusCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
-  const [viewMode, setViewMode] = useState<"summary" | "timeline">("summary");
+  const [viewMode, setViewMode] = useState<"summary" | "timeline">("timeline");
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
   const isLight = theme === "light";
 
@@ -64,7 +64,7 @@ export default function BottomBusCard({
     swipeStartRef.current = null;
     // Only swap views on a clear horizontal gesture so vertical scrolling inside timeline never swaps
     if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-      setViewMode(dx < 0 ? "timeline" : "summary");
+      setViewMode(dx < 0 ? "summary" : "timeline");
     }
   };
 
@@ -167,22 +167,6 @@ export default function BottomBusCard({
               >
                 <button
                   type="button"
-                  onClick={() => setViewMode("summary")}
-                  className={`h-7 rounded-lg text-[11px] font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                    viewMode === "summary"
-                      ? isLight
-                        ? "bg-white text-slate-900 shadow-sm"
-                        : "bg-[#facc15] text-black shadow-sm"
-                      : isLight
-                      ? "text-slate-500 hover:text-slate-800"
-                      : "text-slate-400 hover:text-white"
-                  }`}
-                >
-                  <LayoutList className="w-3 h-3" />
-                  <span>Summary</span>
-                </button>
-                <button
-                  type="button"
                   onClick={() => setViewMode("timeline")}
                   className={`h-7 rounded-lg text-[11px] font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                     viewMode === "timeline"
@@ -197,11 +181,27 @@ export default function BottomBusCard({
                   <Route className="w-3 h-3" />
                   <span>Route Timeline</span>
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("summary")}
+                  className={`h-7 rounded-lg text-[11px] font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                    viewMode === "summary"
+                      ? isLight
+                        ? "bg-white text-slate-900 shadow-sm"
+                        : "bg-[#facc15] text-black shadow-sm"
+                      : isLight
+                      ? "text-slate-500 hover:text-slate-800"
+                      : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  <LayoutList className="w-3 h-3" />
+                  <span>Summary</span>
+                </button>
               </div>
               <div className="flex items-center gap-1 px-1" aria-hidden="true">
                 <span
                   className={`h-1.5 rounded-full transition-all ${
-                    viewMode === "summary"
+                    viewMode === "timeline"
                       ? "w-4 bg-[#facc15]"
                       : isLight
                       ? "w-1.5 bg-slate-300"
@@ -210,7 +210,7 @@ export default function BottomBusCard({
                 />
                 <span
                   className={`h-1.5 rounded-full transition-all ${
-                    viewMode === "timeline"
+                    viewMode === "summary"
                       ? "w-4 bg-[#facc15]"
                       : isLight
                       ? "w-1.5 bg-slate-300"

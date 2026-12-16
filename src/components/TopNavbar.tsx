@@ -126,7 +126,7 @@ export default function TopNavbar({
                 : isLight ? "hover:text-black" : "hover:text-[#facc15]"
             }`}
           >
-            Live Map
+            Map
           </button>
           <button
             onClick={() => handleNav("schedule")}
@@ -138,7 +138,7 @@ export default function TopNavbar({
                 : isLight ? "hover:text-black" : "hover:text-[#facc15]"
             }`}
           >
-            Bus Schedule
+            Departure
           </button>
           <button
             onClick={() => handleNav("class")}
@@ -150,7 +150,7 @@ export default function TopNavbar({
                 : isLight ? "hover:text-black" : "hover:text-[#facc15]"
             }`}
           >
-            Class Schedule
+            Classes
           </button>
           <button
             onClick={() => handleNav("about")}
@@ -364,7 +364,7 @@ export default function TopNavbar({
                     : "bg-[#1d211c] hover:bg-[#252a23] border-[#2f352d] text-slate-100"
                 }`}
               >
-                LIVE MAP
+                MAP
               </button>
               <button
                 onClick={() => handleNav("schedule")}
@@ -374,7 +374,7 @@ export default function TopNavbar({
                     : "bg-[#1d211c] hover:bg-[#252a23] border-[#2f352d] text-slate-100"
                 }`}
               >
-                BUS SCHEDULE
+                DEPARTURE
               </button>
               <button
                 onClick={() => handleNav("class")}
@@ -384,7 +384,7 @@ export default function TopNavbar({
                     : "bg-[#1d211c] hover:bg-[#252a23] border-[#2f352d] text-slate-100"
                 }`}
               >
-                CLASS SCHEDULE
+                CLASSES
               </button>
               <button
                 onClick={() => handleNav("about")}
@@ -417,7 +417,7 @@ export default function TopNavbar({
                   }`}
                 >
                   <Bus className="w-3.5 h-3.5" />
-                  <span>Driver Companion App</span>
+                  <span>Driver App</span>
                 </button>
                 <button
                   onClick={() => {
@@ -451,7 +451,7 @@ export default function TopNavbar({
                       : isLight ? "text-slate-700 hover:text-black" : "text-slate-300 hover:text-white"
                   }`}
                 >
-                  Settings & Preferences
+                  Settings
                 </button>
               </div>
             </div>
