@@ -146,7 +146,18 @@ export default function MapLibreView({
       onMapClick?.([e.lngLat.lat, e.lngLat.lng]);
     });
 
+    const onFocusStop = (e: Event) => {
+      const custom = e as CustomEvent<[number, number] | { coords?: [number, number] }>;
+      const detail = custom.detail;
+      const coords = Array.isArray(detail) ? detail : detail?.coords;
+      if (coords) {
+        map.flyTo({ center: [coords[1], coords[0]], zoom: 16, essential: true });
+      }
+    };
+    window.addEventListener("ubus-focus-stop", onFocusStop);
+
     return () => {
+      window.removeEventListener("ubus-focus-stop", onFocusStop);
       map.remove();
       mapRef.current = null;
     };

@@ -24,7 +24,8 @@ src/
 │   ├── MapLibreView.tsx        # MapLibre GL 3D vector renderer + fused fleet markers + shared layerControl slot
 │   ├── RightPanel.tsx          # Theme-aware mobile slide-over trip info & navigation form
 │   ├── LocationSearchBar.tsx   # Mobile top floating stop selector & navigation trigger
-│   ├── BottomBusCard.tsx       # Mobile bottom floating live bus card + freshness badge + telemetry drawer
+│   ├── BottomBusCard.tsx       # Mobile bottom floating card with swappable Summary / vertical scrollable RouteTimeline
+│   ├── RouteTimeline.tsx       # Shared vertical scrollable live stop progression component with active bus marker
 │   ├── BusSchedule.tsx         # Hydrated Supabase route list, shuttle/city filter, stop drilldown & Map Track (clean borderless cards)
 │   ├── ClassSchedule.tsx       # Supabase + localStorage student routine, day filter, live countdown & departure helper
 │   ├── DriverCockpit.tsx       # Redesigned driver GPS & shuttle broadcaster, road incident & occupancy cockpit
@@ -40,7 +41,7 @@ src/
 │   └── useShakeDetector.ts     # DeviceMotionEvent shake gesture detector for QuickRideModal
 └── lib/
     ├── campusConfig.ts         # Centralized campus/organization config for multi-campus portability
-    ├── transitEngine.ts        # Telemetry deduplication, rider/driver/schedule fusion, freshness & ETA engine
+    ├── transitEngine.ts        # Telemetry deduplication, rider/driver/schedule fusion, freshness, ETA & live corridor timeline engine
     ├── supabase.ts             # Supabase client, isSupabaseConfigured, getCurrentUser, signOutUser
     ├── routing.ts              # KNOWN_STOPS, MAP_PROVIDERS, OSRM, Overpass, stop-dwell & ripple jam segmentation
     └── transitData.ts          # Legacy stop coordinates, Haversine distance & ETA helpers
@@ -93,7 +94,7 @@ src/
   - `src/app/driver/page.tsx` (`DriverPage`): owns `theme` and renders `DriverCockpit`.
 - **State & Persistence**:
   - `localStorage`: `ubus_theme` (`"dark" | "light"`), `student_id`, `user_display_name`.
-  - `window` events: `set-map-theme`, `set-app-theme`, `track-user`, `toggle-map-layer`, `user-location`, `ubus-go-home`, `switch-map-engine`, `ubus-engine-changed`, `ubus-crowd-updated`, `ubus-track-route`.
+  - `window` events: `set-map-theme`, `set-app-theme`, `track-user`, `toggle-map-layer`, `user-location`, `ubus-go-home`, `switch-map-engine`, `ubus-engine-changed`, `ubus-crowd-updated`, `ubus-track-route`, `ubus-focus-stop`.
 - **CSS**:
   - `src/app/globals.css`: `@import "tailwindcss"`, `.bus-marker-badge`, `.bus-marker-pointer`, `.leaflet-interactive`, `.user-gps-marker`, `.user-pulse-ring`, `.user-dot`.
   - Tailwind CSS v4 inline utility classes across all components.

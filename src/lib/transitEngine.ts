@@ -380,3 +380,269 @@ export function computeRealJourneyMetrics(
     nearestToStart,
   };
 }
+
+export interface CorridorStopPoint {
+  name: string;
+  coords: [number, number];
+}
+
+export type TimelineStopState = "passed" | "current" | "next" | "upcoming";
+
+export interface TimelineStopEntry {
+  index: number;
+  name: string;
+  coords: [number, number];
+  state: TimelineStopState;
+  arrivalClock: string;
+  departureClock: string;
+  displayClock: string;
+  etaBadge: string;
+  distanceFromBusKm: number;
+  hasJam?: boolean;
+  isPickup?: boolean;
+  isDestination?: boolean;
+}
+
+export interface LiveRouteTimelineData {
+  busNo: string;
+  routeName: string;
+  speedKmh: number;
+  source: TelemetrySource;
+  freshnessLabel: string;
+  activeSegmentIndex: number;
+  segmentProgress: number; // 0..1 between activeSegmentIndex and activeSegmentIndex + 1
+  stops: TimelineStopEntry[];
+}
+
+const CORRIDOR_TIMELINE_STOPS: Record<string, { routeName: string; stops: CorridorStopPoint[] }> = {
+  "19": {
+    routeName: "Kuril - Abdullahpur - IUBAT",
+    stops: [
+      { name: "Kuril Bishwa Road", coords: [23.8190, 90.4190] },
+      { name: "Hazrat Shahjalal Airport", coords: [23.8500, 90.4080] },
+      { name: "Jashimuddin Avenue", coords: [23.8580, 90.4000] },
+      { name: "Azampur Bus Stand", coords: [23.8680, 90.4010] },
+      { name: "House Building (Uttara)", coords: [23.8745, 90.3980] },
+      { name: "Abdullahpur Bus Stand", coords: [23.8920, 90.4020] },
+      { name: "Kamarpara Bridge & Stand", coords: [23.8860, 90.3870] },
+      { name: "IUBAT Campus (Main Gate)", coords: [23.8759, 90.3795] },
+    ],
+  },
+  "12": {
+    routeName: "Gazipur - Tongi - IUBAT",
+    stops: [
+      { name: "Gazipur Chowrastha", coords: [23.9980, 90.3800] },
+      { name: "Cherag Ali Bus Stand (Tongi)", coords: [23.9005, 90.4005] },
+      { name: "Tongi Station Road", coords: [23.8950, 90.4020] },
+      { name: "Abdullahpur Bus Stand", coords: [23.8920, 90.4020] },
+      { name: "Kamarpara Bridge & Stand", coords: [23.8860, 90.3870] },
+      { name: "IUBAT Campus (Main Gate)", coords: [23.8759, 90.3795] },
+    ],
+  },
+  "32": {
+    routeName: "Kuril - Uttara - IUBAT",
+    stops: [
+      { name: "Kuril Bishwa Road", coords: [23.8190, 90.4190] },
+      { name: "Hazrat Shahjalal Airport", coords: [23.8500, 90.4080] },
+      { name: "Azampur Bus Stand", coords: [23.8680, 90.4010] },
+      { name: "House Building (Uttara)", coords: [23.8745, 90.3980] },
+      { name: "Kamarpara Bridge & Stand", coords: [23.8860, 90.3870] },
+      { name: "IUBAT Campus (Main Gate)", coords: [23.8759, 90.3795] },
+    ],
+  },
+  "Metro-S1": {
+    routeName: "Uttara North Metro - IUBAT (Shuttle)",
+    stops: [
+      { name: "Uttara North Metro Station", coords: [23.8692, 90.3676] },
+      { name: "Diabari Bou Bazar", coords: [23.8712, 90.3708] },
+      { name: "Uttara Sector 16", coords: [23.8736, 90.3749] },
+      { name: "IUBAT Campus (Main Gate)", coords: [23.8759, 90.3795] },
+    ],
+  },
+  "College-S2": {
+    routeName: "Tongi College Gate - IUBAT (Shuttle)",
+    stops: [
+      { name: "Tongi College Gate", coords: [23.9065, 90.4008] },
+      { name: "Cherag Ali Bus Stand (Tongi)", coords: [23.9005, 90.4005] },
+      { name: "Tongi Station Road", coords: [23.8950, 90.4020] },
+      { name: "Abdullahpur Bus Stand", coords: [23.8920, 90.4020] },
+      { name: "Kamarpara Bridge & Stand", coords: [23.8860, 90.3870] },
+      { name: "IUBAT Campus (Main Gate)", coords: [23.8759, 90.3795] },
+    ],
+  },
+  "Azampur-S3": {
+    routeName: "Azampur - House Building - IUBAT (Shuttle)",
+    stops: [
+      { name: "Azampur Bus Stand", coords: [23.8680, 90.4010] },
+      { name: "House Building (Uttara)", coords: [23.8745, 90.3980] },
+      { name: "Uttara Sector 11", coords: [23.8810, 90.3895] },
+      { name: "Kamarpara Bridge & Stand", coords: [23.8860, 90.3870] },
+      { name: "IUBAT Campus (Main Gate)", coords: [23.8759, 90.3795] },
+    ],
+  },
+};
+
+function formatTimelineClock(ms: number): string {
+  return new Date(ms).toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  }).toLowerCase();
+}
+
+function projectPointToSegment(
+  p: [number, number],
+  a: [number, number],
+  b: [number, number]
+): { fraction: number; distKm: number } {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const lenSq = dx * dx + dy * dy;
+  if (lenSq === 0) {
+    return { fraction: 0, distKm: calculateDistanceKm(p[0], p[1], a[0], a[1]) };
+  }
+  const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / lenSq));
+  const projLat = a[0] + dx * t;
+  const projLng = a[1] + dy * t;
+  return {
+    fraction: t,
+    distKm: calculateDistanceKm(p[0], p[1], projLat, projLng),
+  };
+}
+
+/**
+ * Computes ordered live progression stops, arrival/departure clock estimates,
+ * and active corridor position for the selected bus/shuttle.
+ */
+export function buildLiveRouteTimeline(
+  busNo: string,
+  fleet: FusedBusTelemetry[] = [],
+  startPoint?: string,
+  destination?: string,
+  crowdJams: CrowdJamSignal[] = [],
+  nowMs: number = Date.now()
+): LiveRouteTimelineData {
+  const matchedBus = fleet.find((f) => f.busNo === busNo) || fleet[0];
+  const resolvedBusNo = matchedBus?.busNo || busNo || "19";
+  const corridor = CORRIDOR_TIMELINE_STOPS[resolvedBusNo] || CORRIDOR_TIMELINE_STOPS["19"];
+  const stops = corridor.stops;
+
+  const busLat = matchedBus?.latitude ?? stops[Math.max(0, stops.length - 3)].coords[0];
+  const busLng = matchedBus?.longitude ?? stops[Math.max(0, stops.length - 3)].coords[1];
+  const speedKmh = Math.max(14, matchedBus?.speed || 26);
+
+  // Determine which segment along the corridor the bus is currently on
+  let activeSegIdx = 0;
+  let segProgress = 0;
+  let bestSegDist = Infinity;
+
+  for (let i = 0; i < stops.length - 1; i++) {
+    const proj = projectPointToSegment([busLat, busLng], stops[i].coords, stops[i + 1].coords);
+    if (proj.distKm < bestSegDist) {
+      bestSegDist = proj.distKm;
+      activeSegIdx = i;
+      segProgress = proj.fraction;
+    }
+  }
+
+  // Snap to exact stop index if very close (< 220m)
+  let currentExactIdx: number | null = null;
+  let nearestStopIdx = 0;
+  let minStopDist = Infinity;
+  for (let i = 0; i < stops.length; i++) {
+    const d = calculateDistanceKm(busLat, busLng, stops[i].coords[0], stops[i].coords[1]);
+    if (d < minStopDist) {
+      minStopDist = d;
+      nearestStopIdx = i;
+    }
+  }
+  if (minStopDist <= 0.22) {
+    currentExactIdx = nearestStopIdx;
+    activeSegIdx = Math.min(stops.length - 2, nearestStopIdx);
+    segProgress = nearestStopIdx === stops.length - 1 ? 1 : 0;
+  }
+
+  // Precompute cumulative corridor km from stop 0 to each stop
+  const cumKm: number[] = [0];
+  for (let i = 1; i < stops.length; i++) {
+    cumKm[i] =
+      cumKm[i - 1] +
+      calculateDistanceKm(stops[i - 1].coords[0], stops[i - 1].coords[1], stops[i].coords[0], stops[i].coords[1]);
+  }
+  const busCumKm =
+    currentExactIdx !== null
+      ? cumKm[currentExactIdx]
+      : cumKm[activeSegIdx] + (cumKm[activeSegIdx + 1] - cumKm[activeSegIdx]) * segProgress;
+
+  const jamNearStop = (coords: [number, number]) =>
+    crowdJams.some(
+      (j) =>
+        j.level === "congested" &&
+        calculateDistanceKm(j.latitude, j.longitude, coords[0], coords[1]) <= 0.85
+    );
+
+  const pickupNorm = (startPoint || "").toLowerCase().trim();
+  const destNorm = (destination || "").toLowerCase().trim();
+
+  const entries: TimelineStopEntry[] = stops.map((stop, idx) => {
+    const deltaKm = cumKm[idx] - busCumKm;
+    const roadDeltaKm = deltaKm * 1.25;
+    const hasJam = jamNearStop(stop.coords);
+    const jamMult = hasJam ? 1.35 : 1;
+    const deltaMin = Math.round(((roadDeltaKm / speedKmh) * 60) * jamMult);
+
+    let state: TimelineStopState = "upcoming";
+    if (currentExactIdx !== null) {
+      if (idx < currentExactIdx) state = "passed";
+      else if (idx === currentExactIdx) state = "current";
+      else if (idx === currentExactIdx + 1) state = "next";
+      else state = "upcoming";
+    } else {
+      if (idx <= activeSegIdx) state = "passed";
+      else if (idx === activeSegIdx + 1) state = "next";
+      else state = "upcoming";
+    }
+
+    const arrivalMs = nowMs + deltaMin * 60_000;
+    const depMs = arrivalMs + (idx === 0 || idx === stops.length - 1 ? 0 : 60_000);
+
+    const lowerStop = stop.name.toLowerCase();
+    const isPickup = Boolean(pickupNorm && pickupNorm !== "my gps location" && (lowerStop.includes(pickupNorm.split("(")[0].trim()) || pickupNorm.includes(lowerStop.split("(")[0].trim())));
+    const isDestination = Boolean(destNorm && (lowerStop.includes(destNorm.split("(")[0].trim()) || destNorm.includes(lowerStop.split("(")[0].trim())));
+
+    const etaBadge =
+      state === "current"
+        ? "AT STOP"
+        : state === "passed"
+        ? deltaMin === 0
+          ? "PASSED"
+          : `${Math.abs(deltaMin)}m ago`
+        : `+${Math.max(1, deltaMin)} min`;
+
+    return {
+      index: idx,
+      name: stop.name,
+      coords: stop.coords,
+      state,
+      arrivalClock: formatTimelineClock(arrivalMs),
+      departureClock: formatTimelineClock(depMs),
+      displayClock: formatTimelineClock(idx === 0 ? depMs : arrivalMs),
+      etaBadge,
+      distanceFromBusKm: Number(Math.abs(deltaKm).toFixed(1)),
+      hasJam,
+      isPickup,
+      isDestination,
+    };
+  });
+
+  return {
+    busNo: resolvedBusNo,
+    routeName: matchedBus?.routeName || corridor.routeName,
+    speedKmh: Math.round(matchedBus?.speed || 26),
+    source: matchedBus?.source || "estimated",
+    freshnessLabel: matchedBus?.freshnessLabel || "Schedule Est.",
+    activeSegmentIndex: activeSegIdx,
+    segmentProgress: segProgress,
+    stops: entries,
+  };
+}

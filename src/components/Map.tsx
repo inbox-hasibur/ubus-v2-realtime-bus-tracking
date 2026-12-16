@@ -240,8 +240,20 @@ export default function Map({
         setMapEngine((prev) => (prev === "leaflet" ? "maplibre" : "leaflet"));
       }
     };
+    const onFocusStop = (e: Event) => {
+      const custom = e as CustomEvent<[number, number] | { coords?: [number, number] }>;
+      const detail = custom.detail;
+      const coords = Array.isArray(detail) ? detail : detail?.coords;
+      if (coords && mapInstanceRef.current) {
+        mapInstanceRef.current.flyTo(coords, 16, { animate: true, duration: 0.9 });
+      }
+    };
     window.addEventListener("switch-map-engine", onSwitchEngine);
-    return () => window.removeEventListener("switch-map-engine", onSwitchEngine);
+    window.addEventListener("ubus-focus-stop", onFocusStop);
+    return () => {
+      window.removeEventListener("switch-map-engine", onSwitchEngine);
+      window.removeEventListener("ubus-focus-stop", onFocusStop);
+    };
   }, []);
 
   // Smooth real-time animation of Bus 12 along turn-by-turn navigation coordinates

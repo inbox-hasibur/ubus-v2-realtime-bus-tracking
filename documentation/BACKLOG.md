@@ -55,6 +55,7 @@
 - [x] Lock desktop fullscreen to viewport (`no footer bug`), move collapsible Navigation/Stats card to left with 90° capsule toggle, keep map controls on right edge, and declutter minimized desktop view
 - [x] Redesign `DriverCockpit.tsx`, simplify Guest indicators (`<User />` + `Guest`), restore live weather + road stats pill, and add half-outside `-top-3` up-arrow sheet handle (`BottomBusCard.tsx`)
 - [x] Remove multi-colored left bars in `BusSchedule.tsx`, vertically center desktop fullscreen left panel and right map control stack, and add `"Developed by Incode BD"` link (`https://incodebd.com`) at the bottom
+- [x] Add swappable 2-mode (`Nav & ETA` ↔ vertical scrollable `Route Timeline`) experience across desktop panels (`DesktopDashboard.tsx` with 2-dot capsule switcher) and mobile bottom sheet (`BottomBusCard.tsx` + `RouteTimeline.tsx`)
 - [x] Verify TypeScript (`tsc --noEmit`), ESLint (`npm run lint`), and Next.js production build (`npm run build`)
 
 ## Sprint 7 — Next Up (Pending)

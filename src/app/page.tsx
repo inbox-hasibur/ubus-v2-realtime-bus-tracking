@@ -572,7 +572,13 @@ export default function App() {
                 navigationRoute={navigationRoute}
                 userCoords={userCoords}
                 selectedBusNo={selectedBusNo}
+                fleet={fleet}
+                crowdJams={crowdJams}
                 onFleetUpdate={handleFleetUpdate}
+                onSelectBusNo={(busNo) => {
+                  setSelectedBusNo(busNo);
+                  syncLiveMetricsFromFleet(fleet, busNo);
+                }}
                 journeyInfo={journeyInfo}
                 bottomBusData={bottomBusData}
                 startPoint={startPoint}
@@ -794,8 +800,19 @@ export default function App() {
                   <div className="absolute bottom-0 inset-x-0 z-[450] pointer-events-auto">
                     <BottomBusCard
                       data={bottomBusData}
+                      fleet={fleet}
+                      startPoint={startPoint}
+                      destination={destination}
+                      crowdJams={crowdJams}
                       theme={appTheme}
                       onSelectBus={() => setSelectedBusNo(bottomBusData.busNo)}
+                      onSelectBusNo={(busNo) => {
+                        setSelectedBusNo(busNo);
+                        syncLiveMetricsFromFleet(fleet, busNo);
+                      }}
+                      onFocusStop={(_, coords) => {
+                        window.dispatchEvent(new CustomEvent("ubus-focus-stop", { detail: { coords } }));
+                      }}
                     />
                   </div>
                 </div>

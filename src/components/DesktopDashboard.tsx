@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { 
   Home, 
   Clock, 
@@ -22,13 +22,16 @@ import {
   MapPin,
   ChevronLeft,
   ChevronRight,
-  User
+  User,
+  LayoutList,
+  Route
 } from "lucide-react";
 import BusSchedule from "@/components/BusSchedule";
 import ClassSchedule from "@/components/ClassSchedule";
 import Settings from "@/components/Settings";
 import DriverCockpit from "@/components/DriverCockpit";
-import { RouteResult, KnownStop, KNOWN_STOPS } from "@/lib/routing";
+import RouteTimeline from "@/components/RouteTimeline";
+import { RouteResult, KnownStop, KNOWN_STOPS, CrowdJamSignal } from "@/lib/routing";
 import { ACTIVE_CAMPUS } from "@/lib/campusConfig";
 import type { FusedBusTelemetry } from "@/lib/transitEngine";
 import type { JourneyInfo } from "@/components/RightPanel";
@@ -53,8 +56,10 @@ interface DesktopDashboardProps {
   userCoords?: [number, number] | null;
   selectedBusNo?: string | null;
   fleet?: FusedBusTelemetry[];
+  crowdJams?: CrowdJamSignal[];
   onFleetUpdate?: (fleet: FusedBusTelemetry[]) => void;
   onFocusFleetBus?: (bus: FusedBusTelemetry) => void;
+  onSelectBusNo?: (busNo: string) => void;
   journeyInfo?: JourneyInfo;
   bottomBusData?: BottomBusCardData;
   startPoint: string;
@@ -82,7 +87,10 @@ export default function DesktopDashboard({
   navigationRoute,
   userCoords,
   selectedBusNo = "19",
+  fleet = [],
+  crowdJams = [],
   onFleetUpdate,
+  onSelectBusNo,
   journeyInfo,
   bottomBusData,
   startPoint,
@@ -115,8 +123,27 @@ export default function DesktopDashboard({
   // - 2. Desktop Dashboard 1.1 - White (Fullscreen).jpg
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isFullscreenPanelCollapsed, setIsFullscreenPanelCollapsed] = useState(false);
+  const [panelViewMode, setPanelViewMode] = useState<"summary" | "timeline">("summary");
+  const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
   const [showFullscreenMenu, setShowFullscreenMenu] = useState(false);
   const [fullscreenModal, setFullscreenModal] = useState<"bus" | "class" | null>(null);
+
+  const handlePanelTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    if (t) swipeStartRef.current = { x: t.clientX, y: t.clientY };
+  };
+
+  const handlePanelTouchEnd = (e: React.TouchEvent) => {
+    if (!swipeStartRef.current) return;
+    const t = e.changedTouches[0];
+    if (!t) return;
+    const dx = t.clientX - swipeStartRef.current.x;
+    const dy = t.clientY - swipeStartRef.current.y;
+    swipeStartRef.current = null;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      setPanelViewMode(dx < 0 ? "timeline" : "summary");
+    }
+  };
 
   // Active Sidebar Tab (synced with TopNavbar when provided)
   const [internalTab, setInternalTab] = useState<"dashboard" | "schedule" | "class" | "driver" | "settings" | "support">("dashboard");
@@ -485,11 +512,54 @@ export default function DesktopDashboard({
               isFullscreenPanelCollapsed ? "-translate-x-[calc(100%-26px)]" : "translate-x-4"
             }`}
           >
-            <div className={`w-80 lg:w-[340px] max-h-[calc(100vh-195px)] overflow-y-auto custom-scrollbar rounded-2xl p-4 shadow-2xl space-y-3 backdrop-blur-xl border transition-all ${
+            <div
+              onTouchStart={handlePanelTouchStart}
+              onTouchEnd={handlePanelTouchEnd}
+              className={`w-80 lg:w-[340px] max-h-[calc(100vh-195px)] overflow-y-auto custom-scrollbar rounded-2xl p-4 shadow-2xl space-y-3 backdrop-blur-xl border transition-all ${
               theme === "light"
                 ? "bg-white/95 border-slate-200/90 text-slate-900 shadow-slate-900/10"
                 : "bg-[#161916]/90 border-[#262a25] text-white shadow-black/50"
             }`}>
+            {/* Swappable Mode Toggle: Nav & ETA <-> Route Timeline */}
+            <div className={`grid grid-cols-2 p-0.5 rounded-xl border ${
+              theme === "light" ? "bg-slate-100 border-slate-200" : "bg-[#121410] border-[#262a25]"
+            }`}>
+              <button
+                type="button"
+                onClick={() => setPanelViewMode("summary")}
+                className={`h-7 rounded-lg text-[11px] font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  panelViewMode === "summary"
+                    ? theme === "light"
+                      ? "bg-white text-slate-900 shadow-sm"
+                      : "bg-[#facc15] text-black shadow-sm"
+                    : theme === "light"
+                    ? "text-slate-500 hover:text-slate-900"
+                    : "text-slate-400 hover:text-white"
+                }`}
+              >
+                <LayoutList className="w-3 h-3" />
+                <span>Nav & ETA</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setPanelViewMode("timeline")}
+                className={`h-7 rounded-lg text-[11px] font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  panelViewMode === "timeline"
+                    ? theme === "light"
+                      ? "bg-white text-slate-900 shadow-sm"
+                      : "bg-[#facc15] text-black shadow-sm"
+                    : theme === "light"
+                    ? "text-slate-500 hover:text-slate-900"
+                    : "text-slate-400 hover:text-white"
+                }`}
+              >
+                <Route className="w-3 h-3" />
+                <span>Route Timeline</span>
+              </button>
+            </div>
+
+            {panelViewMode === "summary" ? (
+              <>
             {/* 1. Estimated Time */}
             <div>
               <label className={`text-[11px] font-bold block mb-1 ${
@@ -662,27 +732,99 @@ export default function DesktopDashboard({
                 </button>
               </div>
             </div>
+              </>
+            ) : (
+              <RouteTimeline
+                selectedBusNo={bottomBusData?.busNo || selectedBusNo || "19"}
+                fleet={fleet}
+                startPoint={startPoint}
+                destination={destination}
+                crowdJams={crowdJams}
+                theme={theme}
+                maxHeightClass="max-h-[calc(100vh-310px)]"
+                onSelectBusNo={(busNo) => onSelectBusNo?.(busNo)}
+                onFocusStop={(_, coords) => {
+                  window.dispatchEvent(new CustomEvent("ubus-focus-stop", { detail: { coords } }));
+                }}
+              />
+            )}
             </div>
 
-            {/* 90-degree rotated capsule toggle attached to right side of panel */}
-            <button
-              type="button"
-              onClick={() => setIsFullscreenPanelCollapsed((prev) => !prev)}
-              title={isFullscreenPanelCollapsed ? "Expand Navigation & Stats" : "Minimize Navigation & Stats"}
-              aria-label={isFullscreenPanelCollapsed ? "Expand Navigation & Stats" : "Minimize Navigation & Stats"}
-              className={`-ml-px w-[26px] h-20 rounded-r-2xl border border-l-0 shadow-2xl backdrop-blur-xl flex flex-col items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-colors shrink-0 ${
+            {/* 90-degree rotated capsule toggle attached to right side of panel with 2 interactive view-swapper dots */}
+            <div
+              className={`-ml-px w-[26px] py-2 rounded-r-2xl border border-l-0 shadow-2xl backdrop-blur-xl flex flex-col items-center justify-center gap-2 shrink-0 transition-colors ${
                 theme === "light"
-                  ? "bg-white/95 border-slate-200/90 text-slate-700 hover:text-black hover:bg-slate-50"
-                  : "bg-[#161916]/90 border-[#262a25] text-slate-300 hover:text-[#facc15] hover:bg-[#1f241d]"
+                  ? "bg-white/95 border-slate-200/90 text-slate-700"
+                  : "bg-[#161916]/90 border-[#262a25] text-slate-300"
               }`}
             >
-              <span className={`w-1 h-6 rounded-full ${theme === "light" ? "bg-slate-300" : "bg-white/25"}`} />
-              {isFullscreenPanelCollapsed ? (
-                <ChevronRight className="w-3.5 h-3.5" />
-              ) : (
-                <ChevronLeft className="w-3.5 h-3.5" />
-              )}
-            </button>
+              <div className="flex flex-col items-center gap-1.5" role="tablist" aria-label="Switch panel view">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={panelViewMode === "summary"}
+                  onClick={() => {
+                    setPanelViewMode("summary");
+                    setIsFullscreenPanelCollapsed(false);
+                  }}
+                  title="Nav & ETA View"
+                  aria-label="Nav & ETA View"
+                  className="p-0.5 flex items-center justify-center cursor-pointer"
+                >
+                  <span
+                    className={`rounded-full transition-all ${
+                      panelViewMode === "summary"
+                        ? theme === "light"
+                          ? "w-1.5 h-3.5 bg-slate-900"
+                          : "w-1.5 h-3.5 bg-[#facc15]"
+                        : theme === "light"
+                        ? "w-1.5 h-1.5 bg-slate-300 hover:bg-slate-500"
+                        : "w-1.5 h-1.5 bg-white/30 hover:bg-white/60"
+                    }`}
+                  />
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={panelViewMode === "timeline"}
+                  onClick={() => {
+                    setPanelViewMode("timeline");
+                    setIsFullscreenPanelCollapsed(false);
+                  }}
+                  title="Live Route Timeline View"
+                  aria-label="Live Route Timeline View"
+                  className="p-0.5 flex items-center justify-center cursor-pointer"
+                >
+                  <span
+                    className={`rounded-full transition-all ${
+                      panelViewMode === "timeline"
+                        ? theme === "light"
+                          ? "w-1.5 h-3.5 bg-slate-900"
+                          : "w-1.5 h-3.5 bg-[#facc15]"
+                        : theme === "light"
+                        ? "w-1.5 h-1.5 bg-slate-300 hover:bg-slate-500"
+                        : "w-1.5 h-1.5 bg-white/30 hover:bg-white/60"
+                    }`}
+                  />
+                </button>
+              </div>
+              <span className={`w-3 h-px ${theme === "light" ? "bg-slate-200" : "bg-white/15"}`} />
+              <button
+                type="button"
+                onClick={() => setIsFullscreenPanelCollapsed((prev) => !prev)}
+                title={isFullscreenPanelCollapsed ? "Expand Panel" : "Minimize Panel"}
+                aria-label={isFullscreenPanelCollapsed ? "Expand Panel" : "Minimize Panel"}
+                className={`p-0.5 rounded-md cursor-pointer active:scale-95 transition-colors ${
+                  theme === "light" ? "hover:text-black" : "hover:text-[#facc15]"
+                }`}
+              >
+                {isFullscreenPanelCollapsed ? (
+                  <ChevronRight className="w-3.5 h-3.5" />
+                ) : (
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                )}
+              </button>
+            </div>
           </div>
 
           {/* -------------------------------------------------------------
@@ -1124,13 +1266,55 @@ export default function DesktopDashboard({
                   </button>
                 </div>
 
-                {/* Right: Travel Information Form Panel */}
-                <div className={`lg:col-span-5 xl:col-span-4 rounded-xl p-4 sm:p-5 shadow-xl space-y-3.5 border transition-all ${
+                {/* Right: Travel Information Form Panel <-> Swappable Route Timeline */}
+                <div
+                  onTouchStart={handlePanelTouchStart}
+                  onTouchEnd={handlePanelTouchEnd}
+                  className={`lg:col-span-5 xl:col-span-4 rounded-xl p-4 sm:p-5 shadow-xl space-y-3.5 border transition-all ${
                   theme === "light"
                     ? "bg-slate-50 border-slate-200 text-slate-900"
                     : "bg-[#161916] border-[#262a25] text-white"
                 }`}>
-                  
+                  {/* Swapper Mode Selector */}
+                  <div className={`grid grid-cols-2 p-0.5 rounded-xl border ${
+                    theme === "light" ? "bg-white border-slate-200" : "bg-[#121410] border-[#262a25]"
+                  }`}>
+                    <button
+                      type="button"
+                      onClick={() => setPanelViewMode("summary")}
+                      className={`h-8 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                        panelViewMode === "summary"
+                          ? theme === "light"
+                            ? "bg-slate-900 text-white shadow-sm"
+                            : "bg-[#facc15] text-black shadow-sm"
+                          : theme === "light"
+                          ? "text-slate-500 hover:text-slate-900"
+                          : "text-slate-400 hover:text-white"
+                      }`}
+                    >
+                      <LayoutList className="w-3.5 h-3.5" />
+                      <span>Nav & ETA</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPanelViewMode("timeline")}
+                      className={`h-8 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                        panelViewMode === "timeline"
+                          ? theme === "light"
+                            ? "bg-slate-900 text-white shadow-sm"
+                            : "bg-[#facc15] text-black shadow-sm"
+                          : theme === "light"
+                          ? "text-slate-500 hover:text-slate-900"
+                          : "text-slate-400 hover:text-white"
+                      }`}
+                    >
+                      <Route className="w-3.5 h-3.5" />
+                      <span>Route Timeline</span>
+                    </button>
+                  </div>
+
+                  {panelViewMode === "summary" ? (
+                    <>
                   {/* Estimated time */}
                   <div>
                     <label className={`text-[11px] font-bold block mb-1 ${
@@ -1332,6 +1516,22 @@ export default function DesktopDashboard({
                       </button>
                     </div>
                   </div>
+                    </>
+                  ) : (
+                    <RouteTimeline
+                      selectedBusNo={bottomBusData?.busNo || selectedBusNo || "19"}
+                      fleet={fleet}
+                      startPoint={startPoint}
+                      destination={destination}
+                      crowdJams={crowdJams}
+                      theme={theme}
+                      maxHeightClass="max-h-[395px] lg:max-h-[calc(100vh-330px)]"
+                      onSelectBusNo={(busNo) => onSelectBusNo?.(busNo)}
+                      onFocusStop={(_, coords) => {
+                        window.dispatchEvent(new CustomEvent("ubus-focus-stop", { detail: { coords } }));
+                      }}
+                    />
+                  )}
 
                 </div>
 

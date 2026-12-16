@@ -2,6 +2,12 @@
 
 All notable changes to **UBUS V2** are documented in this file.
 
+## [2.1.5] - 2026-12-16
+
+### Added
+- **Live Vertical Route Progression Timeline (`RouteTimeline.tsx`, `transitEngine.ts`)**: Added `buildLiveRouteTimeline()` and shared `<RouteTimeline />` UI showing chronological station sequence, live arrival/departure clock times (`Arr | Dep`), passed vs. upcoming green/gray track indicators, active moving bus pin, Pickup/Drop/Jam badges, bus/shuttle switcher pills, and click-to-focus map navigation (`ubus-focus-stop` in both `Map.tsx` and `MapLibreView.tsx`).
+- **Swappable View Modes (`DesktopDashboard.tsx`, `BottomBusCard.tsx`)**: Added 2-option swappable (`Nav & ETA` ↔ `Route Timeline`) tabs and touch swipe support inside both desktop fullscreen left card (with 2 interactive swapper indicator dots on the 90° capsule toggle), standard desktop right panel, and mobile expandable `BottomBusCard` (vertical scrollable timeline inside `max-h-[38dvh]`).
+
 ## [2.1.4] - 2026-12-16
 
 ### Changed
