@@ -21,12 +21,14 @@ import { useShakeDetector } from "@/hooks/useShakeDetector";
 import { 
   fetchOSRMRoute, 
   geocodeLocation, 
+  KNOWN_STOPS,
   RouteResult, 
   KnownStop,
   CrowdJamSignal
 } from "@/lib/routing";
 import {
   computeRealJourneyMetrics,
+  findNearestKnownStop,
   formatMinutesAsClock,
   fuseFleetTelemetry,
   type FusedBusTelemetry,
@@ -55,6 +57,7 @@ export default function App() {
   
   // UI States
   const [isRightPanelOpen, setIsRightPanelOpen] = useState(false);
+  const [isDesktopFullscreen, setIsDesktopFullscreen] = useState(false);
   const [currentLocation, setCurrentLocation] = useState<string | null>(null);
   const [userCoords, setUserCoords] = useState<[number, number] | null>(null);
 
@@ -133,11 +136,21 @@ export default function App() {
     nearestBus: "Bus 19 (Schedule Est.)",
   });
 
-  // Update real ETA & telemetry whenever fleet or selected bus changes (while not mid-custom-route)
+  // Update real ETA & telemetry whenever fleet or selected bus changes
   const syncLiveMetricsFromFleet = useCallback(
     (latestFleet: FusedBusTelemetry[], targetBusNo?: string | null) => {
-      const startCoord: [number, number] = userCoords || [23.9005, 90.4005];
-      const destCoord: [number, number] = ACTIVE_CAMPUS.campusGateCoords;
+      const matchedStart = KNOWN_STOPS.find(
+        (s) =>
+          s.name.toLowerCase().includes((startPoint || "").toLowerCase()) ||
+          (startPoint || "").toLowerCase().includes(s.id)
+      );
+      const matchedDest = KNOWN_STOPS.find(
+        (s) =>
+          s.name.toLowerCase().includes((destination || "").toLowerCase()) ||
+          (destination || "").toLowerCase().includes(s.id)
+      );
+      const startCoord: [number, number] = userCoords || matchedStart?.coords || [23.9005, 90.4005];
+      const destCoord: [number, number] = matchedDest?.coords || ACTIVE_CAMPUS.campusGateCoords;
       const metrics = computeRealJourneyMetrics(
         startCoord,
         destCoord,
@@ -494,22 +507,21 @@ export default function App() {
     syncLiveMetricsFromFleet(fleet, busNo);
   };
 
-  const handleFocusFleetBus = (bus: FusedBusTelemetry) => {
-    setSelectedBusNo(bus.busNo);
-    syncLiveMetricsFromFleet(fleet, bus.busNo);
-  };
-
   const handleMapClick = (coords: [number, number]) => {
-    const formatted = `${coords[0].toFixed(5)}, ${coords[1].toFixed(5)}`;
+    const nearest = findNearestKnownStop(coords[0], coords[1]);
+    const label =
+      nearest.distanceKm <= 0.45
+        ? nearest.stop.name
+        : `${coords[0].toFixed(5)}, ${coords[1].toFixed(5)}`;
     if (!startPoint) {
-      setStartPoint(formatted);
+      setStartPoint(label);
     } else {
-      setDestination(formatted);
+      setDestination(label);
     }
   };
 
   return (
-    <div className={`flex flex-col min-h-screen font-sans antialiased select-none transition-colors duration-300 ${
+    <div className={`flex flex-col ${isDesktopFullscreen && activeTab !== "about" && activeTab !== "home" ? "h-screen overflow-hidden" : "min-h-screen"} font-sans antialiased select-none transition-colors duration-300 ${
       appTheme === "light" ? "bg-[#f8fafc] text-slate-900" : "bg-[#141613] text-white"
     }`}>
       
@@ -560,9 +572,7 @@ export default function App() {
                 navigationRoute={navigationRoute}
                 userCoords={userCoords}
                 selectedBusNo={selectedBusNo}
-                fleet={fleet}
                 onFleetUpdate={handleFleetUpdate}
-                onFocusFleetBus={handleFocusFleetBus}
                 journeyInfo={journeyInfo}
                 bottomBusData={bottomBusData}
                 startPoint={startPoint}
@@ -583,9 +593,11 @@ export default function App() {
                 onOpenQuickRide={() => setIsQuickRideOpen(true)}
                 isSharingRide={isSharingRide}
                 sharingBusNo={sharingBusNo}
+                onFullscreenChange={setIsDesktopFullscreen}
               />
 
-              {/* Shared Desktop Footer */}
+              {/* Shared Desktop Footer (Hidden when in Fullscreen Map Mode) */}
+              {!isDesktopFullscreen && (
               <footer className={`mt-auto py-8 px-6 lg:px-10 w-full border-t transition-colors ${
                 appTheme === "light"
                   ? "border-slate-200 text-slate-700"
@@ -659,6 +671,7 @@ export default function App() {
                   </div>
                 </div>
               </footer>
+              )}
             </div>
 
             {/* ========================================================

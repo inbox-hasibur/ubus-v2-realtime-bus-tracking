@@ -142,7 +142,7 @@ export default function MapLibreView({
       }
     });
 
-    map.on("click", (e) => {
+    map.on("contextmenu", (e) => {
       onMapClick?.([e.lngLat.lat, e.lngLat.lng]);
     });
 
@@ -363,7 +363,7 @@ export default function MapLibreView({
       <div ref={containerRef} className="w-full h-full" />
 
       {/* Floating 3D Vector Controls */}
-      <div className={`absolute ${isFullscreen ? "top-[146px] md:top-16 right-2.5 md:right-[364px]" : "top-3 right-3"} z-[400] flex flex-col gap-2 items-end pointer-events-auto`}>
+      <div className={`absolute ${isFullscreen ? "top-[146px] md:top-16 right-2.5 md:right-4" : "top-3 right-3"} z-[400] flex flex-col gap-2 items-end pointer-events-auto`}>
         {/* 3D / 2D Perspective Toggle */}
         <button
           onClick={toggle3D}

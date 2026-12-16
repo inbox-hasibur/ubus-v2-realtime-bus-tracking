@@ -51,7 +51,8 @@
 
 ## Sprint 6 — Design Principles & Production Build Polish (Completed)
 - [x] Apply the 8 design principles (*Emphasis, Contrast, Whitespace, Movement, Repetition, Proportion, Balance, Alignment*) plus typography (`Geist`, `tabular-nums`, clean `leading-*` line spacing) across all components and light/dark themes
-- [x] Fix light-mode contrast regressions (`NoticeBoardModal.tsx`, `RightPanel.tsx`, `AuthModal.tsx`, `DesktopDashboard.tsx`)
+- [x] Fix light-mode contrast regressions (`NoticeBoardModal.tsx`, `RightPanel.tsx`, `AuthModal.tsx`, `DesktopDashboard.tsx`, `DriverCockpit.tsx`, `Settings.tsx`)
+- [x] Lock desktop fullscreen to viewport (`no footer bug`), move collapsible Navigation/Stats card to left with 90° capsule toggle, keep map controls on right edge, and declutter minimized desktop view
 - [x] Verify TypeScript (`tsc --noEmit`), ESLint (`npm run lint`), and Next.js production build (`npm run build`)
 
 ## Sprint 7 — Next Up (Pending)

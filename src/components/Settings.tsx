@@ -278,25 +278,25 @@ export default function Settings({ theme: propTheme }: SettingsProps) {
   // --- HARDWARE & YOLO SIMULATOR VIEW ---
   if (isSimMode) {
     return (
-      <div className="p-4 h-full flex flex-col font-sans relative overflow-y-auto custom-scrollbar">
+      <div className={`p-4 h-full flex flex-col font-sans relative overflow-y-auto custom-scrollbar ${isLight ? "text-slate-900" : "text-white"}`}>
         <div className="flex justify-between items-center mb-6">
-          <button onClick={() => setIsSimMode(false)} className="flex items-center gap-2 text-slate-400 hover:text-white font-bold text-xs uppercase tracking-wider">
+          <button onClick={() => setIsSimMode(false)} className={`flex items-center gap-2 font-bold text-xs uppercase tracking-wider ${isLight ? "text-slate-600 hover:text-black" : "text-slate-400 hover:text-white"}`}>
             <X className="w-4 h-4" /> Back to System Control
           </button>
-          <span className="text-[10px] font-black uppercase text-[#facc15] bg-[#28230b] px-3 py-1 rounded-lg border border-yellow-500/30">
+          <span className={`text-[10px] font-black uppercase px-3 py-1 rounded-lg border ${isLight ? "bg-amber-50 border-amber-300 text-amber-800" : "text-[#facc15] bg-[#28230b] border-yellow-500/30"}`}>
             Hardware & Vision AI Testbench
           </span>
         </div>
 
-        <div className="max-w-xl mx-auto w-full bg-[#161916] p-6 rounded-2xl shadow-xl border border-[#262a25] space-y-5">
+        <div className={`max-w-xl mx-auto w-full p-6 rounded-2xl shadow-xl border space-y-5 ${isLight ? "bg-white border-slate-200" : "bg-[#161916] border-[#262a25]"}`}>
           <div>
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 bg-[#1b1e1a] border border-[#262a25] rounded-xl flex items-center justify-center text-[#facc15] shadow-md">
+              <div className={`w-9 h-9 border rounded-xl flex items-center justify-center text-[#eab308] shadow-md ${isLight ? "bg-amber-50 border-amber-200" : "bg-[#1b1e1a] border-[#262a25]"}`}>
                 <Cpu className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-black text-white uppercase tracking-tight">ESP32 & YOLO Traffic Ingestion</h3>
-                <p className="text-[10px] text-slate-400 font-semibold">Simulate ESP32 GPS telemetry + ESP32-CAM vehicle detection live</p>
+                <h3 className={`text-base font-black uppercase tracking-tight ${isLight ? "text-slate-900" : "text-white"}`}>ESP32 & YOLO Traffic Ingestion</h3>
+                <p className={`text-xs font-semibold ${isLight ? "text-slate-600" : "text-slate-400"}`}>Simulate ESP32 GPS telemetry + ESP32-CAM vehicle detection live</p>
               </div>
             </div>
           </div>

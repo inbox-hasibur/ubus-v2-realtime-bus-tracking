@@ -107,10 +107,10 @@ function RouteFitter({ coordinates }: { coordinates?: [number, number][] }) {
   return null;
 }
 
-// Subcomponent to capture map click events
+// Subcomponent to capture explicit right-click pin drop without interfering with map panning/tapping
 function MapClickHandler({ onClick }: { onClick?: (coords: [number, number]) => void }) {
   useMapEvents({
-    click(e) {
+    contextmenu(e) {
       if (onClick) {
         onClick([e.latlng.lat, e.latlng.lng]);
       }
@@ -1053,14 +1053,14 @@ export default function Map({
 
       {/* --- GPS STATUS TOAST NOTICE --- */}
       {gpsStatusNotice && (
-        <div className={`absolute ${isFullscreen ? "top-[104px] md:top-16" : "top-3"} left-1/2 -translate-x-1/2 z-[500] px-3.5 py-1.5 rounded-xl bg-black/90 border border-yellow-500/50 text-[#facc15] font-black text-xs shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-top-2 flex items-center gap-1.5`}>
+        <div className={`absolute ${isFullscreen ? "top-[104px] md:top-4" : "top-3"} left-1/2 -translate-x-1/2 z-[500] px-3.5 py-1.5 rounded-xl bg-black/90 border border-yellow-500/50 text-[#facc15] font-black text-xs shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-top-2 flex items-center gap-1.5`}>
           <Zap className="w-3.5 h-3.5" />
           <span>{gpsStatusNotice}</span>
         </div>
       )}
 
       {/* --- RIGHT FLOATING MAP CONTROLS (Google Maps style with Layers at bottom of stack) --- */}
-      <div className={`absolute ${isFullscreen ? "top-[146px] md:top-16 right-2.5 md:right-[364px]" : "top-3 right-3"} ${showLayerStudio ? "z-[460]" : "z-[400]"} flex flex-col gap-2 items-end pointer-events-auto`}>
+      <div className={`absolute ${isFullscreen ? "top-[146px] md:top-16 right-2.5 md:right-4" : "top-3 right-3"} ${showLayerStudio ? "z-[460]" : "z-[400]"} flex flex-col gap-2 items-end pointer-events-auto`}>
         {/* Reset North / Route Corridor */}
         <button
           onClick={handleResetNorth}

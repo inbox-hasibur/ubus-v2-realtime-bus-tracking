@@ -19,13 +19,14 @@ import {
   Menu,
   X,
   Crosshair,
-  MapPin
+  MapPin,
+  ChevronLeft,
+  ChevronRight
 } from "lucide-react";
 import BusSchedule from "@/components/BusSchedule";
 import ClassSchedule from "@/components/ClassSchedule";
 import Settings from "@/components/Settings";
 import DriverCockpit from "@/components/DriverCockpit";
-import LiveFleetBar from "@/components/LiveFleetBar";
 import { RouteResult, KnownStop, KNOWN_STOPS } from "@/lib/routing";
 import { ACTIVE_CAMPUS } from "@/lib/campusConfig";
 import type { FusedBusTelemetry } from "@/lib/transitEngine";
@@ -71,6 +72,7 @@ interface DesktopDashboardProps {
   onOpenQuickRide?: () => void;
   isSharingRide?: boolean;
   sharingBusNo?: string;
+  onFullscreenChange?: (isFull: boolean) => void;
 }
 
 export default function DesktopDashboard({
@@ -79,9 +81,7 @@ export default function DesktopDashboard({
   navigationRoute,
   userCoords,
   selectedBusNo = "19",
-  fleet = [],
   onFleetUpdate,
-  onFocusFleetBus,
   journeyInfo,
   bottomBusData,
   startPoint,
@@ -100,6 +100,7 @@ export default function DesktopDashboard({
   onOpenQuickRide,
   isSharingRide = false,
   sharingBusNo = "",
+  onFullscreenChange,
 }: DesktopDashboardProps) {
   // Theme State: "dark" or "light" (persisted in localStorage)
   const [theme, setTheme] = useState<"dark" | "light">(() => {
@@ -113,6 +114,7 @@ export default function DesktopDashboard({
   // - 2. Desktop Dashboard 1.1 - Dark (Fullscreen).png
   // - 2. Desktop Dashboard 1.1 - White (Fullscreen).jpg
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isFullscreenPanelCollapsed, setIsFullscreenPanelCollapsed] = useState(false);
   const [showFullscreenMenu, setShowFullscreenMenu] = useState(false);
   const [fullscreenModal, setFullscreenModal] = useState<"bus" | "class" | null>(null);
 
@@ -123,6 +125,12 @@ export default function DesktopDashboard({
     setInternalTab(tab);
     onTabChange?.(tab);
   };
+
+  const effectiveFullscreen = isFullscreen && activeTab === "dashboard";
+
+  useEffect(() => {
+    onFullscreenChange?.(effectiveFullscreen);
+  }, [effectiveFullscreen, onFullscreenChange]);
 
   // User Profile (null when browsing as guest)
   const [storedUser, setStoredUser] = useState<string | null>(() => {
@@ -234,20 +242,15 @@ export default function DesktopDashboard({
   };
 
   // =========================================================================
-  // VIEW 1: FULLSCREEN MODE
-  // Matching 2. Desktop Dashboard 1.1 - Dark (Fullscreen).png & White (Fullscreen).jpg
+  // VIEW 1: FULLSCREEN MODE (Viewport-locked, zero footer bug, left panel + right map controls)
   // =========================================================================
-  if (isFullscreen) {
+  if (effectiveFullscreen) {
     return (
-      <div className={`w-full select-none font-sans transition-colors duration-300 ${
-        theme === "light" ? "text-slate-900" : "text-white"
+      <div className={`fixed inset-x-0 top-[53px] bottom-0 z-[520] overflow-hidden select-none font-sans transition-colors duration-300 ${
+        theme === "light" ? "bg-slate-100 text-slate-900" : "bg-[#141613] text-white"
       }`}>
-        <div className={`relative w-full h-[calc(100vh-53px)] min-h-[540px] overflow-hidden transition-colors ${
-          theme === "light"
-            ? "bg-slate-100"
-            : "bg-[#141613]"
-        }`}>
-          {/* Main Leaflet Map taking full container */}
+        <div className="relative w-full h-full overflow-hidden">
+          {/* Main Map taking 100% of fullscreen viewport */}
           <div className="absolute inset-0 z-0">
             <MapView
               navigationRoute={navigationRoute}
@@ -262,28 +265,49 @@ export default function DesktopDashboard({
             />
           </div>
 
-          {/* -------------------------------------------------------------
-              TOP-LEFT OVERLAY: Exact Time & Date Badges from Figma
-             ------------------------------------------------------------- */}
+          {/* TOP-LEFT OVERLAY: Theme-aware Time & Date Badges */}
           <div className="absolute top-4 left-4 z-20 flex items-center gap-2">
-            <div className="bg-[#1c1f1a] text-white px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-lg border border-black/25 flex items-center gap-1.5">
+            <div className={`px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-lg border backdrop-blur-md flex items-center gap-1.5 tabular-nums ${
+              theme === "light"
+                ? "bg-white/95 border-slate-200 text-slate-900"
+                : "bg-[#1c1f1a]/95 border-[#2c3327] text-white"
+            }`}>
               <Clock className="w-3.5 h-3.5 text-[#facc15]" />
               <span>{currentTime}</span>
             </div>
-            <div className="bg-[#1c1f1a] text-white px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-lg border border-black/25 flex items-center gap-1.5">
+            <div className={`px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-lg border backdrop-blur-md flex items-center gap-1.5 tabular-nums ${
+              theme === "light"
+                ? "bg-white/95 border-slate-200 text-slate-900"
+                : "bg-[#1c1f1a]/95 border-[#2c3327] text-white"
+            }`}>
               <Calendar className="w-3.5 h-3.5 text-slate-400" />
               <span>{currentDate}</span>
             </div>
           </div>
 
-          {/* -------------------------------------------------------------
-              TOP-RIGHT OVERLAY: Track Near Me + Hamburger Menu from Figma
-             ------------------------------------------------------------- */}
+          {/* TOP-RIGHT OVERLAY: Track Near Me + On Bus + Menu */}
           <div className="absolute top-4 right-4 z-30 flex items-center gap-2">
+            {onOpenQuickRide && (
+              <button
+                type="button"
+                onClick={onOpenQuickRide}
+                className={`h-9 px-3.5 rounded-xl text-xs font-black shadow-xl border flex items-center gap-1.5 active:scale-95 transition-all ${
+                  isSharingRide
+                    ? "bg-sky-600 hover:bg-sky-700 border-sky-500 text-white"
+                    : theme === "light"
+                    ? "bg-white/95 hover:bg-slate-100 border-slate-200 text-slate-900"
+                    : "bg-[#1c1f1a]/95 hover:bg-[#252b21] border-[#2c3327] text-[#facc15]"
+                }`}
+              >
+                <Bus className="w-3.5 h-3.5" />
+                <span>{isSharingRide ? `Sharing ${sharingBusNo}` : "I'm On Bus"}</span>
+              </button>
+            )}
+
             {/* Track Near Me Button */}
             <button
               onClick={handleTrackNearMe}
-              className={`px-4 py-2 rounded-xl text-xs font-black shadow-xl flex items-center gap-1.5 active:scale-95 transition-all ${
+              className={`h-9 px-4 rounded-xl text-xs font-black shadow-xl flex items-center gap-1.5 active:scale-95 transition-all ${
                 theme === "light"
                   ? "bg-[#1a1a1a] hover:bg-black text-white shadow-slate-900/20"
                   : "bg-[#facc15] hover:bg-[#eab308] text-black shadow-yellow-500/20"
@@ -432,14 +456,18 @@ export default function DesktopDashboard({
           </div>
 
           {/* -------------------------------------------------------------
-              RIGHT SIDE OVERLAY CARD: Floating Navigation Panel
-              Matching Figma Dark (Fullscreen) & White (Fullscreen)
+              LEFT SIDE OVERLAY: Collapsible Navigation & Stats Card + 90° Right-Edge Capsule Toggle
              ------------------------------------------------------------- */}
-          <div className={`absolute top-16 right-4 z-20 w-80 lg:w-[340px] max-h-[calc(100%-84px)] overflow-y-auto custom-scrollbar rounded-2xl p-4 shadow-2xl space-y-3 backdrop-blur-xl border transition-all ${
-            theme === "light"
-              ? "bg-white/95 border-slate-200/90 text-slate-900 shadow-slate-900/10"
-              : "bg-[#161916]/90 border-[#262a25] text-white shadow-black/50"
-          }`}>
+          <div
+            className={`absolute top-16 left-0 z-20 flex items-center transition-transform duration-300 ease-out ${
+              isFullscreenPanelCollapsed ? "-translate-x-[calc(100%-26px)]" : "translate-x-4"
+            }`}
+          >
+            <div className={`w-80 lg:w-[340px] max-h-[calc(100vh-195px)] overflow-y-auto custom-scrollbar rounded-2xl p-4 shadow-2xl space-y-3 backdrop-blur-xl border transition-all ${
+              theme === "light"
+                ? "bg-white/95 border-slate-200/90 text-slate-900 shadow-slate-900/10"
+                : "bg-[#161916]/90 border-[#262a25] text-white shadow-black/50"
+            }`}>
             {/* 1. Estimated Time */}
             <div>
               <label className={`text-[11px] font-bold block mb-1 ${
@@ -612,10 +640,31 @@ export default function DesktopDashboard({
                 </button>
               </div>
             </div>
+            </div>
+
+            {/* 90-degree rotated capsule toggle attached to right side of panel */}
+            <button
+              type="button"
+              onClick={() => setIsFullscreenPanelCollapsed((prev) => !prev)}
+              title={isFullscreenPanelCollapsed ? "Expand Navigation & Stats" : "Minimize Navigation & Stats"}
+              aria-label={isFullscreenPanelCollapsed ? "Expand Navigation & Stats" : "Minimize Navigation & Stats"}
+              className={`-ml-px w-[26px] h-20 rounded-r-2xl border border-l-0 shadow-2xl backdrop-blur-xl flex flex-col items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-colors shrink-0 ${
+                theme === "light"
+                  ? "bg-white/95 border-slate-200/90 text-slate-700 hover:text-black hover:bg-slate-50"
+                  : "bg-[#161916]/90 border-[#262a25] text-slate-300 hover:text-[#facc15] hover:bg-[#1f241d]"
+              }`}
+            >
+              <span className={`w-1 h-6 rounded-full ${theme === "light" ? "bg-slate-300" : "bg-white/25"}`} />
+              {isFullscreenPanelCollapsed ? (
+                <ChevronRight className="w-3.5 h-3.5" />
+              ) : (
+                <ChevronLeft className="w-3.5 h-3.5" />
+              )}
+            </button>
           </div>
 
           {/* -------------------------------------------------------------
-              BOTTOM-LEFT OVERLAY: Target & Minimize Toggle from Figma
+              BOTTOM-LEFT OVERLAY: Target & Exit Fullscreen
              ------------------------------------------------------------- */}
           <div className="absolute bottom-5 left-4 z-20 flex items-center gap-2">
             {/* GPS User Target Button */}
@@ -1016,21 +1065,11 @@ export default function DesktopDashboard({
                 </div>
               </div>
 
-              {/* Active Fleet & Shuttles Strip */}
-              {fleet.length > 0 && (
-                <LiveFleetBar
-                  fleet={fleet}
-                  selectedBusNo={selectedBusNo}
-                  theme={theme}
-                  onSelectBus={(bus) => onFocusFleetBus?.(bus)}
-                />
-              )}
-
               {/* Balanced Grid: Map on Left (7/8 cols), Travel Info Panel on Right (5/4 cols) */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                 
                 {/* Map Card */}
-                <div className={`lg:col-span-7 xl:col-span-8 h-[480px] md:h-[540px] lg:h-[calc(100vh-250px)] min-h-[500px] rounded-xl overflow-hidden shadow-xl relative transition-all border ${
+                <div className={`lg:col-span-7 xl:col-span-8 h-[480px] md:h-[540px] lg:h-[calc(100vh-215px)] min-h-[500px] rounded-xl overflow-hidden shadow-xl relative transition-all border ${
                   theme === "light"
                     ? "bg-slate-100 border-slate-200"
                     : "bg-[#121411] border-[#262a25]"

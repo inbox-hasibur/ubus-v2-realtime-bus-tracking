@@ -17,8 +17,8 @@ src/
 ├── components/
 │   ├── TopNavbar.tsx           # Elevated sticky header, logo home nav, right-aligned theme toggle, mobile drawer
 │   ├── MobileBottomNav.tsx     # Mobile 5-slot bottom nav bar with raised center Track FAB
-│   ├── DesktopDashboard.tsx    # Full-bleed edge-to-edge + fullscreen dashboard, LiveFleetBar, map & trip form
-│   ├── LiveFleetBar.tsx        # Horizontal active fleet & shuttle strip with source/freshness badges
+│   ├── DesktopDashboard.tsx    # Full-bleed dashboard + viewport-locked fullscreen with left collapsible panel & 90° capsule toggle
+│   ├── LiveFleetBar.tsx        # Reusable fleet/shuttle strip component with source/freshness badges
 │   ├── QuickRideModal.tsx      # Shake-to-report / 1-tap Rider GPS sharing, seat status, jam report & feedback
 │   ├── Map.tsx                 # Dual-engine map wrapper (Leaflet 2D + MapLibre 3D), Google-style side Layers popover, crowd fusion
 │   ├── MapLibreView.tsx        # MapLibre GL 3D vector renderer + fused fleet markers + shared layerControl slot

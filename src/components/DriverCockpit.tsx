@@ -398,7 +398,7 @@ export default function DriverCockpit({ theme = "dark", onBack }: DriverCockpitP
                 isLight ? "bg-slate-50 border-slate-200" : "bg-[#1a1d18] border-[#2c3327]"
               }`}>
                 <p className="text-[10px] font-bold text-slate-400">GPS Latitude</p>
-                <p className="text-xs sm:text-sm font-black font-mono text-slate-200 mt-1.5">
+                <p className={`text-xs sm:text-sm font-black font-mono mt-1.5 ${isLight ? "text-slate-900" : "text-slate-200"}`}>
                   {currentCoords ? currentCoords.lat.toFixed(4) : "23.9005"}
                 </p>
                 <p className="text-[10px] font-bold text-slate-400 mt-1">North</p>
@@ -408,7 +408,7 @@ export default function DriverCockpit({ theme = "dark", onBack }: DriverCockpitP
                 isLight ? "bg-slate-50 border-slate-200" : "bg-[#1a1d18] border-[#2c3327]"
               }`}>
                 <p className="text-[10px] font-bold text-slate-400">GPS Longitude</p>
-                <p className="text-xs sm:text-sm font-black font-mono text-slate-200 mt-1.5">
+                <p className={`text-xs sm:text-sm font-black font-mono mt-1.5 ${isLight ? "text-slate-900" : "text-slate-200"}`}>
                   {currentCoords ? currentCoords.lng.toFixed(4) : "90.4005"}
                 </p>
                 <p className="text-[10px] font-bold text-slate-400 mt-1">East</p>

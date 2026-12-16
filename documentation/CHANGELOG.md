@@ -2,6 +2,14 @@
 
 All notable changes to **UBUS V2** are documented in this file.
 
+## [2.1.2] - 2026-12-16
+
+### Fixed
+- **Proper Fullscreen & Footer Fix (`DesktopDashboard.tsx`, `page.tsx`)**: Locked desktop fullscreen mode cleanly to the viewport (`fixed inset-x-0 top-[53px] bottom-0 z-[520]`) and hid the page footer while fullscreen is active, eliminating the footer overflow and top-edge clipping bug; switching tabs in `TopNavbar` also cleanly exits fullscreen.
+- **Left-Side Collapsible Fullscreen Panel & Right-Edge Map Controls (`DesktopDashboard.tsx`, `Map.tsx`, `MapLibreView.tsx`)**: Moved the fullscreen Navigation & Stats panel to the left (`left-0`) with an attached 90-degree vertical capsule toggle on its right border (collapse/expand with vertical pill bar + chevron), while keeping all map control icons (`Compass`, `Campus`, `Fit Buses`, `GPS`, `+/-`, `<Layers />`) pinned cleanly along the right edge (`md:right-4`).
+- **Decluttered Standard Desktop Dashboard (`DesktopDashboard.tsx`)**: Removed the horizontal fleet/station list strip above the map in minimized desktop mode.
+- **Stray Map Click & Contrast Fixes (`Map.tsx`, `MapLibreView.tsx`, `page.tsx`, `DriverCockpit.tsx`, `Settings.tsx`)**: Switched custom map pin selection to explicit right-click (`contextmenu`) with nearest-stop naming so panning/tapping the map never overwrites Destination with raw coordinates, and fixed remaining light-mode text contrast in `DriverCockpit.tsx` and `Settings.tsx`.
+
 ## [2.1.1] - 2026-12-16
 
 ### Fixed
