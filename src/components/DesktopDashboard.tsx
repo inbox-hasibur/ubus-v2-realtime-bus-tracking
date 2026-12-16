@@ -25,7 +25,12 @@ import BusSchedule from "@/components/BusSchedule";
 import ClassSchedule from "@/components/ClassSchedule";
 import Settings from "@/components/Settings";
 import DriverCockpit from "@/components/DriverCockpit";
+import LiveFleetBar from "@/components/LiveFleetBar";
 import { RouteResult, KnownStop, KNOWN_STOPS } from "@/lib/routing";
+import { ACTIVE_CAMPUS } from "@/lib/campusConfig";
+import type { FusedBusTelemetry } from "@/lib/transitEngine";
+import type { JourneyInfo } from "@/components/RightPanel";
+import type { BottomBusCardData } from "@/components/BottomBusCard";
 import { BusLocationItem } from "@/components/Map";
 import { supabase, signOutUser } from "@/lib/supabase";
 import dynamic from "next/dynamic";
@@ -45,6 +50,11 @@ interface DesktopDashboardProps {
   navigationRoute?: RouteResult | null;
   userCoords?: [number, number] | null;
   selectedBusNo?: string | null;
+  fleet?: FusedBusTelemetry[];
+  onFleetUpdate?: (fleet: FusedBusTelemetry[]) => void;
+  onFocusFleetBus?: (bus: FusedBusTelemetry) => void;
+  journeyInfo?: JourneyInfo;
+  bottomBusData?: BottomBusCardData;
   startPoint: string;
   setStartPoint: (val: string) => void;
   destination: string;
@@ -58,6 +68,9 @@ interface DesktopDashboardProps {
   onOpenDriver?: () => void;
   onOpenNotices?: () => void;
   onOpenAuth?: (mode: "login" | "signup") => void;
+  onOpenQuickRide?: () => void;
+  isSharingRide?: boolean;
+  sharingBusNo?: string;
 }
 
 export default function DesktopDashboard({
@@ -65,7 +78,12 @@ export default function DesktopDashboard({
   onTabChange,
   navigationRoute,
   userCoords,
-  selectedBusNo = "12",
+  selectedBusNo = "19",
+  fleet = [],
+  onFleetUpdate,
+  onFocusFleetBus,
+  journeyInfo,
+  bottomBusData,
   startPoint,
   setStartPoint,
   destination,
@@ -79,6 +97,9 @@ export default function DesktopDashboard({
   onOpenDriver,
   onOpenNotices,
   onOpenAuth,
+  onOpenQuickRide,
+  isSharingRide = false,
+  sharingBusNo = "",
 }: DesktopDashboardProps) {
   // Theme State: "dark" or "light" (persisted in localStorage)
   const [theme, setTheme] = useState<"dark" | "light">(() => {
@@ -237,6 +258,7 @@ export default function DesktopDashboard({
               onMapClick={onMapClick}
               onSelectBus={onSelectBus}
               onSelectStop={onSelectStop}
+              onFleetUpdate={onFleetUpdate}
             />
           </div>
 
@@ -420,78 +442,78 @@ export default function DesktopDashboard({
           }`}>
             {/* 1. Estimated Time */}
             <div>
-              <label className={`text-[10px] font-bold block mb-1 ${
-                theme === "light" ? "text-slate-500" : "text-slate-400"
+              <label className={`text-[11px] font-bold block mb-1 ${
+                theme === "light" ? "text-slate-600" : "text-slate-400"
               }`}>
-                Estimated time
+                Estimated trip ETA
               </label>
               <div className={`flex items-center rounded-xl overflow-hidden border ${
                 theme === "light"
                   ? "bg-[#f3f4f6] border-slate-200"
                   : "bg-[#1d211c] border-[#2f352d]"
               }`}>
-                <div className={`px-3 py-2 font-black text-xs shrink-0 ${
+                <div className={`px-3 py-2 font-black text-xs shrink-0 tabular-nums ${
                   theme === "light"
                     ? "bg-[#e5e7eb] text-slate-900 border-r border-slate-300"
                     : "bg-[#2b0d0d] text-[#fca5a5] border-r border-[#4a1818]"
                 }`}>
-                  {navigationRoute ? `${navigationRoute.durationMinutes} MIN` : "00:12 M"}
+                  {navigationRoute ? `${navigationRoute.durationMinutes} MIN` : bottomBusData?.totalEta || "12 MIN"}
                 </div>
                 <div className={`px-3 py-2 text-xs font-bold truncate ${
                   theme === "light" ? "text-slate-800" : "text-slate-200"
                 }`}>
-                  Tongi
+                  Bus {bottomBusData?.busNo || selectedBusNo || "19"} • {bottomBusData?.freshnessLabel || "Schedule Est."}
                 </div>
               </div>
             </div>
 
             {/* 2. Current Location */}
             <div>
-              <label className={`text-[10px] font-bold block mb-1 ${
-                theme === "light" ? "text-slate-500" : "text-slate-400"
+              <label className={`text-[11px] font-bold block mb-1 ${
+                theme === "light" ? "text-slate-600" : "text-slate-400"
               }`}>
-                Current location
+                Active bus position
               </label>
               <div className={`rounded-xl px-3 py-2 text-xs font-bold truncate border ${
                 theme === "light"
                   ? "bg-[#f3f4f6] border-slate-200 text-slate-800"
                   : "bg-[#1d211c] border-[#2f352d] text-slate-200"
               }`}>
-                {startPoint || "Cherag Ali, Tongi, Gazipur"}
+                {bottomBusData?.currentLocationName || startPoint || ACTIVE_CAMPUS.defaultStartStop}
               </div>
             </div>
 
             {/* 3. Next Stopage */}
             <div>
-              <label className={`text-[10px] font-bold block mb-1 ${
-                theme === "light" ? "text-slate-500" : "text-slate-400"
+              <label className={`text-[11px] font-bold block mb-1 ${
+                theme === "light" ? "text-slate-600" : "text-slate-400"
               }`}>
-                Next stopage
+                Pickup stopage
               </label>
               <div className={`flex items-center rounded-xl overflow-hidden border ${
                 theme === "light"
                   ? "bg-[#f3f4f6] border-slate-200"
                   : "bg-[#1d211c] border-[#2f352d]"
               }`}>
-                <div className={`px-3 py-2 font-black text-xs shrink-0 ${
+                <div className={`px-3 py-2 font-black text-xs shrink-0 tabular-nums ${
                   theme === "light"
                     ? "bg-[#e5e7eb] text-slate-900 border-r border-slate-300"
                     : "bg-[#28230b] text-[#d4c264] border-r border-[#4c4217]"
                 }`}>
-                  00:45 M
+                  {bottomBusData?.etaToNext || "06 MIN"}
                 </div>
                 <div className={`px-3 py-2 text-xs font-bold truncate ${
                   theme === "light" ? "text-slate-800" : "text-slate-200"
                 }`}>
-                  Abdullahpur, Dhaka
+                  {journeyInfo?.nextStop || startPoint || ACTIVE_CAMPUS.defaultStartStop}
                 </div>
               </div>
             </div>
 
             {/* 4. Destination */}
             <div>
-              <label className={`text-[10px] font-bold block mb-1 ${
-                theme === "light" ? "text-slate-500" : "text-slate-400"
+              <label className={`text-[11px] font-bold block mb-1 ${
+                theme === "light" ? "text-slate-600" : "text-slate-400"
               }`}>
                 Destination
               </label>
@@ -500,17 +522,17 @@ export default function DesktopDashboard({
                   ? "bg-[#f3f4f6] border-slate-200"
                   : "bg-[#1d211c] border-[#2f352d]"
               }`}>
-                <div className={`px-3 py-2 font-black text-xs shrink-0 ${
+                <div className={`px-3 py-2 font-black text-xs shrink-0 tabular-nums ${
                   theme === "light"
                     ? "bg-[#e5e7eb] text-slate-900 border-r border-slate-300"
                     : "bg-[#0c2419] text-[#7be4aa] border-r border-[#164630]"
                 }`}>
-                  01:20 H
+                  {journeyInfo?.eta && journeyInfo.eta !== "-- MIN" ? journeyInfo.eta : bottomBusData?.totalEta || "14 MIN"}
                 </div>
                 <div className={`px-3 py-2 text-xs font-bold truncate ${
                   theme === "light" ? "text-slate-800" : "text-slate-200"
                 }`}>
-                  {destination || "IUBAT University"}
+                  {destination || ACTIVE_CAMPUS.defaultDestination}
                 </div>
               </div>
             </div>
@@ -847,13 +869,13 @@ export default function DesktopDashboard({
         {/* --- Right Main Area --- */}
         <div className="flex-1 flex flex-col p-4 sm:p-5 lg:p-6 min-w-0">
           
-          {/* Top Subheader: Badges, Theme Switcher & Profile */}
-          <div className={`flex items-center justify-between pb-4 sm:pb-5 border-b gap-3 flex-wrap ${
+          {/* Top Subheader: Badges & Profile */}
+          <div className={`flex items-center justify-between pb-4 border-b gap-3 flex-wrap ${
             theme === "light" ? "border-slate-200" : "border-[#242823]"
           }`}>
             <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
               {/* Time Badge */}
-              <div className={`px-3 py-1.5 rounded-xl text-xs font-bold border ${
+              <div className={`h-9 px-3 rounded-xl text-xs font-bold border flex items-center tabular-nums ${
                 theme === "light"
                   ? "bg-slate-100 border-slate-200 text-slate-800"
                   : "bg-[#1c201a] border-[#2c3327] text-slate-200"
@@ -862,7 +884,7 @@ export default function DesktopDashboard({
               </div>
 
               {/* Date Badge */}
-              <div className={`hidden sm:block px-3 py-1.5 rounded-xl text-xs font-bold border ${
+              <div className={`hidden sm:flex h-9 px-3 rounded-xl text-xs font-bold border items-center tabular-nums ${
                 theme === "light"
                   ? "bg-slate-100 border-slate-200 text-slate-800"
                   : "bg-[#1c201a] border-[#2c3327] text-slate-200"
@@ -870,14 +892,19 @@ export default function DesktopDashboard({
                 {currentDate}
               </div>
 
-              {/* Weather / Commute Status */}
-              <div className={`hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold border ${
+              {/* Corridor Status */}
+              <div className={`hidden md:flex h-9 items-center gap-2 px-3 rounded-xl text-xs font-bold border ${
                 theme === "light"
                   ? "bg-slate-100 border-slate-200 text-slate-800"
                   : "bg-[#1c201a] border-[#2c3327] text-[#facc15]"
               }`}>
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span>🌤️ 28°C Dhaka • Clear Roads</span>
+                <span
+                  className="w-2 h-2 rounded-full animate-pulse"
+                  style={{ backgroundColor: journeyInfo?.trafficColor || "#22c55e" }}
+                />
+                <span>
+                  {ACTIVE_CAMPUS.cityLabel} • {journeyInfo?.trafficLabel || "Clear Corridor"}
+                </span>
               </div>
 
               {/* Notice Board Bell Trigger */}
@@ -885,15 +912,15 @@ export default function DesktopDashboard({
                 type="button"
                 onClick={() => onOpenNotices?.()}
                 title="Campus Transit Notices & Alerts"
-                className={`relative w-8 h-8 rounded-xl border flex items-center justify-center transition-colors active:scale-95 ${
+                className={`relative w-9 h-9 rounded-xl border flex items-center justify-center transition-colors active:scale-95 ${
                   theme === "light"
                     ? "bg-slate-100 border-slate-200 text-slate-700 hover:text-black"
                     : "bg-[#1c201a] border-[#2c3327] text-slate-300 hover:text-[#facc15]"
                 }`}
               >
-                <Bell className="w-3.5 h-3.5" />
-                <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-[#facc15] rounded-full animate-ping" />
-                <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-[#facc15] rounded-full" />
+                <Bell className="w-4 h-4" />
+                <span className="absolute top-2 right-2 w-1.5 h-1.5 bg-[#facc15] rounded-full animate-ping" />
+                <span className="absolute top-2 right-2 w-1.5 h-1.5 bg-[#facc15] rounded-full" />
               </button>
             </div>
 
@@ -945,10 +972,10 @@ export default function DesktopDashboard({
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex items-center gap-2.5 flex-wrap">
                   <button
                     onClick={handleTrackNearMe}
-                    className={`font-black text-xs px-3.5 py-2 rounded-xl shadow-md active:scale-95 transition-all flex items-center gap-1.5 ${
+                    className={`h-9 font-black text-xs px-4 rounded-xl shadow-md active:scale-95 transition-all flex items-center gap-1.5 ${
                       theme === "light"
                         ? "bg-[#1a1a1a] hover:bg-black text-white"
                         : "bg-[#facc15] hover:bg-[#eab308] text-black shadow-yellow-500/20"
@@ -958,10 +985,27 @@ export default function DesktopDashboard({
                     <span>Track Near Me</span>
                   </button>
 
+                  {onOpenQuickRide && (
+                    <button
+                      type="button"
+                      onClick={onOpenQuickRide}
+                      className={`h-9 border font-black text-xs px-3.5 rounded-xl transition-all flex items-center gap-1.5 active:scale-95 ${
+                        isSharingRide
+                          ? "bg-sky-600 hover:bg-sky-700 border-sky-500 text-white"
+                          : theme === "light"
+                          ? "bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-900"
+                          : "bg-[#28230b] hover:bg-[#362f0f] border-[#4c4217] text-[#facc15]"
+                      }`}
+                    >
+                      <Bus className="w-3.5 h-3.5" />
+                      <span>{isSharingRide ? `Sharing ${sharingBusNo}` : "I'm On Bus"}</span>
+                    </button>
+                  )}
+
                   {/* Live Google Map / Satellite Layer Switcher */}
                   <button
                     onClick={() => window.dispatchEvent(new CustomEvent('toggle-map-layer'))}
-                    className={`border font-bold text-xs px-3.5 py-2 rounded-xl transition-all ${
+                    className={`h-9 border font-bold text-xs px-3.5 rounded-xl transition-all ${
                       theme === "light"
                         ? "bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-800"
                         : "bg-[#1c201a] hover:bg-[#252b21] border-[#2c3327] text-slate-300 hover:text-white"
@@ -972,11 +1016,21 @@ export default function DesktopDashboard({
                 </div>
               </div>
 
-              {/* Grid: Map on Left (8/9 cols), Travel Info Panel on Right (4/3 cols) */}
+              {/* Active Fleet & Shuttles Strip */}
+              {fleet.length > 0 && (
+                <LiveFleetBar
+                  fleet={fleet}
+                  selectedBusNo={selectedBusNo}
+                  theme={theme}
+                  onSelectBus={(bus) => onFocusFleetBus?.(bus)}
+                />
+              )}
+
+              {/* Balanced Grid: Map on Left (7/8 cols), Travel Info Panel on Right (5/4 cols) */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                 
                 {/* Map Card */}
-                <div className={`lg:col-span-8 xl:col-span-9 h-[480px] md:h-[540px] lg:h-[calc(100vh-215px)] min-h-[520px] rounded-xl overflow-hidden shadow-xl relative transition-all border ${
+                <div className={`lg:col-span-7 xl:col-span-8 h-[480px] md:h-[540px] lg:h-[calc(100vh-250px)] min-h-[500px] rounded-xl overflow-hidden shadow-xl relative transition-all border ${
                   theme === "light"
                     ? "bg-slate-100 border-slate-200"
                     : "bg-[#121411] border-[#262a25]"
@@ -989,9 +1043,10 @@ export default function DesktopDashboard({
                     onMapClick={onMapClick}
                     onSelectBus={onSelectBus}
                     onSelectStop={onSelectStop}
+                    onFleetUpdate={onFleetUpdate}
                   />
 
-                  {/* Expand Fullscreen Button on Map bottom-left matching Figma 2. Desktop Dashboard 1.1 */}
+                  {/* Expand Fullscreen Button on Map bottom-right */}
                   <button
                     onClick={() => setIsFullscreen(true)}
                     className={`absolute bottom-5 right-4 z-[400] w-9 h-9 rounded-xl flex items-center justify-center shadow-2xl border active:scale-95 transition-all ${
@@ -1006,7 +1061,7 @@ export default function DesktopDashboard({
                 </div>
 
                 {/* Right: Travel Information Form Panel */}
-                <div className={`lg:col-span-4 xl:col-span-3 rounded-xl p-4 sm:p-5 shadow-xl space-y-3.5 border transition-all ${
+                <div className={`lg:col-span-5 xl:col-span-4 rounded-xl p-4 sm:p-5 shadow-xl space-y-3.5 border transition-all ${
                   theme === "light"
                     ? "bg-slate-50 border-slate-200 text-slate-900"
                     : "bg-[#161916] border-[#262a25] text-white"
@@ -1014,78 +1069,78 @@ export default function DesktopDashboard({
                   
                   {/* Estimated time */}
                   <div>
-                    <label className={`text-[10px] font-bold block mb-1 ${
-                      theme === "light" ? "text-slate-500" : "text-slate-400"
+                    <label className={`text-[11px] font-bold block mb-1 ${
+                      theme === "light" ? "text-slate-600" : "text-slate-400"
                     }`}>
-                      Estimated time
+                      Estimated trip time
                     </label>
                     <div className={`flex items-center rounded-xl overflow-hidden border ${
                       theme === "light"
                         ? "bg-white border-slate-200"
                         : "bg-[#1d211c] border-[#2f352d]"
                     }`}>
-                      <div className={`px-3 py-2 font-black text-xs shrink-0 ${
+                      <div className={`px-3 py-2 font-black text-xs shrink-0 tabular-nums ${
                         theme === "light"
                           ? "bg-slate-100 text-slate-900 border-r border-slate-200"
                           : "bg-[#2b0d0d] text-[#fca5a5] border-r border-[#4a1818]"
                       }`}>
-                        {navigationRoute ? `${navigationRoute.durationMinutes} MIN` : "00:12 M"}
+                        {navigationRoute ? `${navigationRoute.durationMinutes} MIN` : bottomBusData?.totalEta || "12 MIN"}
                       </div>
                       <div className={`px-3 py-2 text-xs font-bold truncate ${
                         theme === "light" ? "text-slate-800" : "text-slate-200"
                       }`}>
-                        Tongi
+                        Bus {bottomBusData?.busNo || selectedBusNo || "19"} • {bottomBusData?.freshnessLabel || "Schedule Est."}
                       </div>
                     </div>
                   </div>
 
-                  {/* Current location */}
+                  {/* Active bus location */}
                   <div>
-                    <label className={`text-[10px] font-bold block mb-1 ${
-                      theme === "light" ? "text-slate-500" : "text-slate-400"
+                    <label className={`text-[11px] font-bold block mb-1 ${
+                      theme === "light" ? "text-slate-600" : "text-slate-400"
                     }`}>
-                      Current location
+                      Active bus position
                     </label>
                     <div className={`rounded-xl px-3 py-2 text-xs font-bold truncate border ${
                       theme === "light"
                         ? "bg-white border-slate-200 text-slate-800"
                         : "bg-[#1d211c] border-[#2f352d] text-slate-200"
                     }`}>
-                      {startPoint || "Cherag Ali, Tongi, Gazipur"}
+                      {bottomBusData?.currentLocationName || startPoint || ACTIVE_CAMPUS.defaultStartStop}
                     </div>
                   </div>
 
                   {/* Next stopage */}
                   <div>
-                    <label className={`text-[10px] font-bold block mb-1 ${
-                      theme === "light" ? "text-slate-500" : "text-slate-400"
+                    <label className={`text-[11px] font-bold block mb-1 ${
+                      theme === "light" ? "text-slate-600" : "text-slate-400"
                     }`}>
-                      Next stopage
+                      Pickup stopage
                     </label>
                     <div className={`flex items-center rounded-xl overflow-hidden border ${
                       theme === "light"
                         ? "bg-white border-slate-200"
                         : "bg-[#1d211c] border-[#2f352d]"
                     }`}>
-                      <div className={`px-3 py-2 font-black text-xs shrink-0 ${
+                      <div className={`px-3 py-2 font-black text-xs shrink-0 tabular-nums ${
                         theme === "light"
                           ? "bg-slate-100 text-slate-900 border-r border-slate-200"
                           : "bg-[#28230b] text-[#d4c264] border-r border-[#4c4217]"
                       }`}>
-                        00:45 M
+                        {bottomBusData?.etaToNext || "06 MIN"}
                       </div>
                       <div className={`px-3 py-2 text-xs font-bold truncate ${
                         theme === "light" ? "text-slate-800" : "text-slate-200"
                       }`}>
-                        Abdullahpur, Dhaka
+                        {journeyInfo?.nextStop || startPoint || ACTIVE_CAMPUS.defaultStartStop}
                       </div>
                     </div>
                   </div>
 
                   {/* Destination */}
                   <div>
-                    <label className={`text-[10px] font-bold block mb-1 ${
-                      theme === "light" ? "text-slate-500" : "text-slate-400"
+                    <label className={`text-[11px] font-bold block mb-1 ${
+                      theme === "light" ? "text-slate-600" : "text-slate-400"
                     }`}>
                       Destination
                     </label>
@@ -1094,17 +1149,17 @@ export default function DesktopDashboard({
                         ? "bg-white border-slate-200"
                         : "bg-[#1d211c] border-[#2f352d]"
                     }`}>
-                      <div className={`px-3 py-2 font-black text-xs shrink-0 ${
+                      <div className={`px-3 py-2 font-black text-xs shrink-0 tabular-nums ${
                         theme === "light"
                           ? "bg-slate-100 text-slate-900 border-r border-slate-200"
                           : "bg-[#0c2419] text-[#7be4aa] border-r border-[#164630]"
                       }`}>
-                        01:20 H
+                        {journeyInfo?.eta && journeyInfo.eta !== "-- MIN" ? journeyInfo.eta : bottomBusData?.totalEta || "14 MIN"}
                       </div>
                       <div className={`px-3 py-2 text-xs font-bold truncate ${
                         theme === "light" ? "text-slate-800" : "text-slate-200"
                       }`}>
-                        {destination || "IUBAT University"}
+                        {destination || ACTIVE_CAMPUS.defaultDestination}
                       </div>
                     </div>
                   </div>
@@ -1278,8 +1333,8 @@ export default function DesktopDashboard({
                   ? "bg-slate-50 border-slate-200 text-slate-800"
                   : "bg-[#161916] border-[#262a25] text-slate-300"
               }`}>
-                <div>Email: transport@iubat.edu</div>
-                <div>Helpline: +880 183000400 • Ext: 204</div>
+                <div>Email: {ACTIVE_CAMPUS.helplineEmail}</div>
+                <div>Helpline: {ACTIVE_CAMPUS.helplinePhone}</div>
               </div>
             </div>
           )}

@@ -41,17 +41,24 @@ Quick reference for fixing layout, responsiveness, theme, and visual bugs.
 | Global CSS & Map Markers | `src/app/globals.css` | `.bus-marker-badge`, `.bus-marker-pointer`, `.user-gps-marker`, `.user-pulse-ring` |
 | Header & Mobile Menu | `src/components/TopNavbar.tsx` | Elevated sticky header (`shadow-md`/`shadow-lg`), logo home reset (`ubus-go-home`), centered `menu` pill (`< lg`), right-aligned theme toggle |
 | Mobile Bottom Nav | `src/components/MobileBottomNav.tsx` | Fixed `bottom-0 z-40` 5-slot bar (`Map`, `Departure`, raised yellow Track FAB, `Classes`, `Settings`) |
-| Desktop Frame | `src/components/DesktopDashboard.tsx` | Full-bleed `w-full` block, sidebar (`w-16 md:w-20 lg:w-52`), Guest/Auth header, map (`h-[calc(100vh-215px)]`) with bottom-right fullscreen button |
+| Desktop Frame | `src/components/DesktopDashboard.tsx` | Full-bleed `w-full` block, sidebar (`w-16 md:w-20 lg:w-52`), `LiveFleetBar`, `lg:col-span-7/8` map + `lg:col-span-5/4` trip panel |
 | Map & Layers Popover | `src/components/Map.tsx` & `MapLibreView.tsx` | Right-side control stack (`Compass`, `Campus`, `Fit Buses`, `GPS`, `+/-`, `<Layers />`) opening a Google-Maps-style Map Type, 2D/3D, Overpass & Routing popover |
-| About & Team | `src/components/LandingPage.tsx` | Minimal theme-aware overview, 3-card highlights, testimonials, team, contact form |
+| Rider Check-In & Shake | `src/components/QuickRideModal.tsx` & `src/hooks/useShakeDetector.ts` | Shake-to-report & 1-tap modal for Rider GPS sharing, seat occupancy, jam reports & feedback |
+| About & Team | `src/components/LandingPage.tsx` | Minimal theme-aware overview, 3-card highlights, testimonials, team, `/api/crowd` contact form |
 | AI Assistant | `src/components/UBusChatbot.tsx` | Floating bottom-right (`bottom-20 md:bottom-5 right-3 md:right-5 z-40`) Gemini chat widget |
 | Mobile Search Bar | `src/components/LocationSearchBar.tsx` | `max-w-md`, mode switcher (`Current` / `Destination`), stop dropdown |
-| Mobile Bottom Card | `src/components/BottomBusCard.tsx` | `max-w-md`, expandable 3-col telemetry drawer (`Speed`, `Seats`, `AI Flow`) |
-| Mobile Trip Drawer | `src/components/RightPanel.tsx` | Slide-over panel triggered by `SlidersHorizontal` button |
-| Bus Timetable | `src/components/BusSchedule.tsx` | Route dropdown filter, `flex-wrap sm:flex-nowrap` station rows |
-| Class Routine | `src/components/ClassSchedule.tsx` | Status pills (`Missed`, `0h 3m`, `Next`), Modify / Add / Delete controls |
+| Mobile Bottom Card | `src/components/BottomBusCard.tsx` | `max-w-md`, freshness badge (`Live`, `Rider`, `Est.`), expandable 3-col telemetry drawer (`Speed`, `Seats`, `AI Flow`) |
+| Mobile Trip Drawer | `src/components/RightPanel.tsx` | Theme-aware slide-over panel triggered by `SlidersHorizontal` button |
+| Bus Timetable | `src/components/BusSchedule.tsx` | Hydrated Supabase routes, `All / Shuttles / City Routes` filter, stop drilldown & `Track` map jump |
+| Class Routine | `src/components/ClassSchedule.tsx` | Supabase + localStorage persistence, day filter, live countdowns, shuttle leave-by banner & CRUD |
 
-## 5. Common Design Bug-Fix Lookup
+## 5. Design System Principles
+- **Typography & Line Spacing**: Root uses `Geist` (`--font-geist-sans`) with `leading-relaxed` (`1.625`) on descriptions, `leading-snug` on card headings, and `tabular-nums` on live clocks, stopwatches, speeds, and ETAs.
+- **Contrast**: Explicit theme-aware pairs across both modes — Light (`bg-white` / `bg-slate-50` with `text-slate-900` / `text-slate-600`, `border-slate-200`) and Dark (`bg-[#141613]` / `bg-[#161916]` with `text-white` / `text-slate-300`, `border-[#262a25]`), never hardcoding light text on light cards.
+- **Alignment & Proportion**: Uniform control heights (`h-9` / `h-10`), consistent card padding (`p-4 sm:p-5`), balanced desktop 12-col split (`lg:col-span-7 xl:col-span-8` map, `lg:col-span-5 xl:col-span-4` travel & fleet panel), and aligned icon-label pairs.
+- **Emphasis & Whitespace**: Clear primary CTA (`#facc15` dark / `#111827` light), concise status confidence badges (`LIVE`, `RIDER`, `EST`), and clean breathing room between section groups.
+
+## 6. Common Design Bug-Fix Lookup
 
 - **Mobile bottom card clipped by browser bar**: Check `h-[calc(100dvh-53px)]` in `src/app/page.tsx`.
 - **Fullscreen panel buttons cut off on 720p laptop**: Check `max-h-[calc(100%-84px)] overflow-y-auto` on the right floating card in `DesktopDashboard.tsx`.

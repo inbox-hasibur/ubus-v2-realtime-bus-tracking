@@ -4,7 +4,7 @@ import { getTrafficStatus } from '@/lib/routing';
 
 /**
  * UBus Traffic & YOLO Camera Data Ingestion Endpoint
- * Accepts live telemetry from ESP32 GPS module and ESP32-CAM YOLO inference.
+ * Accepts live telemetry from ESP32 GPS module, Driver Cockpit, and ESP32-CAM YOLO inference.
  */
 export async function POST(request: Request) {
   try {
@@ -21,25 +21,43 @@ export async function POST(request: Request) {
     const currentSpeed = typeof speed === 'number' ? speed : 30;
     const count = typeof vehicle_count === 'number' ? vehicle_count : undefined;
     const traffic = getTrafficStatus(currentSpeed, count);
+    const nowIso = new Date().toISOString();
 
-    // Update bus in Supabase if bus_no is provided
     if (bus_no) {
       const { data: bus } = await supabase
         .from('buses')
         .select('id')
         .eq('bus_no', String(bus_no))
-        .single();
+        .maybeSingle();
 
       if (bus?.id) {
-        await supabase
+        // Keep a single latest row per bus_id instead of appending duplicates
+        const { data: existingRows } = await supabase
           .from('bus_locations')
-          .upsert({
+          .select('id')
+          .eq('bus_id', bus.id)
+          .order('updated_at', { ascending: false })
+          .limit(1);
+
+        if (existingRows && existingRows.length > 0) {
+          await supabase
+            .from('bus_locations')
+            .update({
+              latitude,
+              longitude,
+              speed: currentSpeed,
+              updated_at: nowIso,
+            })
+            .eq('id', existingRows[0].id);
+        } else {
+          await supabase.from('bus_locations').insert({
             bus_id: bus.id,
             latitude,
             longitude,
             speed: currentSpeed,
-            updated_at: new Date().toISOString(),
+            updated_at: nowIso,
           });
+        }
       }
     }
 
@@ -50,7 +68,7 @@ export async function POST(request: Request) {
       traffic_color: traffic.color,
       speed: currentSpeed,
       vehicle_count: count,
-      timestamp: new Date().toISOString(),
+      timestamp: nowIso,
     });
   } catch (err: unknown) {
     console.error('API /api/traffic error:', err);

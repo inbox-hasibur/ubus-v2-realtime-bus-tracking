@@ -2,6 +2,20 @@
 
 All notable changes to **UBUS V2** are documented in this file.
 
+## [2.1.0] - 2026-12-16
+
+### Added
+- **Multi-Source Live Telemetry & ETA Fusion (`src/lib/transitEngine.ts`)**: Deduplicates `bus_locations` by latest timestamp, fuses crowdsourced rider GPS pings and seat reports, classifies live confidence (`Live GPS`, `Rider Live`, `Schedule Est.`), and calculates real corridor pickup/trip ETAs (replacing hardcoded placeholder ETAs).
+- **Complex Traffic Jam Layer & Ripple Propagation (`src/lib/routing.ts`)**: Added stop-dwell awareness (pausing at `KNOWN_STOPS` is not misclassified as a jam), backward yellow ripple propagation behind congested segments, and live crowd jam report overlays affecting route colors and ETAs.
+- **Crowdsourced Rider GPS, Shake-to-Report & Feedback (`/api/crowd`, `QuickRideModal.tsx`, `useShakeDetector.ts`)**: Added opt-in `DeviceMotionEvent` shake detection and 1-tap `"I'm On Bus"` check-in modal for live rider location sharing, seat availability reporting (`Seats Open`, `Standing`, `Bus Full`), corridor jam reporting, and quick feedback.
+- **Live Fleet & Shuttles Strip (`LiveFleetBar.tsx`)**: Displays active buses and shuttles (`Metro-S1`, `College-S2`, `Azampur-S3`, `19`, `12`, `32`) with real-time source/freshness badges and 1-tap map focus.
+- **Multi-Campus Config & Installable PWA (`src/lib/campusConfig.ts`, `public/manifest.json`, `layout.tsx`)**: Centralized campus/corridor configuration for portability across universities/organizations and added PWA web manifest + viewport metadata.
+
+### Changed
+- **Hydrated Schedules & Live Notices (`BusSchedule.tsx`, `ClassSchedule.tsx`, `NoticeBoardModal.tsx`)**: Hydrated all 19 routes (including shuttles) from Supabase `routes` with `"Track"` map navigation; synced `ClassSchedule` with Supabase `class_schedules`, day-of-week filter, live countdowns, and shuttle leave-by reminders; connected `NoticeBoardModal` to live crowd jam alerts from `/api/crowd`.
+- **Single-Row Fleet Telemetry (`src/app/api/traffic/route.ts`)**: Updated `bus_locations` ingestion to update the latest row per `bus_id` rather than inserting duplicate location rows.
+- **Design Principles & Theme Contrast Overhaul (`globals.css`, `layout.tsx`, `DesktopDashboard.tsx`, `RightPanel.tsx`, `AuthModal.tsx`, `BottomBusCard.tsx`, `LandingPage.tsx`)**: Bound `Geist` font properly, applied `tabular-nums`, improved line-height (`leading-snug` / `leading-relaxed`), standardized `h-9`/`h-10` control alignment, balanced desktop `7/5` (`8/4`) grid proportions, and fixed light-mode contrast across modals and panels.
+
 ## [2.0.12] - 2026-12-16
 
 ### Changed

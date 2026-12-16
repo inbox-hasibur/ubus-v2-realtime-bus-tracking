@@ -17,6 +17,15 @@ export interface TrafficSegment {
   speedKmh: number;
   vehicleCount?: number;
   label: string;
+  reason?: 'stop_dwell' | 'crowd_jam' | 'ripple' | 'telemetry';
+}
+
+export interface CrowdJamSignal {
+  latitude: number;
+  longitude: number;
+  level: 'smooth' | 'moderate' | 'congested';
+  stopName?: string;
+  updatedAt?: string;
 }
 
 export interface RouteResult {
@@ -197,19 +206,23 @@ export function getTrafficStatus(
 }
 
 /**
- * Micro-segmentation: Split an OSRM route into colored traffic segments
- * Maps bus locations and YOLO camera observations directly to road segments.
+ * Micro-segmentation: Split an OSRM route into colored traffic segments.
+ * Includes:
+ * 1. Stop-dwell awareness (pausing at a KNOWN_STOP is not flagged as a road jam)
+ * 2. Crowd jam overlay signals from riders
+ * 3. Upstream ripple propagation behind congested segments
  */
 export function createTrafficSegments(
   coordinates: [number, number][],
   busLocations: { latitude: number; longitude: number; speed: number }[] = [],
-  yoloOverride?: { speed: number; vehicleCount: number; targetSegmentIndex?: number }
+  yoloOverride?: { speed: number; vehicleCount: number; targetSegmentIndex?: number },
+  crowdJams: CrowdJamSignal[] = []
 ): TrafficSegment[] {
   if (!coordinates || coordinates.length < 2) return [];
 
-  // Group coordinates into segments of ~4 to 6 points each (~100m to 200m)
+  // Group coordinates into segments of ~4 to 8 points (~100m to 200m)
   const chunkSize = Math.max(3, Math.min(8, Math.ceil(coordinates.length / 8)));
-  const segments: TrafficSegment[] = [];
+  const rawSegments: TrafficSegment[] = [];
 
   for (let i = 0; i < coordinates.length - 1; i += chunkSize) {
     // Keep 1 overlapping coordinate so polyline segments connect seamlessly
@@ -217,20 +230,43 @@ export function createTrafficSegments(
     const segCoords = coordinates.slice(i, sliceEnd);
     if (segCoords.length < 2) continue;
 
-    const segIndex = segments.length;
-    // Calculate segment midpoint
+    const segIndex = rawSegments.length;
     const midLat = segCoords[Math.floor(segCoords.length / 2)][0];
     const midLng = segCoords[Math.floor(segCoords.length / 2)][1];
 
-    // Find if an active bus is near this segment (within 350m)
-    const matchedBus = busLocations.find(b => {
-      return calculateDistanceKm(midLat, midLng, b.latitude, b.longitude) < 0.35;
-    });
+    const nearScheduledStop = KNOWN_STOPS.some(
+      (stop) => calculateDistanceKm(midLat, midLng, stop.coords[0], stop.coords[1]) < 0.14
+    );
 
-    let segSpeed = matchedBus ? matchedBus.speed : 35; // Default smooth
+    const matchedBus = busLocations.find(
+      (b) => calculateDistanceKm(midLat, midLng, b.latitude, b.longitude) < 0.35
+    );
+
+    const matchedJam = crowdJams.find(
+      (j) => calculateDistanceKm(midLat, midLng, j.latitude, j.longitude) < 0.45
+    );
+
+    let segSpeed = matchedBus ? matchedBus.speed : 34;
     let segVehicleCount: number | undefined = undefined;
+    let reason: TrafficSegment['reason'] = 'telemetry';
 
-    // Apply YOLO or Camera AI simulation if provided
+    // Scheduled station dwell: treat slow bus right at a bus stand as moderate rather than mid-road jam
+    if (matchedBus && matchedBus.speed < 8 && nearScheduledStop && !matchedJam) {
+      segSpeed = 20;
+      reason = 'stop_dwell';
+    }
+
+    if (matchedJam) {
+      if (matchedJam.level === 'congested') {
+        segSpeed = Math.min(segSpeed, 8);
+      } else if (matchedJam.level === 'moderate') {
+        segSpeed = Math.min(segSpeed, 20);
+      } else {
+        segSpeed = Math.max(segSpeed, 34);
+      }
+      reason = 'crowd_jam';
+    }
+
     if (yoloOverride) {
       if (
         yoloOverride.targetSegmentIndex === undefined ||
@@ -243,15 +279,36 @@ export function createTrafficSegments(
 
     const traffic = getTrafficStatus(segSpeed, segVehicleCount);
 
-    segments.push({
+    rawSegments.push({
       id: `seg-${segIndex}`,
       coords: segCoords,
       status: traffic.level,
       color: traffic.color,
       speedKmh: segSpeed,
       vehicleCount: segVehicleCount,
-      label: traffic.label,
+      label:
+        reason === 'stop_dwell'
+          ? 'Scheduled Stop Dwell'
+          : reason === 'crowd_jam'
+          ? `Rider Report: ${traffic.label}`
+          : traffic.label,
+      reason,
     });
+  }
+
+  // Upstream ripple propagation: congestion on segment i slows upstream segment i - 1
+  const segments = rawSegments.map((seg) => ({ ...seg }));
+  for (let i = 1; i < segments.length; i++) {
+    if (segments[i].status === 'congested' && segments[i - 1].status === 'smooth') {
+      segments[i - 1] = {
+        ...segments[i - 1],
+        status: 'moderate',
+        color: '#eab308',
+        speedKmh: Math.min(segments[i - 1].speedKmh, 22),
+        label: 'Jam Ripple Back (Moderate)',
+        reason: 'ripple',
+      };
+    }
   }
 
   return segments;
@@ -259,14 +316,15 @@ export function createTrafficSegments(
 
 /**
  * Fetch real turn-by-turn road route from OpenStreetMap OSRM
- * and generates live traffic segments
+ * and generate traffic-aware segments + adjusted ETA.
  */
 export async function fetchOSRMRoute(
   start: [number, number],
   end: [number, number],
   averageSpeedKmh: number = 30,
   busLocations: { latitude: number; longitude: number; speed: number }[] = [],
-  yoloData?: { speed: number; vehicleCount: number }
+  yoloData?: { speed: number; vehicleCount: number },
+  crowdJams: CrowdJamSignal[] = []
 ): Promise<RouteResult | null> {
   try {
     const url = `https://router.project-osrm.org/route/v1/driving/${start[1]},${start[0]};${end[1]},${end[0]}?overview=full&geometries=geojson`;
@@ -282,13 +340,24 @@ export async function fetchOSRMRoute(
     );
 
     const distanceKm = parseFloat((route.distance / 1000).toFixed(2));
-    const effectiveSpeed = Math.max(averageSpeedKmh, 10);
-    const calculatedMinutes = Math.round((distanceKm / effectiveSpeed) * 60);
-    const durationMinutes = Math.max(calculatedMinutes, Math.round(route.duration / 60));
+    const segments = createTrafficSegments(coordinates, busLocations, yoloData, crowdJams);
 
-    // Generate real traffic segments along the road geometry
-    const segments = createTrafficSegments(coordinates, busLocations, yoloData);
-    const overallTraffic = getTrafficStatus(averageSpeedKmh, yoloData?.vehicleCount);
+    const segmentAvgSpeed =
+      segments.length > 0
+        ? segments.reduce((acc, s) => acc + s.speedKmh, 0) / segments.length
+        : averageSpeedKmh;
+    const effectiveSpeed = Math.max(Math.min(averageSpeedKmh, segmentAvgSpeed), 8);
+    const calculatedMinutes = Math.round((distanceKm / effectiveSpeed) * 60);
+    const durationMinutes = Math.max(1, Math.max(calculatedMinutes, Math.round(route.duration / 60)));
+
+    const congestedCount = segments.filter((s) => s.status === 'congested').length;
+    const moderateCount = segments.filter((s) => s.status === 'moderate').length;
+    const overallTraffic =
+      congestedCount > 0
+        ? getTrafficStatus(10, yoloData?.vehicleCount)
+        : moderateCount >= 2
+        ? getTrafficStatus(22, yoloData?.vehicleCount)
+        : getTrafficStatus(effectiveSpeed, yoloData?.vehicleCount);
 
     return {
       coordinates,
@@ -301,16 +370,17 @@ export async function fetchOSRMRoute(
   } catch (error) {
     console.error('Failed to fetch OSRM route:', error);
     const straightDist = calculateDistanceKm(start[0], start[1], end[0], end[1]);
-    const duration = Math.round((straightDist / Math.max(averageSpeedKmh, 10)) * 60);
-    const overallTraffic = getTrafficStatus(averageSpeedKmh);
+    const duration = Math.max(1, Math.round((straightDist / Math.max(averageSpeedKmh, 10)) * 60));
     const fallbackCoords: [number, number][] = [start, end];
+    const segments = createTrafficSegments(fallbackCoords, busLocations, yoloData, crowdJams);
+    const overallTraffic = getTrafficStatus(averageSpeedKmh);
     return {
       coordinates: fallbackCoords,
       distanceKm: straightDist,
       durationMinutes: duration,
       trafficLevel: overallTraffic.level,
       trafficColor: overallTraffic.color,
-      segments: createTrafficSegments(fallbackCoords, busLocations),
+      segments,
     };
   }
 }

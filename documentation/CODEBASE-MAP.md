@@ -5,36 +5,44 @@
 ```text
 src/
 ├── app/
-│   ├── layout.tsx              # Root HTML shell, Geist fonts, metadata & /icon.svg favicon
-│   ├── globals.css             # Tailwind v4 import, bus marker & .user-gps-marker pulse CSS
+│   ├── layout.tsx              # Root HTML shell, Geist fonts, PWA manifest & viewport metadata
+│   ├── globals.css             # Tailwind v4 @theme inline Geist font, scrollbars, bus & GPS markers
 │   ├── icon.svg                # App SVG favicon
-│   ├── page.tsx                # Main SPA router: TopNavbar + DesktopDashboard / Mobile Map + Modals
+│   ├── page.tsx                # Main SPA router: TopNavbar + DesktopDashboard / Mobile Map + QuickRideModal
 │   ├── driver/page.tsx         # Standalone /driver route wrapping DriverCockpit + theme toggle
-│   ├── api/traffic/route.ts    # POST/GET telemetry ingestion for ESP32 GPS & YOLO vehicle counts
+│   ├── api/traffic/route.ts    # POST/GET telemetry ingestion (single-row bus_locations update per bus)
+│   ├── api/crowd/route.ts      # POST/GET crowdsourced rider pings, seat reports, jam reports & feedback
 │   ├── api/chat/route.ts       # POST Gemini-powered UBus AI Assistant endpoint (with local fallback)
 │   └── api/scan-schedule/route.ts # POST Gemini Vision routine image OCR endpoint
 ├── components/
 │   ├── TopNavbar.tsx           # Elevated sticky header, logo home nav, right-aligned theme toggle, mobile drawer
 │   ├── MobileBottomNav.tsx     # Mobile 5-slot bottom nav bar with raised center Track FAB
-│   ├── DesktopDashboard.tsx    # Full-bleed edge-to-edge + fullscreen dashboard, sidebar, map & trip form
-│   ├── Map.tsx                 # Dual-engine map wrapper (Leaflet 2D + MapLibre 3D), Google-style side Layers popover, Supabase sub, GPS
-│   ├── MapLibreView.tsx        # MapLibre GL 3D vector renderer + custom DOM markers + shared right-stack layerControl slot
-│   ├── RightPanel.tsx          # Mobile slide-over trip info & navigation form
+│   ├── DesktopDashboard.tsx    # Full-bleed edge-to-edge + fullscreen dashboard, LiveFleetBar, map & trip form
+│   ├── LiveFleetBar.tsx        # Horizontal active fleet & shuttle strip with source/freshness badges
+│   ├── QuickRideModal.tsx      # Shake-to-report / 1-tap Rider GPS sharing, seat status, jam report & feedback
+│   ├── Map.tsx                 # Dual-engine map wrapper (Leaflet 2D + MapLibre 3D), Google-style side Layers popover, crowd fusion
+│   ├── MapLibreView.tsx        # MapLibre GL 3D vector renderer + fused fleet markers + shared layerControl slot
+│   ├── RightPanel.tsx          # Theme-aware mobile slide-over trip info & navigation form
 │   ├── LocationSearchBar.tsx   # Mobile top floating stop selector & navigation trigger
-│   ├── BottomBusCard.tsx       # Mobile bottom floating live bus card + expandable telemetry drawer
-│   ├── BusSchedule.tsx         # Route list, search/filter, and station-by-station drilldown
-│   ├── ClassSchedule.tsx       # Student class routine list + Modify/Add/Delete controls
+│   ├── BottomBusCard.tsx       # Mobile bottom floating live bus card + freshness badge + telemetry drawer
+│   ├── BusSchedule.tsx         # Hydrated Supabase route list, shuttle/city filter, stop drilldown & Map Track
+│   ├── ClassSchedule.tsx       # Supabase + localStorage student routine, day filter, live countdown & departure helper
 │   ├── DriverCockpit.tsx       # Driver live GPS broadcaster & bus selector
 │   ├── Settings.tsx            # Admin route CRUD (Supabase `routes`) & system overview
-│   ├── AuthModal.tsx           # Login / Sign-up modal (Supabase Auth + localStorage student_id)
-│   ├── NoticeBoardModal.tsx    # Campus transit announcements modal
-│   ├── LandingPage.tsx         # About & Team product overview view
+│   ├── AuthModal.tsx           # Theme-aware Login / Sign-up modal (Supabase Auth + localStorage student_id)
+│   ├── NoticeBoardModal.tsx    # Theme-aware Notice Board merging live /api/crowd jam alerts & campus notices
+│   ├── LandingPage.tsx         # About & Team overview + /api/crowd connected contact form
+│   ├── UBusChatbot.tsx         # Draggable Gemini AI campus transit assistant widget
 │   ├── DashboardUI.tsx         # Reusable PanelCard, InfoBlock, NavItem primitives
 │   ├── Sidebar.tsx             # Legacy collapsible sidebar (superseded by DesktopDashboard)
 │   └── StudentLogin.tsx        # Legacy student ID login component
+├── hooks/
+│   └── useShakeDetector.ts     # DeviceMotionEvent shake gesture detector for QuickRideModal
 └── lib/
+    ├── campusConfig.ts         # Centralized campus/organization config for multi-campus portability
+    ├── transitEngine.ts        # Telemetry deduplication, rider/driver/schedule fusion, freshness & ETA engine
     ├── supabase.ts             # Supabase client, isSupabaseConfigured, getCurrentUser, signOutUser
-    ├── routing.ts              # KNOWN_STOPS, MAP_PROVIDERS, OSRM, Overpass, traffic segmentation
+    ├── routing.ts              # KNOWN_STOPS, MAP_PROVIDERS, OSRM, Overpass, stop-dwell & ripple jam segmentation
     └── transitData.ts          # Legacy stop coordinates, Haversine distance & ETA helpers
 ```
 
@@ -46,10 +54,13 @@ src/
   - `/` → `src/app/page.tsx` (`App`)
   - `/driver` → `src/app/driver/page.tsx` (`DriverPage`)
   - `/api/traffic` → `src/app/api/traffic/route.ts` (`POST`, `GET`)
+  - `/api/crowd` → `src/app/api/crowd/route.ts` (`POST`, `GET`)
+  - `/api/chat` → `src/app/api/chat/route.ts` (`POST`)
+  - `/api/scan-schedule` → `src/app/api/scan-schedule/route.ts` (`POST`)
 - **Modules**:
-  - **Shell & Navigation**: `TopNavbar`, `DesktopDashboard`, `LandingPage`
-  - **Geospatial & Mapping**: `Map` (Leaflet), `MapLibreView` (MapLibre GL), `routing.ts` (OSRM + Overpass)
-  - **Transit & Student Features**: `BusSchedule`, `ClassSchedule`, `RightPanel`, `LocationSearchBar`, `BottomBusCard`
+  - **Shell & Navigation**: `TopNavbar`, `MobileBottomNav`, `DesktopDashboard`, `LandingPage`
+  - **Geospatial & Telemetry**: `Map` (Leaflet), `MapLibreView` (MapLibre GL), `routing.ts` (OSRM + Overpass + Ripple Jam), `transitEngine.ts`, `campusConfig.ts`
+  - **Transit, Crowd & Student Features**: `LiveFleetBar`, `QuickRideModal`, `useShakeDetector`, `BusSchedule`, `ClassSchedule`, `RightPanel`, `LocationSearchBar`, `BottomBusCard`, `UBusChatbot`
   - **Driver & Admin**: `DriverCockpit`, `Settings`, `AuthModal`, `NoticeBoardModal`
 - **System Flow**:
   - Desktop (`md:`+): `TopNavbar` → `DesktopDashboard` (Sidebar + `Map` + Inline Trip Form, or Fullscreen Map overlay).
@@ -82,7 +93,7 @@ src/
   - `src/app/driver/page.tsx` (`DriverPage`): owns `theme` and renders `DriverCockpit`.
 - **State & Persistence**:
   - `localStorage`: `ubus_theme` (`"dark" | "light"`), `student_id`, `user_display_name`.
-  - `window` events: `set-map-theme`, `set-app-theme`, `track-user`, `toggle-map-layer`, `user-location`, `ubus-go-home`, `switch-map-engine`, `ubus-engine-changed`.
+  - `window` events: `set-map-theme`, `set-app-theme`, `track-user`, `toggle-map-layer`, `user-location`, `ubus-go-home`, `switch-map-engine`, `ubus-engine-changed`, `ubus-crowd-updated`, `ubus-track-route`.
 - **CSS**:
   - `src/app/globals.css`: `@import "tailwindcss"`, `.bus-marker-badge`, `.bus-marker-pointer`, `.leaflet-interactive`, `.user-gps-marker`, `.user-pulse-ring`, `.user-dot`.
   - Tailwind CSS v4 inline utility classes across all components.
@@ -91,22 +102,23 @@ src/
 
 ## 5. Backend Map
 
-- **API Route**: `src/app/api/traffic/route.ts`
-  - `POST`: validates `{ bus_no, latitude, longitude, speed, vehicle_count }`, computes traffic via `getTrafficStatus()`, looks up `buses.id` by `bus_no`, upserts `bus_locations` in Supabase.
-  - `GET`: returns API online status and sample telemetry payload.
+- **API Routes**:
+  - `src/app/api/traffic/route.ts`: `POST` updates the latest `bus_locations` row per `bus_id` and returns traffic classification; `GET` returns API online status.
+  - `src/app/api/crowd/route.ts`: `POST` handles `rider_ping`, `stop_rider_ping`, `seat_report`, `jam_report`, and `feedback` (mirroring GPS/occupancy to Supabase `bus_locations` / `buses` when present); `GET` returns active rider pings, seat reports, jam signals, and crowd notices.
 - **Database (Supabase PostgreSQL)**:
   - `buses` — bus metadata (`id`, `bus_no`, `route_name`, `driver_number`, `status`)
   - `bus_locations` — live GPS (`id`, `bus_id`, `latitude`, `longitude`, `speed`, `updated_at`), subscribed via Supabase Realtime
-  - `routes` — route schedules (`id`, `route_name`, `bus_number`, `route_color`, etc.), CRUD in `Settings.tsx`
+  - `routes` — route schedules (`id`, `route_name`, `bus_number`, `route_color`), hydrated in `BusSchedule.tsx` and managed via CRUD in `Settings.tsx`
+  - `class_schedules` — user class schedules (`id`, `course_name`, `class_day`, `class_time`, `room_no`, `user_id`), synced in `ClassSchedule.tsx`
   - `route_geometry` — polyline points + route color, queried in `Map.tsx`
 
 ---
 
 ## 6. Data Flow
 
-1. **Navigation & ETA**: User enters `startPoint`/`destination` → `page.tsx` `handleStartNavigation()` → `geocodeLocation()` + Supabase `bus_locations` query → `fetchOSRMRoute()` → sets `navigationRoute`, `journeyInfo`, `bottomBusData` → `Map.tsx` / `MapLibreView.tsx` draws segmented route polyline.
-2. **Live Bus Tracking**: ESP32 / `DriverCockpit` → `POST /api/traffic` or Supabase upsert on `bus_locations` → Supabase Realtime pushes update → `Map.tsx` updates markers.
-3. **User GPS**: Click "Track Near Me" / Crosshair → dispatches `track-user` → `Map.tsx` / `MapLibreView.tsx` calls `navigator.geolocation` → dispatches `user-location` → `page.tsx` updates `userCoords` and renders pulse marker.
+1. **Navigation & Jam-Aware ETA**: User enters `startPoint`/`destination` → `page.tsx` `handleStartNavigation()` → `geocodeLocation()` + fused fleet telemetry + `crowdJams` → `fetchOSRMRoute()` (stop-dwell + ripple jam segmentation) → sets `navigationRoute`, `journeyInfo`, `bottomBusData` → `Map.tsx` / `MapLibreView.tsx` draws segmented route polyline.
+2. **Multi-Source Bus Tracking**: ESP32 / `DriverCockpit` (`POST /api/traffic`) or Student Rider (`POST /api/crowd` `rider_ping`) → updates `bus_locations` & crowd store → `Map.tsx` fuses DB + rider pings + schedule estimates via `fuseFleetTelemetry()` and updates `LiveFleetBar` & map markers.
+3. **Shake-to-Report & User GPS**: Shake phone (`useShakeDetector`) or tap `"I'm On Bus"` → `QuickRideModal` shares rider GPS, updates seats, or posts corridor jam alerts (`/api/crowd` + `NoticeBoardModal`). Click "Track Near Me" / Crosshair → dispatches `track-user` → `Map.tsx` / `MapLibreView.tsx` calls `navigator.geolocation` → dispatches `user-location`.
 
 ---
 

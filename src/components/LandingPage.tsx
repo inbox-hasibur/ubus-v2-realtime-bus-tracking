@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ACTIVE_CAMPUS } from "@/lib/campusConfig";
 import {
   ArrowRight,
   MapPin,
@@ -28,6 +29,7 @@ export default function LandingPage({
 }: LandingPageProps) {
   const [currentTestimonialIndex, setCurrentTestimonialIndex] = useState(0);
   const [contactSubmitted, setContactSubmitted] = useState(false);
+  const [contactMessage, setContactMessage] = useState("");
   const isLight = theme === "light";
 
   const testimonials = [
@@ -66,8 +68,22 @@ export default function LandingPage({
 
   const mutedText = isLight ? "text-slate-600" : "text-slate-400";
 
-  const handleContactSubmit = (e: React.FormEvent) => {
+  const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    try {
+      await fetch("/api/crowd", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "feedback",
+          category: "Contact",
+          message: contactMessage || "Contact inquiry",
+        }),
+      });
+    } catch {
+      // ignore offline
+    }
+    setContactMessage("");
     setContactSubmitted(true);
     setTimeout(() => setContactSubmitted(false), 4000);
   };
@@ -81,26 +97,26 @@ export default function LandingPage({
       {/* --- HERO --- */}
       <section className="pt-12 pb-14 px-4 max-w-4xl mx-auto flex flex-col items-center text-center">
         <span
-          className={`text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-md border mb-4 ${
+          className={`text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-lg border mb-4 ${
             isLight
               ? "bg-amber-50 border-amber-200 text-amber-700"
               : "bg-[#1c201a] border-[#2c3327] text-[#facc15]"
           }`}
         >
-          IUBAT Campus Transit
+          {ACTIVE_CAMPUS.campusShortName} Campus Transit
         </span>
 
-        <h1 className="text-3xl sm:text-5xl font-black tracking-tight mb-3">
+        <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight mb-3">
           Track. Notify. Simplify.
         </h1>
 
         <p className={`text-sm sm:text-base max-w-lg mb-7 leading-relaxed ${mutedText}`}>
-          Live university bus locations, route schedules, and real-time ETAs in one clean dashboard.
+          Live university bus &amp; shuttle locations, crowd rider GPS, corridor jam layers, and smart ETAs in one clean dashboard.
         </p>
 
         <button
           onClick={onTrackNow}
-          className="group inline-flex items-center gap-2 bg-[#facc15] hover:bg-[#eab308] text-black font-black text-xs sm:text-sm px-6 py-3 rounded-lg shadow-md active:scale-95 transition-all mb-10"
+          className="group inline-flex items-center gap-2 bg-[#facc15] hover:bg-[#eab308] text-black font-black text-xs sm:text-sm px-6 py-3 rounded-xl shadow-md active:scale-95 transition-all mb-10"
         >
           <Navigation className="w-4 h-4 stroke-[2.5]" />
           <span>Open Live Map</span>
@@ -108,45 +124,45 @@ export default function LandingPage({
         </button>
 
         {/* Minimal Route Preview Strip */}
-        <div className={`w-full max-w-2xl border rounded-lg p-5 grid grid-cols-1 sm:grid-cols-3 gap-4 text-left ${cardSurface}`}>
+        <div className={`w-full max-w-2xl border rounded-xl p-5 grid grid-cols-1 sm:grid-cols-3 gap-5 text-left ${cardSurface}`}>
           <div className="flex items-start gap-3">
-            <div className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${
+            <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${
               isLight ? "bg-amber-50 border-amber-200 text-amber-600" : "bg-[#1c201a] border-[#2c3327] text-[#facc15]"
             }`}>
               <MapPin className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-black text-xs mb-0.5">Live GPS Tracking</h3>
-              <p className={`text-[11px] leading-relaxed ${mutedText}`}>
-                Follow campus buses in real time with road-snapped ETAs.
+              <h3 className="font-black text-xs leading-snug mb-1">Live GPS &amp; Rider Fusion</h3>
+              <p className={`text-xs leading-relaxed ${mutedText}`}>
+                Combines driver GPS, student rider check-ins, and timetable estimates.
               </p>
             </div>
           </div>
 
           <div className="flex items-start gap-3">
-            <div className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${
+            <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${
               isLight ? "bg-amber-50 border-amber-200 text-amber-600" : "bg-[#1c201a] border-[#2c3327] text-[#facc15]"
             }`}>
               <Clock className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-black text-xs mb-0.5">Smart Schedules</h3>
-              <p className={`text-[11px] leading-relaxed ${mutedText}`}>
-                Check bus departures and manage your personal class routine.
+              <h3 className="font-black text-xs leading-snug mb-1">Smart Schedules</h3>
+              <p className={`text-xs leading-relaxed ${mutedText}`}>
+                Check live shuttles, departures, and personal class departure reminders.
               </p>
             </div>
           </div>
 
           <div className="flex items-start gap-3">
-            <div className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${
+            <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${
               isLight ? "bg-amber-50 border-amber-200 text-amber-600" : "bg-[#1c201a] border-[#2c3327] text-[#facc15]"
             }`}>
               <Bell className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-black text-xs mb-0.5">Instant Alerts</h3>
-              <p className={`text-[11px] leading-relaxed ${mutedText}`}>
-                Stay updated on route delays, traffic, and campus notices.
+              <h3 className="font-black text-xs leading-snug mb-1">Corridor Jam Alerts</h3>
+              <p className={`text-xs leading-relaxed ${mutedText}`}>
+                Ripple-aware traffic jam segments and instant rider seat/delay alerts.
               </p>
             </div>
           </div>
@@ -261,14 +277,16 @@ export default function LandingPage({
             <textarea
               rows={3}
               required
+              value={contactMessage}
+              onChange={(e) => setContactMessage(e.target.value)}
               placeholder="Write your message..."
-              className={`w-full border rounded-lg px-3 py-2 text-xs outline-none focus:border-[#facc15] resize-none ${
+              className={`w-full border rounded-xl px-3 py-2 text-xs leading-relaxed outline-none focus:border-[#facc15] resize-none ${
                 isLight ? "bg-white border-slate-200 text-slate-900" : "bg-[#1b1e1a] border-[#262a25] text-white"
               }`}
             />
             <button
               type="submit"
-              className="w-full bg-[#facc15] hover:bg-[#eab308] text-black font-black text-xs py-2.5 rounded-lg flex items-center justify-center gap-1.5 active:scale-95 transition-all"
+              className="w-full h-10 bg-[#facc15] hover:bg-[#eab308] text-black font-black text-xs rounded-xl flex items-center justify-center gap-1.5 active:scale-95 transition-all"
             >
               <Send className="w-3.5 h-3.5" />
               <span>Send Message</span>

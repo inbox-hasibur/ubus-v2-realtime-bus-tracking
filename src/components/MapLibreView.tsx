@@ -5,12 +5,14 @@ import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { RouteResult, KNOWN_STOPS, KnownStop } from "@/lib/routing";
 import { BusLocationItem } from "@/components/Map";
+import type { FusedBusTelemetry } from "@/lib/transitEngine";
 import { Compass, Plus, Minus, Box, Crosshair } from "lucide-react";
 
 interface MapLibreViewProps {
   navigationRoute?: RouteResult | null;
   userCoords?: [number, number] | null;
   selectedBusNo?: string | null;
+  fleet?: FusedBusTelemetry[];
   theme?: "dark" | "light";
   styleUrl?: string;
   isFullscreen?: boolean;
@@ -24,6 +26,7 @@ export default function MapLibreView({
   navigationRoute,
   userCoords,
   selectedBusNo = "12",
+  fleet = [],
   theme = "dark",
   styleUrl = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
   isFullscreen = false,
@@ -217,7 +220,7 @@ export default function MapLibreView({
     });
   }, [onSelectStop]);
 
-  // Render Active Buses
+  // Render Active Buses from fused telemetry
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -225,48 +228,64 @@ export default function MapLibreView({
     busMarkersRef.current.forEach((m) => m.remove());
     busMarkersRef.current = [];
 
-    const buses: BusLocationItem[] = [
-      {
-        latitude: 23.8920,
-        longitude: 90.4020,
-        speed: 34,
-        buses: { bus_no: "19", route_name: "Abdullahpur - IUBAT Campus", status: "active" },
-      },
-      {
-        latitude: 23.9005,
-        longitude: 90.4005,
-        speed: 28,
-        buses: { bus_no: "32", route_name: "Tongi - IUBAT Campus", status: "active" },
-      },
-      {
-        latitude: 23.8745,
-        longitude: 90.3980,
-        speed: 42,
-        buses: { bus_no: "07", route_name: "House Building - IUBAT Campus", status: "active" },
-      },
-      {
-        latitude: 23.8860,
-        longitude: 90.3870,
-        speed: 16,
-        buses: { bus_no: "04", route_name: "Kamarpara - IUBAT Campus", status: "active" },
-      },
-    ];
+    const sourceList: FusedBusTelemetry[] =
+      fleet.length > 0
+        ? fleet
+        : [
+            {
+              busNo: "19",
+              routeName: "Abdullahpur - IUBAT Campus",
+              latitude: 23.8920,
+              longitude: 90.4020,
+              speed: 34,
+              occupancy: "seats_available",
+              source: "estimated",
+              confidence: "estimated",
+              riderCount: 0,
+              updatedAt: new Date().toISOString(),
+              freshnessLabel: "Schedule Est.",
+              nearestStopName: "Abdullahpur",
+            },
+          ];
 
-    buses.forEach((bus) => {
-      const busNo = bus.buses?.bus_no || "19";
-      const isSelected = selectedBusNo ? busNo.includes(selectedBusNo) : false;
+    sourceList.forEach((bus) => {
+      const busNo = bus.busNo;
+      const compact = busNo.includes("-S") ? busNo.split("-")[1] : busNo.replace(/\D+/g, "").slice(-2) || busNo.slice(0, 2);
+      const isSelected = Boolean(selectedBusNo && busNo === selectedBusNo);
+      const ring =
+        bus.confidence === "live"
+          ? bus.source === "rider"
+            ? "#0ea5e9"
+            : "#22c55e"
+          : bus.confidence === "recent"
+          ? "#f59e0b"
+          : "#64748b";
 
       const el = document.createElement("div");
       el.className = "maplibre-bus-marker";
+      el.title = `Bus ${busNo} • ${bus.freshnessLabel} • ${bus.nearestStopName}`;
       el.innerHTML = `
         <div style="position:relative; display:flex; align-items:center; justify-content:center; cursor:pointer; transform:scale(${isSelected ? "1.18" : "1"});">
-          <div style="background-color:#facc15; color:#000000; font-weight:900; font-size:11px; width:26px; height:26px; border-radius:9999px; display:flex; align-items:center; justify-content:center; border:2px solid #ffffff; box-shadow:0 3px 8px rgba(0,0,0,0.38);">
-            ${busNo}
+          <div style="background-color:#facc15; color:#000000; font-weight:900; font-size:10px; width:28px; height:28px; border-radius:9999px; display:flex; align-items:center; justify-content:center; border:2.5px solid #ffffff; box-shadow:0 3px 8px rgba(0,0,0,0.38);">
+            ${compact}
           </div>
+          <span style="position:absolute; top:-2px; right:-2px; width:9px; height:9px; border-radius:9999px; background-color:${ring}; border:1.5px solid #ffffff;"></span>
         </div>
       `;
 
-      el.addEventListener("click", () => onSelectBus?.(bus));
+      el.addEventListener("click", () =>
+        onSelectBus?.({
+          latitude: bus.latitude,
+          longitude: bus.longitude,
+          speed: bus.speed,
+          buses: {
+            bus_no: bus.busNo,
+            route_name: bus.routeName,
+            driver_number: bus.occupancy,
+            status: bus.confidence,
+          },
+        })
+      );
 
       const marker = new maplibregl.Marker({ element: el })
         .setLngLat([bus.longitude, bus.latitude])
@@ -274,7 +293,7 @@ export default function MapLibreView({
 
       busMarkersRef.current.push(marker);
     });
-  }, [selectedBusNo, onSelectBus]);
+  }, [fleet, selectedBusNo, onSelectBus]);
 
   // User location marker
   useEffect(() => {

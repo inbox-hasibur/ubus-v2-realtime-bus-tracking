@@ -3,7 +3,7 @@
 import { MapContainer, TileLayer, Marker, Popup, useMap, useMapEvents, Polyline } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { useEffect, useState, useRef, useCallback, useMemo } from "react";
+import { useEffect, useState, useRef, useCallback, useMemo, useSyncExternalStore } from "react";
 import { supabase } from "@/lib/supabase";
 import { 
   RouteResult, 
@@ -11,8 +11,17 @@ import {
   KnownStop, 
   MAP_PROVIDERS, 
   OverpassTransitStop, 
-  fetchOverpassBusStops 
+  fetchOverpassBusStops,
+  CrowdJamSignal
 } from "@/lib/routing";
+import { ACTIVE_CAMPUS } from "@/lib/campusConfig";
+import {
+  fuseFleetTelemetry,
+  type FusedBusTelemetry,
+  type RawBusLocationRow,
+  type RiderPingRecord,
+  type CrowdSeatRecord,
+} from "@/lib/transitEngine";
 import { 
   Layers, 
   Plus, 
@@ -64,34 +73,8 @@ export interface MapProps {
   onMapClick?: (coords: [number, number]) => void;
   onSelectBus?: (bus: BusLocationItem) => void;
   onSelectStop?: (stop: KnownStop) => void;
+  onFleetUpdate?: (fleet: FusedBusTelemetry[]) => void;
 }
-
-const DEFAULT_CAMPUS_BUSES: BusLocationItem[] = [
-  {
-    latitude: 23.8920,
-    longitude: 90.4020,
-    speed: 34,
-    buses: { bus_no: "19", route_name: "Abdullahpur - IUBAT Campus", driver_number: "seats_available", status: "active" },
-  },
-  {
-    latitude: 23.9005,
-    longitude: 90.4005,
-    speed: 28,
-    buses: { bus_no: "32", route_name: "Tongi - IUBAT Campus", driver_number: "standing_only", status: "active" },
-  },
-  {
-    latitude: 23.8745,
-    longitude: 90.3980,
-    speed: 42,
-    buses: { bus_no: "07", route_name: "House Building - IUBAT Campus", driver_number: "seats_available", status: "active" },
-  },
-  {
-    latitude: 23.8860,
-    longitude: 90.3870,
-    speed: 18,
-    buses: { bus_no: "04", route_name: "Kamarpara - IUBAT Campus", driver_number: "seats_available", status: "active" },
-  },
-];
 
 // Subcomponent to capture map instance and auto-invalidate size on container resize
 function MapController({ onMapReady }: { onMapReady: (map: L.Map) => void }) {
@@ -160,6 +143,7 @@ export default function Map({
   onMapClick,
   onSelectBus,
   onSelectStop,
+  onFleetUpdate,
 }: MapProps) {
   // 1. Map Frontend Engine: Leaflet 2D (reliable default) vs MapLibre GL 3D Vector
   const [mapEngine, setMapEngine] = useState<"leaflet" | "maplibre">("leaflet");
@@ -170,8 +154,13 @@ export default function Map({
   // 3. Tile & Vector Data Provider (Google Streets default in all modes)
   const [selectedProviderId, setSelectedProviderId] = useState<string>("google");
 
-  const [busLocations, setBusLocations] = useState<BusLocationItem[]>(DEFAULT_CAMPUS_BUSES);
-  const [isClient, setIsClient] = useState(false);
+  const [fusedFleet, setFusedFleet] = useState<FusedBusTelemetry[]>(() => fuseFleetTelemetry([]));
+  const [crowdJams, setCrowdJams] = useState<(CrowdJamSignal & { id?: string; note?: string })[]>([]);
+  const isClient = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
   const [geometries, setGeometries] = useState<RouteGeometryItem[]>([]); 
   const [showLayerStudio, setShowLayerStudio] = useState(false);
   const [animatedBusCoord, setAnimatedBusCoord] = useState<[number, number] | null>(null);
@@ -186,6 +175,11 @@ export default function Map({
 
   const mapInstanceRef = useRef<L.Map | null>(null);
   const layerStudioRef = useRef<HTMLDivElement | null>(null);
+  const onFleetUpdateRef = useRef(onFleetUpdate);
+
+  useEffect(() => {
+    onFleetUpdateRef.current = onFleetUpdate;
+  }, [onFleetUpdate]);
 
   useEffect(() => {
     if (!showLayerStudio) return;
@@ -212,21 +206,21 @@ export default function Map({
 
   const handleResetNorth = useCallback(() => {
     if (mapInstanceRef.current) {
-      mapInstanceRef.current.flyTo([23.8820, 90.3850], 14, { animate: true, duration: 1.0 });
+      mapInstanceRef.current.flyTo(ACTIVE_CAMPUS.corridorCenter, 14, { animate: true, duration: 1.0 });
     }
   }, []);
 
   const handleFocusCampus = useCallback(() => {
     if (mapInstanceRef.current) {
-      mapInstanceRef.current.flyTo([23.8759, 90.3795], 15.5, { animate: true, duration: 1.0 });
+      mapInstanceRef.current.flyTo(ACTIVE_CAMPUS.campusGateCoords, 15.5, { animate: true, duration: 1.0 });
     }
   }, []);
 
   const handleFitAllBuses = useCallback(() => {
-    if (!mapInstanceRef.current || busLocations.length === 0) return;
-    const bounds = L.latLngBounds(busLocations.map((b) => [b.latitude, b.longitude] as [number, number]));
+    if (!mapInstanceRef.current || fusedFleet.length === 0) return;
+    const bounds = L.latLngBounds(fusedFleet.map((b) => [b.latitude, b.longitude] as [number, number]));
     mapInstanceRef.current.fitBounds(bounds, { padding: [50, 50], maxZoom: 15, animate: true });
-  }, [busLocations]);
+  }, [fusedFleet]);
 
   // Persist map engine choice
   const handleEngineSwitch = (engine: "leaflet" | "maplibre") => {
@@ -253,13 +247,14 @@ export default function Map({
   // Smooth real-time animation of Bus 12 along turn-by-turn navigation coordinates
   useEffect(() => {
     if (!navigationRoute?.coordinates || navigationRoute.coordinates.length < 2) {
-      setAnimatedBusCoord(null);
       return;
     }
 
     const coords = navigationRoute.coordinates;
     let idx = 0;
-    setAnimatedBusCoord(coords[0]);
+    const initialTimer = setTimeout(() => {
+      setAnimatedBusCoord(coords[0]);
+    }, 0);
 
     const timer = setInterval(() => {
       idx = (idx + 1) % coords.length;
@@ -271,7 +266,10 @@ export default function Map({
       setAnimatedSpeed(segSpeed);
     }, 1400);
 
-    return () => clearInterval(timer);
+    return () => {
+      clearTimeout(initialTimer);
+      clearInterval(timer);
+    };
   }, [navigationRoute]);
   
   const handleMapReady = useCallback((map: L.Map) => {
@@ -336,23 +334,44 @@ export default function Map({
     );
   }, []);
 
-  // Rounded Theme-Yellow Bus DivIcon (no rectangular 12 boxes)
-  const createBusIcon = useCallback((busNo: string, _speed: number, isSelected: boolean = false) => {
-    const digits = (busNo || "").toString().replace(/\D+/g, "");
-    const display = digits ? digits.slice(-2) : (busNo || "").toString().slice(-2);
+  // Rounded Theme-Yellow Bus DivIcon with confidence status dot
+  const createBusIcon = useCallback(
+    (busNo: string, confidence: "live" | "recent" | "estimated" = "estimated", source: "driver" | "rider" | "estimated" = "estimated", isSelected: boolean = false) => {
+      const compact = busNo.includes("-S") ? busNo.split("-")[1] : busNo.replace(/\D+/g, "").slice(-2) || busNo.slice(0, 2);
+      const badgeRing =
+        confidence === "live"
+          ? source === "rider"
+            ? "#0ea5e9"
+            : "#22c55e"
+          : confidence === "recent"
+          ? "#f59e0b"
+          : "#64748b";
 
-    return L.divIcon({
-      className: "custom-bus-marker-dot",
-      html: `
+      return L.divIcon({
+        className: "custom-bus-marker-dot",
+        html: `
         <div style="position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; transform: scale(${isSelected ? "1.18" : "1"});">
-          <span style="position: absolute; width: 30px; height: 30px; border-radius: 9999px; background-color: #facc15; opacity: 0.4; animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;"></span>
-          <div style="width: 26px; height: 26px; border-radius: 9999px; background-color: #facc15; border: 2px solid #ffffff; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(0,0,0,0.38); color: #000000; font-weight: 900; font-size: 11px;">
-            ${display || '•'}
+          ${confidence === "live" ? `<span style="position: absolute; width: 32px; height: 32px; border-radius: 9999px; background-color: ${badgeRing}; opacity: 0.38; animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;"></span>` : ""}
+          <div style="width: 28px; height: 28px; border-radius: 9999px; background-color: #facc15; border: 2.5px solid #ffffff; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(0,0,0,0.38); color: #000000; font-weight: 900; font-size: 10px;">
+            ${compact || "•"}
           </div>
+          <span style="position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; border-radius: 9999px; background-color: ${badgeRing}; border: 1.5px solid #ffffff;"></span>
         </div>
       `,
-      iconSize: [30, 30],
-      iconAnchor: [15, 15],
+        iconSize: [32, 32],
+        iconAnchor: [16, 16],
+      });
+    },
+    []
+  );
+
+  const createJamIcon = useCallback((level: "smooth" | "moderate" | "congested") => {
+    const bg = level === "congested" ? "#ef4444" : level === "moderate" ? "#eab308" : "#22c55e";
+    return L.divIcon({
+      className: "crowd-jam-marker",
+      html: `<div style="width: 22px; height: 22px; border-radius: 9999px; background: ${bg}; border: 2px solid #ffffff; color: #ffffff; font-weight: 900; font-size: 11px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.35);">!</div>`,
+      iconSize: [22, 22],
+      iconAnchor: [11, 11],
     });
   }, []);
 
@@ -407,20 +426,29 @@ export default function Map({
 
   const fetchLocations = useCallback(async () => {
     try {
-      const { data: locs, error: locError } = await supabase
-        .from('bus_locations')
-        .select(`latitude, longitude, speed, buses (bus_no, route_name, driver_number, status)`);
+      const [{ data: locs }, crowdRes, { data: geom }] = await Promise.all([
+        supabase
+          .from("bus_locations")
+          .select("id, bus_id, latitude, longitude, speed, updated_at, buses (bus_no, route_name, driver_number, status)")
+          .order("updated_at", { ascending: false }),
+        fetch("/api/crowd")
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null),
+        supabase.from("route_geometry").select("points, routes(route_color)"),
+      ]);
 
-      if (locError) throw locError;
-      if (locs && locs.length > 0) setBusLocations(locs as unknown as BusLocationItem[]);
+      const riderPings: RiderPingRecord[] = Array.isArray(crowdRes?.riderPings) ? crowdRes.riderPings : [];
+      const seatReports: CrowdSeatRecord[] = Array.isArray(crowdRes?.seatReports) ? crowdRes.seatReports : [];
+      const jams: (CrowdJamSignal & { id?: string; note?: string })[] = Array.isArray(crowdRes?.jamReports)
+        ? crowdRes.jamReports
+        : [];
 
-      const { data: geom, error: geomError } = await supabase
-        .from('route_geometry')
-        .select(`points, routes(route_color)`);
-      
-      if (geomError) throw geomError;
+      const fused = fuseFleetTelemetry((locs || []) as unknown as RawBusLocationRow[], riderPings, seatReports);
+      setFusedFleet(fused);
+      setCrowdJams(jams);
+      onFleetUpdateRef.current?.(fused);
+
       if (geom) setGeometries(geom as unknown as RouteGeometryItem[]);
-
     } catch (err) {
       console.error("Error fetching bus data:", err);
     }
@@ -435,112 +463,155 @@ export default function Map({
 
     setIsLoadingOverpass(true);
     setEnableOverpassOverlay(true);
-    const stops = await fetchOverpassBusStops();
+    const stops = await fetchOverpassBusStops(ACTIVE_CAMPUS.overpassBbox);
     setOverpassStops(stops);
     setIsLoadingOverpass(false);
   };
 
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
-
-  // Bind track-user, layer toggles, and realtime bus updates
+  // Bind track-user, layer toggles, crowd updates, and realtime bus updates
   useEffect(() => {
     if (!isClient) return;
 
-    fetchLocations();
+    const initialFetchTimer = setTimeout(() => {
+      void fetchLocations();
+    }, 0);
 
-    // Register track-user listener
     const handleTrackUserEvent = () => trackMe();
-    window.addEventListener('track-user', handleTrackUserEvent);
+    window.addEventListener("track-user", handleTrackUserEvent);
+
+    const handleCrowdUpdated = () => {
+      void fetchLocations();
+    };
+    window.addEventListener("ubus-crowd-updated", handleCrowdUpdated);
 
     const toggleLayerHandler = () => {
       setSelectedProviderId((prev) => {
-        if (prev === 'google') return 'osm';
-        if (prev === 'osm') return 'google_satellite';
-        if (prev === 'google_satellite') return 'google_terrain';
-        return 'google';
+        if (prev === "google") return "osm";
+        if (prev === "osm") return "google_satellite";
+        if (prev === "google_satellite") return "google_terrain";
+        return "google";
       });
     };
-    window.addEventListener('toggle-map-layer', toggleLayerHandler);
+    window.addEventListener("toggle-map-layer", toggleLayerHandler);
 
     const setThemeHandler = () => {
-      // Keep Google Streets as default across all modes
       setSelectedProviderId((prev) => prev || "google");
     };
-    window.addEventListener('set-map-theme', setThemeHandler);
+    window.addEventListener("set-map-theme", setThemeHandler);
 
     const channel = supabase
-      .channel('realtime_bus_map')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'bus_locations' }, () => {
-        fetchLocations();
+      .channel("realtime_bus_map")
+      .on("postgres_changes", { event: "*", schema: "public", table: "bus_locations" }, () => {
+        void fetchLocations();
       })
       .subscribe();
 
+    const pollTimer = setInterval(() => {
+      void fetchLocations();
+    }, 15000);
+
     return () => {
+      clearTimeout(initialFetchTimer);
+      clearInterval(pollTimer);
       supabase.removeChannel(channel);
-      window.removeEventListener('track-user', handleTrackUserEvent);
-      window.removeEventListener('toggle-map-layer', toggleLayerHandler);
-      window.removeEventListener('set-map-theme', setThemeHandler);
+      window.removeEventListener("track-user", handleTrackUserEvent);
+      window.removeEventListener("ubus-crowd-updated", handleCrowdUpdated);
+      window.removeEventListener("toggle-map-layer", toggleLayerHandler);
+      window.removeEventListener("set-map-theme", setThemeHandler);
     };
   }, [isClient, trackMe, fetchLocations]);
 
-  // Memoized markers for all buses with live animated movement for Bus 12
-  const markers = useMemo(() => busLocations.map((loc, index) => {
-    const busNum = loc.buses?.bus_no || 'BUS';
-    const isBus12 = busNum.includes("12") || busNum === "12";
-    const isSelected = Boolean(selectedBusNo && (busNum.includes(selectedBusNo) || selectedBusNo.includes(busNum)));
-    
-    const markerPosition: [number, number] = (isBus12 && animatedBusCoord)
-      ? animatedBusCoord
-      : [loc.latitude, loc.longitude];
-    
-    const displaySpeed = (isBus12 && animatedBusCoord) ? animatedSpeed : loc.speed;
+  // Center map smoothly when selectedBusNo changes
+  useEffect(() => {
+    if (!selectedBusNo || !mapInstanceRef.current) return;
+    const match = fusedFleet.find((b) => b.busNo === selectedBusNo);
+    if (match) {
+      mapInstanceRef.current.panTo([match.latitude, match.longitude], { animate: true });
+    }
+  }, [selectedBusNo, fusedFleet]);
 
-    return (
-      <Marker 
-        key={`${markerPosition[0]}-${markerPosition[1]}-${busNum}-${index}`}
-        position={markerPosition} 
-        icon={createBusIcon(busNum, displaySpeed, isSelected || isBus12)}
-        eventHandlers={{
-          click: () => onSelectBus?.({ ...loc, latitude: markerPosition[0], longitude: markerPosition[1], speed: displaySpeed }),
-        }}
-      >
-        <Popup className="bus-popup">
-          <div className="p-1 min-w-[130px]">
-            <div className="flex items-center justify-between">
-              <p className="text-blue-600 font-black text-sm uppercase m-0">Bus #{busNum}</p>
-              <span 
-                className="text-[9px] font-black px-1.5 py-0.5 rounded text-white"
-                style={{ backgroundColor: displaySpeed >= 30 ? '#22c55e' : displaySpeed >= 15 ? '#eab308' : '#ef4444' }}
-              >
-                {displaySpeed >= 30 ? 'Normal' : displaySpeed >= 15 ? 'Moderate' : 'Jam'}
-              </span>
-            </div>
-            <p className="text-slate-500 text-xs font-semibold m-0 mt-1">{loc.buses?.route_name || 'Campus Route'}</p>
-            
-            {loc.buses?.driver_number && (
-              <div className="mt-1.5">
-                <span className={`text-[8px] font-black px-1.5 py-0.5 rounded uppercase tracking-wider ${
-                  loc.buses.driver_number === 'seats_available'
-                    ? 'bg-green-100 text-green-700 border border-green-200'
-                    : loc.buses.driver_number === 'standing_only'
-                    ? 'bg-yellow-100 text-yellow-800 border border-yellow-200'
-                    : 'bg-red-100 text-red-700 border border-red-200'
-                }`}>
-                  {loc.buses.driver_number === 'seats_available'
-                    ? '💺 Seats Open'
-                    : loc.buses.driver_number === 'standing_only'
-                    ? '🚶 Standing Room'
-                    : '⛔ Bus Full'}
-                </span>
+  const activeAnimatedCoord =
+    navigationRoute?.coordinates && navigationRoute.coordinates.length >= 2 ? animatedBusCoord : null;
+
+  // Memoized markers for fused fleet with source & freshness confidence
+  const markers = useMemo(
+    () =>
+      fusedFleet.map((bus) => {
+        const isBus12 = bus.busNo === "12";
+        const isSelected = Boolean(selectedBusNo && bus.busNo === selectedBusNo);
+
+        const markerPosition: [number, number] =
+          isBus12 && activeAnimatedCoord ? activeAnimatedCoord : [bus.latitude, bus.longitude];
+        const displaySpeed = isBus12 && activeAnimatedCoord ? animatedSpeed : bus.speed;
+
+        const busItemForCallback: BusLocationItem = {
+          latitude: markerPosition[0],
+          longitude: markerPosition[1],
+          speed: displaySpeed,
+          buses: {
+            bus_no: bus.busNo,
+            route_name: bus.routeName,
+            driver_number: bus.occupancy,
+            status: bus.confidence,
+          },
+        };
+
+        return (
+          <Marker
+            key={`bus-${bus.busNo}`}
+            position={markerPosition}
+            icon={createBusIcon(bus.busNo, bus.confidence, bus.source, isSelected)}
+            eventHandlers={{
+              click: () => onSelectBus?.(busItemForCallback),
+            }}
+          >
+            <Popup className="bus-popup">
+              <div className="p-1 min-w-[155px] space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-slate-900 font-black text-sm uppercase m-0">Bus {bus.busNo}</p>
+                  <span
+                    className="text-[9px] font-black px-1.5 py-0.5 rounded text-white"
+                    style={{
+                      backgroundColor:
+                        bus.confidence === "live"
+                          ? bus.source === "rider"
+                            ? "#0284c7"
+                            : "#16a34a"
+                          : "#64748b",
+                    }}
+                  >
+                    {bus.freshnessLabel}
+                  </span>
+                </div>
+                <p className="text-slate-600 text-xs font-semibold m-0">{bus.routeName}</p>
+                <p className="text-slate-500 text-[11px] m-0">
+                  Near {bus.nearestStopName} • {displaySpeed} km/h
+                </p>
+
+                <div className="pt-0.5">
+                  <span
+                    className={`text-[9px] font-black px-1.5 py-0.5 rounded uppercase tracking-wider ${
+                      bus.occupancy === "seats_available"
+                        ? "bg-green-100 text-green-700 border border-green-200"
+                        : bus.occupancy === "standing_only"
+                        ? "bg-yellow-100 text-yellow-800 border border-yellow-200"
+                        : "bg-red-100 text-red-700 border border-red-200"
+                    }`}
+                  >
+                    {bus.occupancy === "seats_available"
+                      ? "Seats Open"
+                      : bus.occupancy === "standing_only"
+                      ? "Standing Room"
+                      : "Bus Full"}
+                  </span>
+                </div>
               </div>
-            )}
-          </div>
-        </Popup>
-      </Marker>
-    );
-  }), [busLocations, animatedBusCoord, animatedSpeed, selectedBusNo, createBusIcon, onSelectBus]);
+            </Popup>
+          </Marker>
+        );
+      }),
+    [fusedFleet, activeAnimatedCoord, animatedSpeed, selectedBusNo, createBusIcon, onSelectBus]
+  );
 
   if (!isClient) return null;
 
@@ -769,6 +840,7 @@ export default function Map({
           navigationRoute={navigationRoute}
           userCoords={userCoords}
           selectedBusNo={selectedBusNo}
+          fleet={fusedFleet}
           theme={theme}
           isFullscreen={isFullscreen}
           layerControl={renderLayerControl()}
@@ -958,6 +1030,25 @@ export default function Map({
 
         {/* Live Active Buses */}
         {markers}
+
+        {/* Crowd Traffic Jam Reports */}
+        {crowdJams.map((jam, idx) => (
+          <Marker
+            key={jam.id || `jam-${idx}`}
+            position={[jam.latitude, jam.longitude]}
+            icon={createJamIcon(jam.level)}
+          >
+            <Popup>
+              <div className="p-1 text-xs space-y-0.5">
+                <p className="font-black text-red-600 m-0">
+                  {jam.level === "congested" ? "Heavy Jam Report" : jam.level === "moderate" ? "Slow Traffic Report" : "Clear Corridor"}
+                </p>
+                <p className="font-semibold text-slate-700 m-0">{jam.stopName || "Corridor"}</p>
+                {jam.note && <p className="text-slate-500 m-0">{jam.note}</p>}
+              </div>
+            </Popup>
+          </Marker>
+        ))}
       </MapContainer>
 
       {/* --- GPS STATUS TOAST NOTICE --- */}

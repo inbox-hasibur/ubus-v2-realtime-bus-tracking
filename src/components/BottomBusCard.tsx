@@ -14,6 +14,8 @@ export interface BottomBusCardData {
   occupancy?: "seats_available" | "standing_only" | "full" | string;
   trafficLevel?: "smooth" | "moderate" | "congested";
   vehicleCount?: number;
+  freshnessLabel?: string;
+  source?: "driver" | "rider" | "estimated";
 }
 
 interface BottomBusCardProps {
@@ -58,33 +60,48 @@ export default function BottomBusCard({
 
         {/* 1. Bus Current Location Row (Always visible, even when minimized) */}
         <div>
-          <p className={`text-[9px] font-bold uppercase tracking-wider mb-0.5 flex items-center gap-1 leading-none ${
-            isLight ? "text-slate-500" : "text-slate-400"
-          }`}>
-            <MapPin className="w-2.5 h-2.5 text-[#facc15]" />
-            <span>Bus current location</span>
-          </p>
+          <div className="flex items-center justify-between gap-2 mb-1">
+            <p className={`text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 leading-none ${
+              isLight ? "text-slate-600" : "text-slate-400"
+            }`}>
+              <MapPin className="w-3 h-3 text-[#eab308]" />
+              <span>Bus current location</span>
+            </p>
+            {data.freshnessLabel && (
+              <span className={`text-[10px] font-black px-1.5 py-0.5 rounded tabular-nums ${
+                data.source === "rider"
+                  ? "bg-sky-500/15 text-sky-500"
+                  : data.source === "driver"
+                  ? "bg-emerald-500/15 text-emerald-500"
+                  : isLight
+                  ? "bg-slate-100 text-slate-600"
+                  : "bg-white/5 text-slate-400"
+              }`}>
+                {data.freshnessLabel}
+              </span>
+            )}
+          </div>
           <div
             onClick={() => setIsExpanded(!isExpanded)}
-            className={`flex items-center gap-2.5 border rounded-lg p-1.5 sm:p-2 cursor-pointer ${
+            className={`flex items-center gap-2.5 border rounded-xl p-2 cursor-pointer ${
               isLight ? "bg-slate-100 border-slate-200" : "bg-[#1b1e1a] border-[#2f352d]"
             }`}
           >
-            {/* Yellow Square Bus Number Badge */}
-            <div className="w-9 h-7 sm:h-8 rounded-lg bg-[#facc15] text-black font-black text-xs flex items-center justify-center shrink-0 shadow-md">
-              {data.busNo || "12"}
+            {/* Yellow Rounded Bus Number Badge */}
+            <div className="min-w-[38px] px-2 h-8 rounded-lg bg-[#facc15] text-black font-black text-xs flex items-center justify-center shrink-0 shadow-sm">
+              {data.busNo || "19"}
             </div>
             <div className="flex-1 min-w-0 pr-1">
-              <p className={`text-xs sm:text-sm font-black truncate ${
+              <p className={`text-xs sm:text-sm font-black leading-snug truncate ${
                 isLight ? "text-slate-900" : "text-slate-100"
               }`}>
-                {data.currentLocationName || "Hossen Market, Tongi, Gazipur"}
+                {data.currentLocationName || "Abdullahpur Bus Stand"}
               </p>
             </div>
-            <span className={`text-[10px] font-black px-2 py-1 rounded shrink-0 ${
-              isLight ? "bg-white text-slate-700 border border-slate-200" : "bg-[#141613] text-[#facc15] border border-[#262a25]"
+            <span className={`text-[11px] font-black px-2 py-1 rounded-lg shrink-0 tabular-nums ${
+              isLight ? "bg-white text-slate-800 border border-slate-200" : "bg-[#141613] text-[#facc15] border border-[#262a25]"
             }`}>
-              {data.etaToNext || "00:12 M"}
+              {data.etaToNext || "06 MIN"}
             </span>
           </div>
         </div>

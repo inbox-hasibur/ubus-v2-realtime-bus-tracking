@@ -1,7 +1,6 @@
 "use client";
 
 import { Navigation2, RotateCcw, MapPin, Bus, Compass, Loader2, X } from "lucide-react";
-import { PanelCard, InfoBlock } from "@/components/DashboardUI";
 import { KNOWN_STOPS } from "@/lib/routing";
 
 export interface JourneyInfo {
@@ -10,7 +9,7 @@ export interface JourneyInfo {
   finalDestination: string;
   eta: string;
   distanceKm?: number;
-  trafficLevel?: 'smooth' | 'moderate' | 'congested';
+  trafficLevel?: "smooth" | "moderate" | "congested";
   trafficLabel?: string;
   trafficColor?: string;
   nearestBus?: string;
@@ -30,6 +29,7 @@ interface RightPanelProps {
   onReset: () => void;
   onUseMyLocation?: () => void;
   onClose?: () => void;
+  theme?: "dark" | "light";
 }
 
 export default function RightPanel({
@@ -46,130 +46,169 @@ export default function RightPanel({
   onReset,
   onUseMyLocation,
   onClose,
+  theme = "dark",
 }: RightPanelProps) {
+  const isLight = theme === "light";
+
+  const cardCls = isLight
+    ? "bg-white border-slate-200 text-slate-900 shadow-xl"
+    : "bg-[#161916] border-[#262a25] text-white shadow-2xl";
+
+  const blockCls = isLight
+    ? "bg-slate-50 border-slate-200 text-slate-900"
+    : "bg-[#1b1e1a] border-[#2f352d] text-slate-100";
+
   return (
-    <div className={`fixed sm:absolute top-14 sm:top-20 right-3 left-3 sm:left-auto w-auto sm:w-[340px] max-h-[calc(100dvh-145px)] overflow-y-auto custom-scrollbar space-y-3 z-[600] transition-all duration-300 ${isOpen ? 'translate-x-0 opacity-100' : 'translate-x-[120%] opacity-0 pointer-events-none'}`}>
+    <div
+      className={`fixed sm:absolute top-14 sm:top-20 right-3 left-3 sm:left-auto w-auto sm:w-[340px] max-h-[calc(100dvh-145px)] overflow-y-auto custom-scrollbar space-y-3 z-[600] transition-all duration-300 ${
+        isOpen ? "translate-x-0 opacity-100" : "translate-x-[120%] opacity-0 pointer-events-none"
+      }`}
+    >
       {onClose && (
         <div className="flex justify-end">
           <button
             type="button"
             onClick={onClose}
-            className="px-2.5 py-1 rounded-lg bg-[#161916]/95 border border-[#262a25] text-slate-300 hover:text-white text-xs font-bold flex items-center gap-1 shadow-xl"
+            className={`h-8 px-3 rounded-lg border text-xs font-bold flex items-center gap-1.5 shadow-lg ${
+              isLight
+                ? "bg-white/95 border-slate-300 text-slate-700 hover:text-black"
+                : "bg-[#161916]/95 border-[#262a25] text-slate-300 hover:text-white"
+            }`}
           >
             <X className="w-3.5 h-3.5" />
             <span>Close</span>
           </button>
         </div>
       )}
-      
+
       {/* Live Estimated Travel Time Card */}
-      <PanelCard title="Live Estimated Travel Time">
-        <div className="flex flex-col bg-[#121410] rounded-xl overflow-hidden shadow-lg border border-[#262a25]">
+      <div className={`p-4 rounded-xl border space-y-3 ${cardCls}`}>
+        <h3 className={`text-xs font-black uppercase tracking-wider ${isLight ? "text-slate-500" : "text-slate-400"}`}>
+          Live Estimated Travel Time
+        </h3>
+
+        <div className={`flex flex-col rounded-xl overflow-hidden border ${isLight ? "border-slate-200" : "border-[#262a25]"}`}>
           <div className="flex">
-            <div className="flex-1 p-3.5 text-center border-r border-[#242823] bg-[#121410]">
-              <p className="text-xl font-black text-white tracking-tight">{journeyInfo.eta}</p>
-              <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
+            <div className={`flex-1 p-3.5 text-center border-r ${isLight ? "bg-slate-50 border-slate-200" : "bg-[#121410] border-[#242823]"}`}>
+              <p className="text-xl font-black tracking-tight tabular-nums">{journeyInfo.eta}</p>
+              <p className={`text-[10px] font-bold uppercase tracking-wider mt-0.5 tabular-nums ${isLight ? "text-slate-500" : "text-slate-400"}`}>
                 {journeyInfo.distanceKm ? `${journeyInfo.distanceKm} km trip` : "Estimated ETA"}
               </p>
             </div>
-            <div className="flex-1 p-3 text-center flex flex-col items-center justify-center bg-[#1b1e1a]">
-              <p className="text-xs font-black text-slate-200 uppercase tracking-wider truncate max-w-[130px]">
+            <div className={`flex-1 p-3 text-center flex flex-col items-center justify-center ${isLight ? "bg-white" : "bg-[#1b1e1a]"}`}>
+              <p className="text-xs font-black uppercase tracking-wider truncate max-w-[130px]">
                 {journeyInfo.finalDestination}
               </p>
-              <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Destination</span>
+              <span className={`text-[10px] font-bold uppercase tracking-wider mt-0.5 ${isLight ? "text-slate-500" : "text-slate-400"}`}>
+                Destination
+              </span>
             </div>
           </div>
 
-          {/* Live Traffic Condition Bar */}
           {journeyInfo.trafficLabel && (
-            <div className="px-3 py-1.5 bg-[#0e100f] border-t border-[#242823] flex items-center justify-between">
+            <div
+              className={`px-3 py-2 border-t flex items-center justify-between ${
+                isLight ? "bg-slate-100 border-slate-200" : "bg-[#0e100f] border-[#242823]"
+              }`}
+            >
               <div className="flex items-center gap-1.5">
                 <span
                   className="w-2 h-2 rounded-full animate-pulse"
-                  style={{ backgroundColor: journeyInfo.trafficColor || '#22c55e' }}
+                  style={{ backgroundColor: journeyInfo.trafficColor || "#22c55e" }}
                 />
-                <span className="text-[10px] font-bold text-slate-300 uppercase tracking-wide">
-                  Traffic: {journeyInfo.trafficLabel}
+                <span className={`text-[11px] font-bold uppercase tracking-wide ${isLight ? "text-slate-700" : "text-slate-300"}`}>
+                  {journeyInfo.trafficLabel}
                 </span>
               </div>
               {isNavigating && (
-                <span className="text-[8px] font-black text-[#facc15] bg-[#28230b] px-2 py-0.5 rounded-md border border-[#4c4217]">
-                  ACTIVE ROUTE
+                <span className="text-[9px] font-black text-black bg-[#facc15] px-2 py-0.5 rounded-md">
+                  ACTIVE
                 </span>
               )}
             </div>
           )}
         </div>
-      </PanelCard>
+      </div>
 
       {/* Live Travel Information Card */}
-      <PanelCard title="Live Travel Information">
-        <div className="space-y-2">
-          <InfoBlock 
-            label="Current Location / Origin" 
-            value={journeyInfo.currentLocation} 
-          />
-          <InfoBlock 
-            label="Nearest Active Bus" 
-            value={journeyInfo.nearestBus || "Searching active buses..."} 
-            subValue={journeyInfo.nextStop}
-          />
-          <InfoBlock 
-            label="Destination" 
-            value={journeyInfo.finalDestination} 
-            subValue={journeyInfo.eta} 
-          />
+      <div className={`p-4 rounded-xl border space-y-2.5 ${cardCls}`}>
+        <h3 className={`text-xs font-black uppercase tracking-wider ${isLight ? "text-slate-500" : "text-slate-400"}`}>
+          Trip Telemetry
+        </h3>
+        <div className={`rounded-xl p-3 border ${blockCls}`}>
+          <p className={`text-[10px] font-bold uppercase tracking-wider ${isLight ? "text-slate-500" : "text-slate-400"}`}>
+            Origin / Pickup
+          </p>
+          <p className="text-xs font-bold leading-snug mt-0.5 truncate">{journeyInfo.currentLocation}</p>
         </div>
-      </PanelCard>
+        <div className={`rounded-xl p-3 border ${blockCls}`}>
+          <p className={`text-[10px] font-bold uppercase tracking-wider ${isLight ? "text-slate-500" : "text-slate-400"}`}>
+            Nearest Active Bus
+          </p>
+          <p className="text-xs font-bold leading-snug mt-0.5">{journeyInfo.nearestBus || "Monitoring active buses..."}</p>
+          <p className={`text-[11px] mt-0.5 ${isLight ? "text-slate-500" : "text-slate-400"}`}>{journeyInfo.nextStop}</p>
+        </div>
+      </div>
 
-      {/* Input Action Card (Exact Figma Dark Theme) */}
-      <div className="bg-[#161916] p-4 rounded-xl shadow-2xl border border-[#262a25] space-y-3 text-white">
-        
-        {/* Start Point Input with Quick GPS locator */}
+      {/* Input Action Card */}
+      <div className={`p-4 rounded-xl border space-y-3 ${cardCls}`}>
+        {/* Start Point */}
         <div className="relative group">
-          <div className="flex items-center justify-between mb-1 ml-0.5">
-            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Start Point</label>
+          <div className="flex items-center justify-between mb-1">
+            <label className={`text-[11px] font-bold uppercase tracking-wider ${isLight ? "text-slate-600" : "text-slate-400"}`}>
+              Start Point
+            </label>
             {onUseMyLocation && (
-              <button 
-                type="button" 
+              <button
+                type="button"
                 onClick={onUseMyLocation}
-                className="text-[9px] font-bold text-[#facc15] hover:underline flex items-center gap-1 uppercase tracking-tight"
+                className="text-[11px] font-bold text-amber-600 dark:text-[#facc15] hover:underline flex items-center gap-1"
               >
-                <Compass className="w-3 h-3" /> Use My GPS
+                <Compass className="w-3 h-3" /> Use GPS
               </button>
             )}
           </div>
           <div className="relative">
-            <input 
-              type="text" 
-              placeholder={currentLocation ?? "Enter start or 'My Location'..."} 
+            <input
+              type="text"
+              placeholder={currentLocation ?? "Enter start or 'My Location'..."}
               value={startPoint}
               onChange={(e) => setStartPoint(e.target.value)}
-              className="w-full bg-[#121410] text-white text-xs font-bold p-2.5 pr-9 rounded-xl outline-none placeholder:text-slate-600 border border-[#262a25] focus:border-[#facc15] transition-all" 
+              className={`w-full h-10 text-xs font-bold px-3 pr-9 rounded-xl outline-none border transition-all ${
+                isLight
+                  ? "bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-slate-900"
+                  : "bg-[#121410] border-[#262a25] text-white placeholder:text-slate-600 focus:border-[#facc15]"
+              }`}
             />
-            <Navigation2 className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-3 group-focus-within:text-[#facc15]" />
-          </div>
-        </div>
-         
-        {/* Destination Input */}
-        <div className="relative">
-          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider ml-0.5 mb-1 block">Destination</label>
-          <div className="relative">
-            <input 
-              type="text" 
-              placeholder="e.g. IUBAT Campus, Abdullahpur..." 
-              value={destination}
-              onChange={(e) => setDestination(e.target.value)}
-              className="w-full bg-[#121410] text-white text-xs font-bold p-2.5 pr-9 rounded-xl outline-none placeholder:text-slate-600 border border-[#262a25] focus:border-[#facc15] transition-all" 
-            />
-            <MapPin className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-3 group-focus-within:text-[#facc15]" />
+            <Navigation2 className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-3" />
           </div>
         </div>
 
-        {/* Quick University Stop Selector Chips */}
+        {/* Destination */}
         <div>
-          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider ml-0.5 mb-1.5 block">
-            Popular Campus Stops:
+          <label className={`text-[11px] font-bold uppercase tracking-wider mb-1 block ${isLight ? "text-slate-600" : "text-slate-400"}`}>
+            Destination
+          </label>
+          <div className="relative">
+            <input
+              type="text"
+              placeholder="e.g. IUBAT Campus, Abdullahpur..."
+              value={destination}
+              onChange={(e) => setDestination(e.target.value)}
+              className={`w-full h-10 text-xs font-bold px-3 pr-9 rounded-xl outline-none border transition-all ${
+                isLight
+                  ? "bg-slate-50 border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-slate-900"
+                  : "bg-[#121410] border-[#262a25] text-white placeholder:text-slate-600 focus:border-[#facc15]"
+              }`}
+            />
+            <MapPin className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-3" />
+          </div>
+        </div>
+
+        {/* Quick Stop Chips */}
+        <div>
+          <span className={`text-[10px] font-bold uppercase tracking-wider mb-1.5 block ${isLight ? "text-slate-500" : "text-slate-400"}`}>
+            Quick Stops
           </span>
           <div className="flex flex-wrap gap-1.5">
             {KNOWN_STOPS.slice(0, 5).map((stop) => (
@@ -177,25 +216,28 @@ export default function RightPanel({
                 key={stop.id}
                 type="button"
                 onClick={() => setDestination(stop.name)}
-                className={`text-[9px] font-extrabold px-2 py-0.5 rounded-lg border transition-all ${
+                className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border transition-all ${
                   destination === stop.name
-                    ? 'bg-[#facc15] text-black border-[#facc15] shadow-sm font-black'
-                    : 'bg-[#1b1e1a] text-slate-300 border-[#2f352d] hover:bg-[#252a23]'
+                    ? "bg-[#facc15] text-black border-[#facc15] font-black"
+                    : isLight
+                    ? "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200"
+                    : "bg-[#1b1e1a] text-slate-300 border-[#2f352d] hover:bg-[#252a23]"
                 }`}
               >
-                {stop.name.split('(')[0].trim()}
+                {stop.name.split("(")[0].trim()}
               </button>
             ))}
           </div>
         </div>
 
-        {/* Action Buttons */}
+        {/* Actions */}
         <div className="flex gap-2 pt-1">
-          <button 
+          <button
             type="button"
             onClick={onStart}
             disabled={isLoadingRoute}
-            className="flex-1 bg-[#facc15] hover:bg-[#eab308] text-black py-2.5 rounded-xl font-black text-xs uppercase tracking-wider shadow-md shadow-yellow-500/20 active:scale-95 transition-all flex items-center justify-center gap-1.5 disabled:opacity-50">
+            className="flex-1 h-10 bg-[#facc15] hover:bg-[#eab308] text-black rounded-xl font-black text-xs uppercase tracking-wider shadow-md active:scale-95 transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
+          >
             {isLoadingRoute ? (
               <>
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -204,19 +246,23 @@ export default function RightPanel({
             ) : (
               <>
                 <Bus className="w-3.5 h-3.5" />
-                <span>{isNavigating ? 'Update Route' : 'Start Navigation'}</span>
+                <span>{isNavigating ? "Update Route" : "Start Navigation"}</span>
               </>
             )}
           </button>
-          <button 
+          <button
             type="button"
             onClick={onReset}
             title="Reset Navigation"
-            className="bg-[#1b1e1a] hover:bg-[#252a23] text-slate-300 hover:text-white border border-[#2f352d] px-3 py-2.5 rounded-xl shadow-sm active:scale-95 transition-all">
-            <RotateCcw className="w-3.5 h-3.5" />
+            className={`h-10 px-3 rounded-xl border active:scale-95 transition-all ${
+              isLight
+                ? "bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200"
+                : "bg-[#1b1e1a] hover:bg-[#252a23] text-slate-300 hover:text-white border-[#2f352d]"
+            }`}
+          >
+            <RotateCcw className="w-4 h-4" />
           </button>
         </div>
-
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import TopNavbar from "@/components/TopNavbar";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import LandingPage from "@/components/LandingPage";
@@ -16,16 +16,24 @@ import DriverCockpit from "@/components/DriverCockpit";
 import AuthModal from "@/components/AuthModal";
 import NoticeBoardModal from "@/components/NoticeBoardModal";
 import UBusChatbot from "@/components/UBusChatbot";
-import { supabase } from "@/lib/supabase";
+import QuickRideModal from "@/components/QuickRideModal";
+import { useShakeDetector } from "@/hooks/useShakeDetector";
 import { 
   fetchOSRMRoute, 
   geocodeLocation, 
-  calculateDistanceKm, 
   RouteResult, 
-  KnownStop 
+  KnownStop,
+  CrowdJamSignal
 } from "@/lib/routing";
+import {
+  computeRealJourneyMetrics,
+  formatMinutesAsClock,
+  fuseFleetTelemetry,
+  type FusedBusTelemetry,
+} from "@/lib/transitEngine";
+import { ACTIVE_CAMPUS } from "@/lib/campusConfig";
 import { BusLocationItem } from "@/components/Map";
-import { SlidersHorizontal, Bus, Bell, Clock, Calendar } from "lucide-react";
+import { SlidersHorizontal, Bus, Bell, Clock, Calendar, Radio } from "lucide-react";
 
 const MapView = dynamic(() => import("@/components/Map"), { 
   ssr: false,
@@ -51,38 +59,222 @@ export default function App() {
   const [userCoords, setUserCoords] = useState<[number, number] | null>(null);
 
   // Navigation States
-  const [startPoint, setStartPoint] = useState("Cherag ali bus stand, Tongi, Gazipur");
-  const [destination, setDestination] = useState("Kamarpara, IUBAT University");
+  const [startPoint, setStartPoint] = useState(ACTIVE_CAMPUS.defaultStartStop);
+  const [destination, setDestination] = useState(ACTIVE_CAMPUS.defaultDestination);
   const [navigationRoute, setNavigationRoute] = useState<RouteResult | null>(null);
   const [isNavigating, setIsNavigating] = useState(false);
   const [isLoadingRoute, setIsLoadingRoute] = useState(false);
   const [selectedBusNo, setSelectedBusNo] = useState<string | null>("19");
 
-  // Bottom Floating Card Data
+  // Crowdsourced Rider, Jam Layer & Shake-to-Report States
+  const [fleet, setFleet] = useState<FusedBusTelemetry[]>(() => fuseFleetTelemetry([]));
+  const [crowdJams, setCrowdJams] = useState<CrowdJamSignal[]>([]);
+  const [isQuickRideOpen, setIsQuickRideOpen] = useState(false);
+  const [shakeEnabled, setShakeEnabled] = useState<boolean>(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("ubus_shake_enabled") !== "false";
+    }
+    return true;
+  });
+  const [isSharingRide, setIsSharingRide] = useState(false);
+  const [sharingBusNo, setSharingBusNo] = useState("19");
+  const [riderPingCount, setRiderPingCount] = useState(0);
+  const riderWatchRef = useRef<number | null>(null);
+  const riderSessionRef = useRef<string>(`rider-${Math.random().toString(36).slice(2, 10)}`);
+
+  useShakeDetector({
+    enabled: shakeEnabled,
+    onShake: () => setIsQuickRideOpen(true),
+  });
+
+  const refreshCrowdSignals = useCallback(async () => {
+    try {
+      const res = await fetch("/api/crowd");
+      if (!res.ok) return;
+      const data = await res.json();
+      if (Array.isArray(data?.jamReports)) {
+        setCrowdJams(data.jamReports);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshCrowdSignals();
+    window.addEventListener("ubus-crowd-updated", refreshCrowdSignals);
+    return () => window.removeEventListener("ubus-crowd-updated", refreshCrowdSignals);
+  }, [refreshCrowdSignals]);
+
+  // Bottom Floating Card Data (derived from fused fleet telemetry)
   const [bottomBusData, setBottomBusData] = useState<BottomBusCardData>({
     busNo: "19",
-    currentLocationName: "Abdullahpur Bus Stand, Uttara",
-    nextStopName: "Kamarpara, IUBAT University",
-    etaToNext: "00:12 M",
-    destinationName: "Kamarpara, IUBAT University",
-    totalEta: "00:12 M",
-    speedKmh: 34,
+    currentLocationName: "Abdullahpur Bus Stand",
+    nextStopName: ACTIVE_CAMPUS.defaultStartStop,
+    etaToNext: "06 MIN",
+    destinationName: ACTIVE_CAMPUS.defaultDestination,
+    totalEta: "14 MIN",
+    speedKmh: 28,
     occupancy: "seats_available",
-    trafficLevel: "moderate",
-    vehicleCount: 14,
+    trafficLevel: "smooth",
+    freshnessLabel: "Schedule Est.",
+    source: "estimated",
   });
 
   const [journeyInfo, setJourneyInfo] = useState<JourneyInfo>({
-    currentLocation: "Cherag ali bus stand, Tongi, Gazipur",
-    nextStop: "Cherag Ali, Tongi, Gazipur",
-    finalDestination: "Kamarpara, IUBAT University",
-    eta: "00:12 M",
-    distanceKm: 6.8,
-    trafficLevel: "moderate",
-    trafficLabel: "Moderate Speed",
-    trafficColor: "#eab308",
-    nearestBus: "Bus #12 En Route",
+    currentLocation: ACTIVE_CAMPUS.defaultStartStop,
+    nextStop: ACTIVE_CAMPUS.defaultStartStop,
+    finalDestination: ACTIVE_CAMPUS.defaultDestination,
+    eta: "14 MIN",
+    distanceKm: 5.4,
+    trafficLevel: "smooth",
+    trafficLabel: "Clear Corridor",
+    trafficColor: "#22c55e",
+    nearestBus: "Bus 19 (Schedule Est.)",
   });
+
+  // Update real ETA & telemetry whenever fleet or selected bus changes (while not mid-custom-route)
+  const syncLiveMetricsFromFleet = useCallback(
+    (latestFleet: FusedBusTelemetry[], targetBusNo?: string | null) => {
+      const startCoord: [number, number] = userCoords || [23.9005, 90.4005];
+      const destCoord: [number, number] = ACTIVE_CAMPUS.campusGateCoords;
+      const metrics = computeRealJourneyMetrics(
+        startCoord,
+        destCoord,
+        latestFleet,
+        crowdJams,
+        targetBusNo ?? selectedBusNo
+      );
+      if (!metrics.activeBus) return;
+      const b = metrics.activeBus;
+      const hasJam = crowdJams.some((j) => j.level === "congested");
+      const hasSlow = crowdJams.some((j) => j.level === "moderate");
+
+      setBottomBusData((prev) => ({
+        ...prev,
+        busNo: b.busNo,
+        currentLocationName: `${b.nearestStopName} (${b.speed} km/h)`,
+        nextStopName: metrics.nearestToStart,
+        etaToNext: formatMinutesAsClock(metrics.etaToPickupMin),
+        destinationName: destination || ACTIVE_CAMPUS.defaultDestination,
+        totalEta: isNavigating && navigationRoute ? `${navigationRoute.durationMinutes} MIN` : formatMinutesAsClock(metrics.totalTripMin),
+        speedKmh: b.speed,
+        occupancy: b.occupancy,
+        trafficLevel: hasJam ? "congested" : hasSlow ? "moderate" : b.speed < 14 ? "congested" : "smooth",
+        freshnessLabel: b.freshnessLabel,
+        source: b.source,
+      }));
+
+      if (!isNavigating) {
+        setJourneyInfo({
+          currentLocation: startPoint || ACTIVE_CAMPUS.defaultStartStop,
+          nextStop: metrics.nearestToStart,
+          finalDestination: destination || ACTIVE_CAMPUS.defaultDestination,
+          eta: formatMinutesAsClock(metrics.totalTripMin),
+          distanceKm: parseFloat((metrics.busDistToStartKm + 3.2).toFixed(1)),
+          trafficLevel: hasJam ? "congested" : hasSlow ? "moderate" : "smooth",
+          trafficLabel: hasJam ? "Heavy Corridor Jam" : hasSlow ? "Moderate Flow" : "Clear Corridor",
+          trafficColor: hasJam ? "#ef4444" : hasSlow ? "#eab308" : "#22c55e",
+          nearestBus: `Bus ${b.busNo} (${b.freshnessLabel} • ${metrics.busDistToStartKm} km away)`,
+        });
+      }
+    },
+    [userCoords, crowdJams, selectedBusNo, destination, startPoint, isNavigating, navigationRoute]
+  );
+
+  const handleFleetUpdate = useCallback(
+    (nextFleet: FusedBusTelemetry[]) => {
+      setFleet(nextFleet);
+      syncLiveMetricsFromFleet(nextFleet);
+    },
+    [syncLiveMetricsFromFleet]
+  );
+
+  const sendRiderPing = useCallback(async (busNo: string, lat: number, lng: number, speed: number) => {
+    try {
+      const res = await fetch("/api/crowd", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "rider_ping",
+          bus_no: busNo,
+          latitude: lat,
+          longitude: lng,
+          speed,
+          session_id: riderSessionRef.current,
+        }),
+      });
+      if (res.ok) {
+        setRiderPingCount((c) => c + 1);
+        window.dispatchEvent(new CustomEvent("ubus-crowd-updated"));
+      }
+    } catch {
+      // ignore transient network error
+    }
+  }, []);
+
+  const handleStopSharingRide = useCallback(async () => {
+    if (riderWatchRef.current !== null && typeof navigator !== "undefined" && navigator.geolocation) {
+      navigator.geolocation.clearWatch(riderWatchRef.current);
+      riderWatchRef.current = null;
+    }
+    setIsSharingRide(false);
+    try {
+      await fetch("/api/crowd", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "stop_rider_ping",
+          bus_no: sharingBusNo,
+          session_id: riderSessionRef.current,
+        }),
+      });
+      window.dispatchEvent(new CustomEvent("ubus-crowd-updated"));
+    } catch {
+      // ignore
+    }
+  }, [sharingBusNo]);
+
+  const handleStartSharingRide = useCallback(
+    (busNo: string) => {
+      if (riderWatchRef.current !== null && typeof navigator !== "undefined" && navigator.geolocation) {
+        navigator.geolocation.clearWatch(riderWatchRef.current);
+      }
+      setSharingBusNo(busNo);
+      setSelectedBusNo(busNo);
+      setIsSharingRide(true);
+      setRiderPingCount(0);
+
+      if (typeof navigator !== "undefined" && navigator.geolocation) {
+        riderWatchRef.current = navigator.geolocation.watchPosition(
+          (pos) => {
+            const spd = pos.coords.speed ? Math.max(5, Math.round(pos.coords.speed * 3.6)) : 28;
+            setUserCoords([pos.coords.latitude, pos.coords.longitude]);
+            sendRiderPing(busNo, pos.coords.latitude, pos.coords.longitude, spd);
+          },
+          () => {
+            const base = fleet.find((f) => f.busNo === busNo);
+            const lat = base?.latitude || ACTIVE_CAMPUS.corridorCenter[0];
+            const lng = base?.longitude || ACTIVE_CAMPUS.corridorCenter[1];
+            sendRiderPing(busNo, lat, lng, 28);
+          },
+          { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+        );
+      } else {
+        const base = fleet.find((f) => f.busNo === busNo);
+        sendRiderPing(busNo, base?.latitude || ACTIVE_CAMPUS.corridorCenter[0], base?.longitude || ACTIVE_CAMPUS.corridorCenter[1], 28);
+      }
+    },
+    [fleet, sendRiderPing]
+  );
+
+  useEffect(() => {
+    return () => {
+      if (riderWatchRef.current !== null && typeof navigator !== "undefined" && navigator.geolocation) {
+        navigator.geolocation.clearWatch(riderWatchRef.current);
+      }
+    };
+  }, []);
 
   // Listen for user location events
   useEffect(() => {
@@ -163,16 +355,16 @@ export default function App() {
   }, [userCoords]);
 
   // Real Turn-by-Turn Navigation & Traffic Calculation
-  const handleStartNavigation = async () => {
+  const handleStartNavigation = useCallback(async (overrideStart?: string, overrideDest?: string, overrideBusNo?: string) => {
     setIsLoadingRoute(true);
 
     try {
       // 1. Resolve Start Coordinates
       let startCoords: [number, number] | null = null;
-      const targetStart = startPoint.trim() || "Cherag ali bus stand, Tongi, Gazipur";
+      const targetStart = (overrideStart ?? startPoint).trim() || ACTIVE_CAMPUS.defaultStartStop;
 
       if (targetStart.toLowerCase().includes("cherag")) {
-        startCoords = [23.9005, 90.4005]; // Tongi / Cherag Ali
+        startCoords = [23.9005, 90.4005];
       } else if (targetStart.toLowerCase().includes("my location") || targetStart.toLowerCase().includes("my gps")) {
         startCoords = userCoords || [23.8920, 90.4020];
       } else {
@@ -190,10 +382,10 @@ export default function App() {
 
       // 2. Resolve Destination Coordinates
       let destCoords: [number, number] | null = null;
-      const targetDest = destination.trim() || "Kamarpara, IUBAT University";
+      const targetDest = (overrideDest ?? destination).trim() || ACTIVE_CAMPUS.defaultDestination;
 
       if (targetDest.toLowerCase().includes("kamarpara") || targetDest.toLowerCase().includes("iubat")) {
-        destCoords = [23.8759, 90.3795]; // IUBAT Campus Main Gate
+        destCoords = ACTIVE_CAMPUS.campusGateCoords;
       } else {
         const destCoordMatch = targetDest.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
         if (destCoordMatch) {
@@ -204,72 +396,69 @@ export default function App() {
       }
 
       if (!destCoords) {
-        destCoords = [23.8759, 90.3795];
+        destCoords = ACTIVE_CAMPUS.campusGateCoords;
       }
 
-      // 3. Query Active Buses from Supabase
-      let nearestBusInfo: { bus_no: string; speed: number; distKm: number } | null = null;
-      let effectiveSpeed = 30; // default 30 km/h
+      // 3. Use fused live fleet + crowd jam layer
+      const metrics = computeRealJourneyMetrics(
+        startCoords,
+        destCoords,
+        fleet,
+        crowdJams,
+        overrideBusNo ?? selectedBusNo
+      );
+      const nearestBus = metrics.activeBus;
+      const effectiveSpeed = nearestBus && nearestBus.speed > 0 ? nearestBus.speed : 26;
 
-      const { data: busLocs } = await supabase
-        .from("bus_locations")
-        .select(`latitude, longitude, speed, buses(bus_no, route_name)`);
-
-      if (busLocs && busLocs.length > 0) {
-        let minDist = Infinity;
-        for (const loc of busLocs) {
-          const dist = calculateDistanceKm(startCoords[0], startCoords[1], loc.latitude, loc.longitude);
-          if (dist < minDist) {
-            minDist = dist;
-            const busObj = Array.isArray(loc.buses) ? loc.buses[0] : loc.buses;
-            nearestBusInfo = {
-              bus_no: busObj && typeof busObj === "object" && "bus_no" in busObj ? String(busObj.bus_no) : "12",
-              speed: loc.speed || 30,
-              distKm: dist,
-            };
-          }
-        }
-        if (nearestBusInfo && nearestBusInfo.speed > 0) {
-          effectiveSpeed = nearestBusInfo.speed;
-        }
-      }
-
-      // 4. Request Real Road Polyline from OSRM with live traffic segments
-      const route = await fetchOSRMRoute(startCoords, destCoords, effectiveSpeed, busLocs || []);
+      // 4. Request Real Road Polyline from OSRM with stop-dwell + ripple + crowd jam layer
+      const route = await fetchOSRMRoute(
+        startCoords,
+        destCoords,
+        effectiveSpeed,
+        fleet.map((b) => ({ latitude: b.latitude, longitude: b.longitude, speed: b.speed })),
+        undefined,
+        crowdJams
+      );
 
       if (route) {
         setNavigationRoute(route);
         setIsNavigating(true);
-        setSelectedBusNo(nearestBusInfo?.bus_no || "12");
+        if (nearestBus) setSelectedBusNo(nearestBus.busNo);
 
         const etaFormatted = `${route.durationMinutes} MIN`;
-        const nearestText = nearestBusInfo 
-          ? `Bus #${nearestBusInfo.bus_no} (${nearestBusInfo.speed} km/h • ${nearestBusInfo.distKm} km away)`
-          : "Bus #12 Active (Tongi-Campus)";
+        const nearestText = nearestBus
+          ? `Bus ${nearestBus.busNo} (${nearestBus.freshnessLabel} • ${metrics.busDistToStartKm} km away)`
+          : "Monitoring corridor buses";
 
         setJourneyInfo({
           currentLocation: targetStart,
-          nextStop: "Cherag Ali, Tongi, Gazipur",
+          nextStop: metrics.nearestToStart,
           finalDestination: targetDest,
           eta: etaFormatted,
           distanceKm: route.distanceKm,
           trafficLevel: route.trafficLevel,
-          trafficLabel: route.trafficLevel === "smooth" ? "Smooth Flow" : route.trafficLevel === "moderate" ? "Moderate Speed" : "Heavy Traffic Jam",
+          trafficLabel:
+            route.trafficLevel === "smooth"
+              ? "Smooth Flow"
+              : route.trafficLevel === "moderate"
+              ? "Moderate Speed"
+              : "Heavy Traffic Jam",
           trafficColor: route.trafficColor,
           nearestBus: nearestText,
         });
 
         setBottomBusData({
-          busNo: nearestBusInfo?.bus_no || "12",
-          currentLocationName: "Hossen Market, Tongi, Gazipur",
-          nextStopName: targetStart,
-          etaToNext: "00:12 M",
+          busNo: nearestBus?.busNo || "19",
+          currentLocationName: nearestBus ? `${nearestBus.nearestStopName} (${nearestBus.speed} km/h)` : metrics.nearestToBus,
+          nextStopName: metrics.nearestToStart,
+          etaToNext: formatMinutesAsClock(metrics.etaToPickupMin),
           destinationName: targetDest,
           totalEta: etaFormatted,
           speedKmh: effectiveSpeed,
-          occupancy: "seats_available",
+          occupancy: nearestBus?.occupancy || "seats_available",
           trafficLevel: route.trafficLevel,
-          vehicleCount: 16,
+          freshnessLabel: nearestBus?.freshnessLabel || "Schedule Est.",
+          source: nearestBus?.source || "estimated",
         });
       }
     } catch (err) {
@@ -277,41 +466,47 @@ export default function App() {
     } finally {
       setIsLoadingRoute(false);
     }
-  };
+  }, [startPoint, destination, userCoords, fleet, crowdJams, selectedBusNo]);
+
+  // Listen for Track requests from BusSchedule
+  useEffect(() => {
+    const onTrackRoute = (e: Event) => {
+      const custom = e as CustomEvent<{ stopName?: string; busNo?: string }>;
+      const stopName = custom.detail?.stopName || ACTIVE_CAMPUS.defaultStartStop;
+      const busNo = custom.detail?.busNo || "19";
+      setStartPoint(stopName);
+      setDestination(ACTIVE_CAMPUS.defaultDestination);
+      setSelectedBusNo(busNo);
+      setActiveTab("dashboard");
+      handleStartNavigation(stopName, ACTIVE_CAMPUS.defaultDestination, busNo);
+    };
+    window.addEventListener("ubus-track-route", onTrackRoute);
+    return () => window.removeEventListener("ubus-track-route", onTrackRoute);
+  }, [handleStartNavigation]);
 
   // Reset Navigation
   const handleResetNavigation = () => {
-    setStartPoint("Cherag ali bus stand, Tongi, Gazipur");
-    setDestination("Kamarpara, IUBAT University");
+    setStartPoint(ACTIVE_CAMPUS.defaultStartStop);
+    setDestination(ACTIVE_CAMPUS.defaultDestination);
     setNavigationRoute(null);
     setIsNavigating(false);
-    setJourneyInfo({
-      currentLocation: "Ready for trip",
-      nextStop: "Not started",
-      finalDestination: "IUBAT University",
-      eta: "-- MIN",
-      distanceKm: 0,
-      trafficLevel: "smooth",
-      trafficLabel: "Normal",
-      trafficColor: "#22c55e",
-      nearestBus: "Monitoring buses...",
-    });
+    syncLiveMetricsFromFleet(fleet);
   };
 
   const handleSelectStop = (stop: KnownStop) => {
     setDestination(stop.name);
-    setBottomBusData(prev => ({ ...prev, destinationName: stop.name }));
+    setBottomBusData((prev) => ({ ...prev, destinationName: stop.name }));
   };
 
   const handleSelectBus = (bus: BusLocationItem) => {
-    const busNo = bus.buses?.bus_no || "12";
+    const busNo = bus.buses?.bus_no || "19";
     setSelectedBusNo(busNo);
-    setBottomBusData(prev => ({
-      ...prev,
-      busNo,
-      currentLocationName: `Near ${bus.latitude.toFixed(4)}, ${bus.longitude.toFixed(4)}`,
-      speedKmh: bus.speed || 30,
-    }));
+    syncLiveMetricsFromFleet(fleet, busNo);
+  };
+
+  const handleFocusFleetBus = (bus: FusedBusTelemetry) => {
+    setSelectedBusNo(bus.busNo);
+    syncLiveMetricsFromFleet(fleet, bus.busNo);
   };
 
   const handleMapClick = (coords: [number, number]) => {
@@ -337,7 +532,7 @@ export default function App() {
           handleStartNavigation();
         }}
         onOpenDriver={() => {
-          window.location.href = "/driver";
+          setActiveTab("driver");
         }}
         onOpenAuth={(mode) => setAuthModal({ isOpen: true, mode })}
         onOpenNotices={() => setIsNoticeBoardOpen(true)}
@@ -375,11 +570,16 @@ export default function App() {
                 navigationRoute={navigationRoute}
                 userCoords={userCoords}
                 selectedBusNo={selectedBusNo}
+                fleet={fleet}
+                onFleetUpdate={handleFleetUpdate}
+                onFocusFleetBus={handleFocusFleetBus}
+                journeyInfo={journeyInfo}
+                bottomBusData={bottomBusData}
                 startPoint={startPoint}
                 setStartPoint={setStartPoint}
                 destination={destination}
                 setDestination={setDestination}
-                onEnter={handleStartNavigation}
+                onEnter={() => handleStartNavigation()}
                 onReset={handleResetNavigation}
                 onUseMyLocation={handleUseMyLocation}
                 onSelectBus={handleSelectBus}
@@ -390,6 +590,9 @@ export default function App() {
                 }}
                 onOpenNotices={() => setIsNoticeBoardOpen(true)}
                 onOpenAuth={(mode) => setAuthModal({ isOpen: true, mode })}
+                onOpenQuickRide={() => setIsQuickRideOpen(true)}
+                isSharingRide={isSharingRide}
+                sharingBusNo={sharingBusNo}
               />
 
               {/* Shared Desktop Footer */}
@@ -489,6 +692,7 @@ export default function App() {
                       onMapClick={handleMapClick}
                       onSelectBus={handleSelectBus}
                       onSelectStop={handleSelectStop}
+                      onFleetUpdate={handleFleetUpdate}
                     />
                   </div>
 
@@ -551,6 +755,21 @@ export default function App() {
 
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button
+                        type="button"
+                        onClick={() => setIsQuickRideOpen(true)}
+                        title="I'm On This Bus / Report Jam"
+                        className={`h-8 px-2 rounded-lg border shadow-md backdrop-blur-md flex items-center gap-1 text-[10px] font-black active:scale-95 transition-all ${
+                          isSharingRide
+                            ? "bg-sky-600 border-sky-500 text-white"
+                            : appTheme === "light"
+                            ? "bg-amber-50 border-amber-300 text-amber-900"
+                            : "bg-[#28230b]/95 border-[#4c4217] text-[#facc15]"
+                        }`}
+                      >
+                        <Radio className={`w-3 h-3 ${isSharingRide ? "animate-pulse" : ""}`} />
+                        <span>{isSharingRide ? sharingBusNo : "On Bus"}</span>
+                      </button>
+                      <button
                         onClick={() => setIsNoticeBoardOpen(true)}
                         title="Notices & Alerts"
                         className={`relative w-8 h-8 rounded-lg border shadow-md backdrop-blur-md flex items-center justify-center active:scale-95 transition-all ${
@@ -611,10 +830,11 @@ export default function App() {
                 journeyInfo={journeyInfo}
                 isNavigating={isNavigating}
                 isLoadingRoute={isLoadingRoute}
-                onStart={handleStartNavigation}
+                onStart={() => handleStartNavigation()}
                 onReset={handleResetNavigation}
                 onUseMyLocation={handleUseMyLocation}
                 onClose={() => setIsRightPanelOpen(false)}
+                theme={appTheme}
               />
 
               {activeTab === "schedule" && (
@@ -655,11 +875,12 @@ export default function App() {
         theme={appTheme}
       />
 
-      {/* --- Exact Figma Auth Modal (orca-paste-1792644520640-12d13ef8) --- */}
+      {/* --- Auth Modal --- */}
       <AuthModal
         isOpen={authModal.isOpen}
         onClose={() => setAuthModal({ isOpen: false, mode: "login" })}
         initialMode={authModal.mode}
+        theme={appTheme}
       />
 
       {/* --- Campus Notice Board & Live Transit Alerts Modal --- */}
@@ -667,6 +888,32 @@ export default function App() {
         isOpen={isNoticeBoardOpen}
         onClose={() => setIsNoticeBoardOpen(false)}
         theme={appTheme}
+        onOpenReportModal={() => setIsQuickRideOpen(true)}
+      />
+
+      {/* --- Crowdsourced Rider Check-In, Shake-to-Report & Feedback Modal --- */}
+      <QuickRideModal
+        isOpen={isQuickRideOpen}
+        onClose={() => setIsQuickRideOpen(false)}
+        theme={appTheme}
+        fleet={fleet}
+        selectedBusNo={selectedBusNo}
+        isSharingRide={isSharingRide}
+        sharingBusNo={sharingBusNo}
+        riderPingCount={riderPingCount}
+        onStartSharingRide={handleStartSharingRide}
+        onStopSharingRide={handleStopSharingRide}
+        shakeEnabled={shakeEnabled}
+        onToggleShake={() => {
+          setShakeEnabled((prev) => {
+            const next = !prev;
+            if (typeof window !== "undefined") {
+              localStorage.setItem("ubus_shake_enabled", String(next));
+            }
+            return next;
+          });
+        }}
+        onCrowdUpdated={refreshCrowdSignals}
       />
 
       {/* --- Bottom-Right Gemini AI Transit Assistant --- */}

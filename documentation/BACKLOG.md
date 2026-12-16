@@ -35,9 +35,26 @@
 - [x] Decluttered mobile map: `2D/3D` in top header gap and icon-only Overpass `<Radio />` in right stack
 - [x] Cleaned up `TopNavbar` & `DesktopDashboard` duplicate buttons, right-aligned theme toggle, and moved map controls into a Google-Maps-style right-side `<Layers />` popover (`Map.tsx`, `MapLibreView.tsx`)
 
-## Sprint 4 — Next Up (Pending)
-- [ ] Hydrate `BusSchedule.tsx` directly from Supabase `routes` table instead of `DEFAULT_BUS_ROUTES` fallback
-- [ ] Persist `ClassSchedule.tsx` entries per authenticated student in Supabase
-- [ ] Connect `NoticeBoardModal.tsx` to a live `notices` Supabase table
-- [ ] Fix OneDrive/Windows `maplibre-gl.css` Turbopack build or verify production build in CI
-- [ ] Add automated E2E / component tests for routing and schedule CRUD
+## Sprint 4 — Live Data, Complex Jam Layer & Multi-Campus Engine (Completed)
+- [x] Create multi-campus/organization configuration (`src/lib/campusConfig.ts`) for general-purpose portability
+- [x] Build multi-source telemetry & ETA fusion engine (`src/lib/transitEngine.ts`): deduplicate `bus_locations`, tag freshness/confidence (`Driver/IoT Live`, `Rider Live`, `Schedule Est.`), and compute real corridor ETAs (remove hardcoded mock times)
+- [x] Upgrade OSRM micro-segmentation (`src/lib/routing.ts`) with stop-dwell awareness, upstream jam ripple propagation, and crowd jam overlays
+- [x] Hydrate `BusSchedule.tsx` directly from Supabase `routes` table (all 19 routes + Metro/College/Azampur shuttles) with `"Track on Map"` action
+- [x] Persist `ClassSchedule.tsx` entries per student/user in Supabase `class_schedules` with day-of-week filter, live countdown, and departure reminder
+- [x] Connect `NoticeBoardModal.tsx` to live crowd jam alerts, active shuttle updates, and campus transit notices
+
+## Sprint 5 — Crowdsourced Rider GPS, Shake-to-Report & PWA (Completed)
+- [x] Build `/api/crowd` ingestion + consensus endpoint and clean single-row `bus_locations` updates in `/api/traffic`
+- [x] Add `QuickRideModal.tsx` + `useShakeDetector.ts` (`DeviceMotionEvent` shake popup + 1-tap button) for `"I'm On This Bus"` rider GPS sharing, seat occupancy reporting, jam reporting, and quick feedback
+- [x] Add `LiveFleetBar` / shuttle status selector so riders can inspect & focus any active bus or shuttle in 1 tap
+- [x] Add `public/manifest.json` and PWA metadata in `src/app/layout.tsx` for instant mobile home-screen installation
+
+## Sprint 6 — Design Principles & Production Build Polish (Completed)
+- [x] Apply the 8 design principles (*Emphasis, Contrast, Whitespace, Movement, Repetition, Proportion, Balance, Alignment*) plus typography (`Geist`, `tabular-nums`, clean `leading-*` line spacing) across all components and light/dark themes
+- [x] Fix light-mode contrast regressions (`NoticeBoardModal.tsx`, `RightPanel.tsx`, `AuthModal.tsx`, `DesktopDashboard.tsx`)
+- [x] Verify TypeScript (`tsc --noEmit`), ESLint (`npm run lint`), and Next.js production build (`npm run build`)
+
+## Sprint 7 — Next Up (Pending)
+- [ ] Add automated Playwright E2E and Vitest unit tests for `transitEngine.ts`, OSRM ripple segmentation, and schedule CRUD
+- [ ] Add optional Supabase tables (`crowd_reports`, `notices`) with RLS policies for durable multi-instance serverless persistence
+- [ ] Add background push/Web Notification reminders for class departure countdown alerts
