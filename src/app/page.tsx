@@ -311,6 +311,22 @@ export default function App() {
     return () => window.removeEventListener("user-location", handler);
   }, []);
 
+  useEffect(() => {
+    const handleOpenQuickRide = (e: Event) => {
+      const custom = e as CustomEvent<{ busNo?: string; toggle?: boolean }>;
+      if (custom.detail?.busNo) {
+        setSelectedBusNo(custom.detail.busNo);
+      }
+      if (custom.detail?.toggle) {
+        setIsQuickRideOpen((prev) => !prev);
+      } else {
+        setIsQuickRideOpen(true);
+      }
+    };
+    window.addEventListener("ubus-open-quick-ride", handleOpenQuickRide);
+    return () => window.removeEventListener("ubus-open-quick-ride", handleOpenQuickRide);
+  }, []);
+
   // Live time & date for mobile top bar
   const [mobileNow, setMobileNow] = useState<Date>(() => new Date());
   useEffect(() => {
@@ -596,7 +612,7 @@ export default function App() {
                 }}
                 onOpenNotices={() => setIsNoticeBoardOpen(true)}
                 onOpenAuth={(mode) => setAuthModal({ isOpen: true, mode })}
-                onOpenQuickRide={() => setIsQuickRideOpen(true)}
+                onOpenQuickRide={() => setIsQuickRideOpen((prev) => !prev)}
                 isSharingRide={isSharingRide}
                 sharingBusNo={sharingBusNo}
                 onFullscreenChange={setIsDesktopFullscreen}
@@ -743,7 +759,8 @@ export default function App() {
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         type="button"
-                        onClick={() => setIsQuickRideOpen(true)}
+                        data-quick-ride-trigger="true"
+                        onClick={() => setIsQuickRideOpen((prev) => !prev)}
                         title="I'm On This Bus / Report Jam"
                         className={`h-8 px-2.5 rounded-lg border shadow-md backdrop-blur-md flex items-center gap-1 text-[11px] font-black active:scale-95 transition-all ${
                           isSharingRide
@@ -896,6 +913,10 @@ export default function App() {
         theme={appTheme}
         fleet={fleet}
         selectedBusNo={selectedBusNo}
+        onSelectBusNo={(busNo) => {
+          setSelectedBusNo(busNo);
+          syncLiveMetricsFromFleet(fleet, busNo);
+        }}
         isSharingRide={isSharingRide}
         sharingBusNo={sharingBusNo}
         riderPingCount={riderPingCount}

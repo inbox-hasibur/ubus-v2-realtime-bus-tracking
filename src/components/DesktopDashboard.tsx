@@ -339,6 +339,7 @@ export default function DesktopDashboard({
             {onOpenQuickRide && (
               <button
                 type="button"
+                data-quick-ride-trigger="true"
                 onClick={onOpenQuickRide}
                 className={`h-9 px-3.5 rounded-xl text-xs font-black shadow-xl border flex items-center gap-1.5 active:scale-95 transition-all ${
                   isSharingRide
@@ -1205,6 +1206,7 @@ export default function DesktopDashboard({
                   {onOpenQuickRide && (
                     <button
                       type="button"
+                      data-quick-ride-trigger="true"
                       onClick={onOpenQuickRide}
                       className={`h-9 border font-black text-xs px-3.5 rounded-xl transition-all flex items-center gap-1.5 active:scale-95 ${
                         isSharingRide

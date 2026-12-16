@@ -1,23 +1,18 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useMemo, useRef } from "react";
 import {
   Bus,
   MapPin,
   AlertTriangle,
   Navigation,
   ChevronDown,
-  ArrowUpDown,
-  X,
-  Check,
   Flag,
 } from "lucide-react";
 import { CrowdJamSignal } from "@/lib/routing";
 import {
   buildLiveRouteTimeline,
   FusedBusTelemetry,
-  getSortedBusCatalog,
 } from "@/lib/transitEngine";
 
 interface RouteTimelineProps {
@@ -48,18 +43,7 @@ export default function RouteTimeline({
   onFocusStop,
 }: RouteTimelineProps) {
   const isLight = theme === "light";
-  const [isBusPickerOpen, setIsBusPickerOpen] = useState(false);
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
-  const [pickerPos, setPickerPos] = useState<{
-    top?: number;
-    left?: number;
-    right?: number;
-    bottom?: number;
-    isMobile: boolean;
-  }>({ isMobile: false });
 
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const pickerRef = useRef<HTMLDivElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const activeBusAnchorRef = useRef<HTMLDivElement | null>(null);
 
@@ -82,8 +66,6 @@ export default function RouteTimeline({
     return [active, "19", "Metro-S1"];
   }, [timeline.busNo]);
 
-  const catalog = useMemo(() => getSortedBusCatalog(fleet, sortOrder), [fleet, sortOrder]);
-
   // Keep the active bus position centered within the timeline's own scroll box when switching buses
   useEffect(() => {
     const scroller = scrollContainerRef.current;
@@ -95,65 +77,19 @@ export default function RouteTimeline({
     scroller.scrollTop += offset;
   }, [timeline.busNo]);
 
-  // Close the non-blurred side picker on outside click or Escape
-  useEffect(() => {
-    if (!isBusPickerOpen) return;
-    const onPointerDown = (e: MouseEvent | TouchEvent) => {
-      const target = e.target as Node;
-      if (
-        pickerRef.current &&
-        !pickerRef.current.contains(target) &&
-        containerRef.current &&
-        !containerRef.current.contains(target)
-      ) {
-        setIsBusPickerOpen(false);
-      }
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsBusPickerOpen(false);
-    };
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("touchstart", onPointerDown);
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("touchstart", onPointerDown);
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [isBusPickerOpen]);
-
-  const handleOpenPickerBeside = () => {
-    if (isBusPickerOpen) {
-      setIsBusPickerOpen(false);
-      return;
-    }
+  const handleOpenAllBuses = () => {
     if (typeof window !== "undefined") {
-      const card = containerRef.current?.closest("[data-timeline-card='true']") as HTMLElement | null;
-      const rect = (card || containerRef.current)?.getBoundingClientRect();
-      if (window.innerWidth < 768 || !rect) {
-        setPickerPos({ isMobile: true, bottom: 82 });
-      } else {
-        const cardCenterX = rect.left + rect.width / 2;
-        const cardOnLeft = cardCenterX < window.innerWidth / 2;
-        const estimatedHeight = 430;
-        const clampedTop = Math.max(66, Math.min(window.innerHeight - estimatedHeight - 20, rect.top));
-        if (cardOnLeft && window.innerWidth - rect.right >= 340) {
-          // Beside right edge of left panel (past capsule toggle, over open map, zero blur)
-          setPickerPos({ isMobile: false, top: clampedTop, left: Math.round(rect.right + 42) });
-        } else if (!cardOnLeft && rect.left >= 340) {
-          // Beside left edge of right panel (over open map, zero blur)
-          setPickerPos({ isMobile: false, top: clampedTop, right: Math.round(window.innerWidth - rect.left + 16) });
-        } else {
-          setPickerPos({ isMobile: false, top: clampedTop, left: Math.max(16, Math.round((window.innerWidth - 360) / 2)) });
-        }
-      }
+      window.dispatchEvent(
+        new CustomEvent("ubus-open-quick-ride", {
+          detail: { busNo: timeline.busNo, toggle: true },
+        })
+      );
     }
-    setIsBusPickerOpen(true);
   };
 
   return (
-    <div ref={containerRef} className="flex flex-col min-h-0">
-      {/* Compact Non-Overflowing Quick Bus Row + "More" Side-Picker Trigger */}
+    <div className="flex flex-col min-h-0">
+      {/* Compact Non-Overflowing Quick Bus Row + Unified "More" (Rider Check-In / All Buses) Trigger */}
       <div className="flex items-center justify-between gap-1.5 pb-2">
         <div className="flex items-center gap-1.5 min-w-0 flex-1">
           {quickChips.map((bus) => {
@@ -181,17 +117,16 @@ export default function RouteTimeline({
 
         <button
           type="button"
-          onClick={handleOpenPickerBeside}
+          data-quick-ride-trigger="true"
+          onClick={handleOpenAllBuses}
           className={`px-2.5 h-7 rounded-lg text-[10px] font-black shrink-0 border flex items-center gap-1 transition-all cursor-pointer active:scale-95 ${
-            isBusPickerOpen
-              ? "bg-[#facc15] border-[#facc15] text-black"
-              : isLight
+            isLight
               ? "bg-slate-100 border-slate-300 text-slate-800 hover:bg-slate-200"
               : "bg-[#1f241c] border-[#333a2f] text-[#facc15] hover:bg-[#272e23]"
           }`}
         >
           <span>More</span>
-          <ChevronDown className={`w-3 h-3 transition-transform ${isBusPickerOpen ? "rotate-180" : ""}`} />
+          <ChevronDown className="w-3 h-3" />
         </button>
       </div>
 
@@ -284,7 +219,6 @@ export default function RouteTimeline({
 
               {/* 2. Continuous Vertical Track: Travelled Yellow (Bottom -> Bus), Untravelled Dark/White Milestones (Bus -> Top) */}
               <div className="w-6 shrink-0 flex flex-col items-center relative">
-                {/* Upper Segment Connector (heading up toward Finish) */}
                 {!isTopFinish ? (
                   <div
                     className={`w-[3px] h-2.5 ${
@@ -301,7 +235,6 @@ export default function RouteTimeline({
                   <div className="h-2.5" />
                 )}
 
-                {/* Stop Milestone Node */}
                 {stop.state === "current" ? (
                   <div
                     ref={activeBusAnchorRef}
@@ -328,12 +261,10 @@ export default function RouteTimeline({
                   />
                 )}
 
-                {/* Lower Segment Connector (connecting down toward Start) + En-Route Moving Bus */}
                 {!isBottomStart && (
                   <div className="flex-1 w-full flex flex-col items-center relative min-h-[26px]">
                     {lowerIsBusEnRoute ? (
                       <>
-                        {/* Above bus = untravelled */}
                         <div className={`w-[3px] flex-1 ${isLight ? "bg-slate-300" : "bg-white/25"}`} />
                         <div
                           ref={activeBusAnchorRef}
@@ -342,7 +273,6 @@ export default function RouteTimeline({
                         >
                           <Bus className="w-3 h-3" />
                         </div>
-                        {/* Below bus = travelled yellow */}
                         <div className={`w-[3px] flex-1 ${isLight ? "bg-[#eab308]" : "bg-[#facc15]"}`} />
                       </>
                     ) : (
@@ -470,162 +400,6 @@ export default function RouteTimeline({
           );
         })}
       </div>
-
-      {/* Non-Blurred Floating "All Buses & Shuttles" Picker Anchored Beside Panel */}
-      {isBusPickerOpen &&
-        typeof document !== "undefined" &&
-        createPortal(
-          <div
-            ref={pickerRef}
-            style={
-              pickerPos.isMobile
-                ? { bottom: `${pickerPos.bottom ?? 82}px`, left: "12px", right: "12px" }
-                : {
-                    top: `${pickerPos.top ?? 80}px`,
-                    ...(pickerPos.left !== undefined ? { left: `${pickerPos.left}px` } : {}),
-                    ...(pickerPos.right !== undefined ? { right: `${pickerPos.right}px` } : {}),
-                  }
-            }
-            className={`fixed z-[800] w-auto md:w-[370px] max-w-md mx-auto md:mx-0 rounded-2xl border p-4 shadow-[0_20px_50px_rgba(0,0,0,0.45)] space-y-3.5 select-none animate-in fade-in zoom-in-95 duration-150 ${
-              isLight
-                ? "bg-white border-slate-200 text-slate-900"
-                : "bg-[#161916] border-[#2f352d] text-white"
-            }`}
-          >
-            {/* Header */}
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-[#facc15] text-black flex items-center justify-center shrink-0">
-                  <Bus className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-black leading-snug">All Buses & Shuttles</h3>
-                  <p className={`text-[10px] ${isLight ? "text-slate-500" : "text-slate-400"}`}>
-                    Tap any bus to track live milestones
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"))}
-                  className={`h-7 px-2.5 rounded-lg text-[10px] font-black border flex items-center gap-1 cursor-pointer active:scale-95 transition-all ${
-                    isLight
-                      ? "bg-slate-100 border-slate-200 text-slate-800 hover:bg-slate-200"
-                      : "bg-[#1d211c] border-[#2f352d] text-[#facc15] hover:bg-[#262c24]"
-                  }`}
-                  title="Toggle ascending or descending bus order"
-                >
-                  <ArrowUpDown className="w-3 h-3" />
-                  <span>{sortOrder === "asc" ? "1 → 32" : "32 → 1"}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsBusPickerOpen(false)}
-                  className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
-                    isLight
-                      ? "bg-slate-100 hover:bg-slate-200 text-slate-600"
-                      : "bg-white/5 hover:bg-white/10 text-slate-300"
-                  }`}
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            {/* Shuttles First + Sorted Buses List */}
-            <div className="max-h-[50dvh] overflow-y-auto custom-scrollbar space-y-3.5 pr-0.5">
-              <div>
-                <p
-                  className={`text-[10px] font-black uppercase tracking-wider mb-1.5 ${
-                    isLight ? "text-slate-500" : "text-slate-400"
-                  }`}
-                >
-                  Campus Shuttles
-                </p>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {catalog.shuttles.map((item) => {
-                    const active = item.busNo === timeline.busNo;
-                    return (
-                      <button
-                        key={item.busNo}
-                        type="button"
-                        onClick={() => {
-                          onSelectBusNo?.(item.busNo);
-                          setIsBusPickerOpen(false);
-                        }}
-                        className={`p-2 rounded-xl border text-left transition-all cursor-pointer active:scale-95 flex flex-col gap-0.5 ${
-                          active
-                            ? "bg-[#facc15] border-[#facc15] text-black shadow-md"
-                            : isLight
-                            ? "bg-slate-50 border-slate-200 text-slate-900 hover:border-slate-400"
-                            : "bg-[#1c201a] border-[#2c3327] text-white hover:border-[#facc15]/60"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between w-full gap-1">
-                          <span className="text-[11px] font-black truncate">{item.busNo}</span>
-                          {active && <Check className="w-3 h-3 shrink-0" />}
-                        </div>
-                        <span
-                          className={`text-[9px] font-semibold truncate w-full ${
-                            active ? "text-black/80" : isLight ? "text-slate-500" : "text-slate-400"
-                          }`}
-                        >
-                          {item.routeName}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div>
-                <p
-                  className={`text-[10px] font-black uppercase tracking-wider mb-1.5 ${
-                    isLight ? "text-slate-500" : "text-slate-400"
-                  }`}
-                >
-                  Route Buses ({sortOrder === "asc" ? "Ascending" : "Descending"})
-                </p>
-                <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
-                  {catalog.buses.map((item) => {
-                    const active = item.busNo === timeline.busNo;
-                    return (
-                      <button
-                        key={item.busNo}
-                        type="button"
-                        onClick={() => {
-                          onSelectBusNo?.(item.busNo);
-                          setIsBusPickerOpen(false);
-                        }}
-                        className={`p-2 rounded-xl border text-left transition-all cursor-pointer active:scale-95 flex flex-col gap-0.5 ${
-                          active
-                            ? "bg-[#facc15] border-[#facc15] text-black shadow-md"
-                            : isLight
-                            ? "bg-slate-50 border-slate-200 text-slate-900 hover:border-slate-400"
-                            : "bg-[#1c201a] border-[#2c3327] text-white hover:border-[#facc15]/60"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="text-xs font-black tabular-nums">Bus {item.busNo}</span>
-                          {active && <Check className="w-3 h-3 shrink-0" />}
-                        </div>
-                        <span
-                          className={`text-[9px] font-semibold truncate ${
-                            active ? "text-black/75" : isLight ? "text-slate-500" : "text-slate-400"
-                          }`}
-                        >
-                          {item.routeName}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </div>,
-          document.body
-        )}
     </div>
   );
 }

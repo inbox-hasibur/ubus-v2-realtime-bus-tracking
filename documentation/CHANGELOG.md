@@ -2,6 +2,11 @@
 
 All notable changes to **UBUS V2** are documented in this file.
 
+## [2.1.8] - 2026-12-16
+
+### Changed
+- **Unified Companion `"I'm On Bus"` & `"More"` Panel (`QuickRideModal.tsx`, `RouteTimeline.tsx`, `DesktopDashboard.tsx`, `page.tsx`)**: Unified **`More`** in `RouteTimeline` and **`I'm On Bus`** so both toggle the same sleek companion panel on desktop — automatically matching the width, height, and vertical position directly beside the left fullscreen panel (or beside the standard right panel) with zero blur, live bus-switching on tap, `Report Jam`, `Feedback`, swipeable sliders, and centered popup mode on mobile.
+
 ## [2.1.7] - 2026-12-16
 
 ### Changed
