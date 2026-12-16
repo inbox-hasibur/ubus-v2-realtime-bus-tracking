@@ -157,7 +157,7 @@ export default function QuickRideModal({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-[750] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150"
+      className="fixed inset-0 z-[750] bg-black/15 md:bg-transparent flex items-end md:items-start justify-center md:justify-end p-3 pb-20 md:pt-[70px] md:pr-6 md:pb-6 animate-in fade-in duration-150"
     >
       <div
         onClick={(e) => e.stopPropagation()}

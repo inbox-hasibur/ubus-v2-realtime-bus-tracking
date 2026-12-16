@@ -57,6 +57,7 @@
 - [x] Remove multi-colored left bars in `BusSchedule.tsx`, vertically center desktop fullscreen left panel and right map control stack, and add `"Developed by Incode BD"` link (`https://incodebd.com`) at the bottom
 - [x] Add swappable 2-mode (`Nav & ETA` ↔ vertical scrollable `Route Timeline`) experience across desktop panels (`DesktopDashboard.tsx` with 2-dot capsule switcher) and mobile bottom sheet (`BottomBusCard.tsx` + `RouteTimeline.tsx`)
 - [x] Match timeline progress to brand Yellow/White theme and add sorted All-Buses tap grids (`Shuttles` first + `1 -> 32` / `32 -> 1`) via `"More"` modal in `RouteTimeline.tsx` and `QuickRideModal.tsx`
+- [x] Orient `RouteTimeline.tsx` bottom-Start to top-Finish (Yellow travelled vs. dark/white untravelled milestones) and position non-blurred `"More"` / `"I'm On Bus"` bus pickers beside the panel
 - [x] Verify TypeScript (`tsc --noEmit`), ESLint (`npm run lint`), and Next.js production build (`npm run build`)
 
 ## Sprint 7 — Next Up (Pending)

@@ -2,6 +2,12 @@
 
 All notable changes to **UBUS V2** are documented in this file.
 
+## [2.1.7] - 2026-12-16
+
+### Changed
+- **Bottom-Start to Top-Finish Milestone Direction (`RouteTimeline.tsx`)**: Reversed timeline flow so route **Start** sits at the bottom and climbs upward to **Finish** at the top, showing **Travelled** segments & timestamps in Yellow (`#facc15` / `#eab308`) and **Untravelled** segments as crisp dark/white milestone rings & tracks (`white/25` / `slate-300`), while auto-centering the active bus inside the scroll viewport.
+- **Non-Blurred Side-Anchored Bus Pickers (`RouteTimeline.tsx`, `QuickRideModal.tsx`, `DesktopDashboard.tsx`, `BottomBusCard.tsx`)**: Removed backdrop blur and full-screen dimming; clicking **`More`** now floats the sorted `All Buses & Shuttles` card directly beside the active panel over the unblurred map, and `QuickRideModal` docks cleanly without blurring the map.
+
 ## [2.1.6] - 2026-12-16
 
 ### Changed

@@ -72,6 +72,7 @@ export default function BottomBusCard({
     <div className="w-full max-w-lg mx-auto select-none transition-all duration-300">
       {/* --- Main Docked Bottom Sheet with Half-In/Half-Out Up Arrow --- */}
       <div
+        data-timeline-card="true"
         className={`relative backdrop-blur-xl border border-b-0 rounded-t-2xl px-3.5 pt-3 pb-2.5 shadow-[0_-8px_24px_rgba(0,0,0,0.28)] transition-colors ${
           isLight
             ? "bg-white/95 border-slate-200 text-slate-900"

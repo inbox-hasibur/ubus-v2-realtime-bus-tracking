@@ -513,6 +513,7 @@ export default function DesktopDashboard({
             }`}
           >
             <div
+              data-timeline-card="true"
               onTouchStart={handlePanelTouchStart}
               onTouchEnd={handlePanelTouchEnd}
               className={`w-80 lg:w-[340px] max-h-[calc(100vh-195px)] overflow-y-auto custom-scrollbar rounded-2xl p-4 shadow-2xl space-y-3 backdrop-blur-xl border transition-all ${
@@ -1268,6 +1269,7 @@ export default function DesktopDashboard({
 
                 {/* Right: Travel Information Form Panel <-> Swappable Route Timeline */}
                 <div
+                  data-timeline-card="true"
                   onTouchStart={handlePanelTouchStart}
                   onTouchEnd={handlePanelTouchEnd}
                   className={`lg:col-span-5 xl:col-span-4 rounded-xl p-4 sm:p-5 shadow-xl space-y-3.5 border transition-all ${

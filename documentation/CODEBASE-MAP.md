@@ -25,7 +25,7 @@ src/
 │   ├── RightPanel.tsx          # Theme-aware mobile slide-over trip info & navigation form
 │   ├── LocationSearchBar.tsx   # Mobile top floating stop selector & navigation trigger
 │   ├── BottomBusCard.tsx       # Mobile bottom floating card with swappable Summary / vertical scrollable RouteTimeline
-│   ├── RouteTimeline.tsx       # Shared vertical scrollable live stop progression (Yellow/White progress) + More All-Buses modal
+│   ├── RouteTimeline.tsx       # Bottom-Start -> Top-Finish vertical timeline (Yellow/White-Dark milestones) + non-blurred side More picker
 │   ├── BusSchedule.tsx         # Hydrated Supabase route list, shuttle/city filter, stop drilldown & Map Track (clean borderless cards)
 │   ├── ClassSchedule.tsx       # Supabase + localStorage student routine, day filter, live countdown & departure helper
 │   ├── DriverCockpit.tsx       # Redesigned driver GPS & shuttle broadcaster, road incident & occupancy cockpit
