@@ -39,7 +39,7 @@ Quick reference for fixing layout, responsiveness, theme, and visual bugs.
 | Area | File | Key Elements / Classes |
 | :--- | :--- | :--- |
 | Global CSS & Map Markers | `src/app/globals.css` | `.bus-marker-badge`, `.bus-marker-pointer`, `.user-gps-marker`, `.user-pulse-ring` |
-| Header & Mobile Menu | `src/components/TopNavbar.tsx` | Elevated sticky header (`shadow-md`/`shadow-lg`), logo home reset (`ubus-go-home`), centered `menu` pill (`< lg`), right-aligned theme toggle |
+| Header & Mobile Menu | `src/components/TopNavbar.tsx` | Unified `h-8 rounded-xl` toolbar controls (`Map`, `Departure`, `Classes`, `About & Team`, `Driver App`, `Theme`, `Auth`) & redesigned 2x2 grid navigation drawer |
 | Mobile Bottom Nav | `src/components/MobileBottomNav.tsx` | Fixed `bottom-0 z-40` 5-slot bar (`Map`, `Departure`, raised yellow Track FAB, `Classes`, `Settings`) |
 | Desktop Frame | `src/components/DesktopDashboard.tsx` | Full-bleed `w-full` block, aligned sidebar (`Map`, `Departure`, `Classes`, `Driver App`, `Settings`), `Route Timeline` default (`Nav & ETA` swapper + 2-dot capsule in fullscreen) |
 | Map & Layers Popover | `src/components/Map.tsx` & `MapLibreView.tsx` | Vertically centered desktop right-side control stack (`Compass`, `Campus`, `Fit Buses`, `GPS`, `+/-`, `<Layers />`) opening a Google-Maps-style Map Type, 2D/3D, Overpass & Routing popover |
@@ -49,7 +49,7 @@ Quick reference for fixing layout, responsiveness, theme, and visual bugs.
 | Mobile Search Bar | `src/components/LocationSearchBar.tsx` | `max-w-md`, mode switcher (`Current` / `Destination`), stop dropdown |
 | Mobile Bottom Card | `src/components/BottomBusCard.tsx` | Docked `rounded-t-2xl` bottom sheet (`bottom-0 inset-x-0`), `-top-3` arrow handle, `Route Timeline` default & Summary swipeable views |
 | Route Progression Timeline | `src/components/RouteTimeline.tsx` | Bottom-Start to Top-Finish progression with Yellow travelled & dark/white untravelled milestones, `"More"` trigger opening unified companion bus panel, and map jumps |
-| Mobile Trip Drawer | `src/components/RightPanel.tsx` | Theme-aware slide-over panel triggered by `SlidersHorizontal` button |
+| Mobile Trip Drawer | `src/components/RightPanel.tsx` | Left-sliding compact trip & telemetry card (`top-[90px] max-w-[348px] max-h-[calc(100%-174px)]`) triggered from top-left `<SlidersHorizontal />` |
 | Bus Timetable | `src/components/BusSchedule.tsx` | Hydrated Supabase routes, `All / Shuttles / City Routes` filter, stop drilldown & `Track` map jump |
 | Class Routine | `src/components/ClassSchedule.tsx` | Supabase + localStorage persistence, day filter, live countdowns, shuttle leave-by banner & CRUD |
 

@@ -60,6 +60,7 @@
 - [x] Orient `RouteTimeline.tsx` bottom-Start to top-Finish (Yellow travelled vs. dark/white untravelled milestones) and position non-blurred `"More"` / `"I'm On Bus"` bus pickers beside the panel
 - [x] Unify `RouteTimeline` `"More"` trigger with `QuickRideModal` (`I'm On Bus`) as a size-matched side companion card on desktop (with bus list, Report Jam & Feedback tabs) and popup on mobile
 - [x] Align desktop nav/sidebar icons and tab names with mobile (`Map`, `Departure`, `Classes`, `Driver App`, `Settings`) and set **`Route Timeline`** as default view
+- [x] Unify navbar/toolbar control heights (`h-8`/`h-9 rounded-xl`), match `<Clock />` & `<Calendar />` across desktop/mobile, redesign `UBus Menu` drawer, and relocate & resize mobile `RightPanel` to slide from the left
 - [x] Verify TypeScript (`tsc --noEmit`), ESLint (`npm run lint`), and Next.js production build (`npm run build`)
 
 ## Sprint 7 — Next Up (Pending)

@@ -2,6 +2,14 @@
 
 All notable changes to **UBUS V2** are documented in this file.
 
+## [2.2.0] - 2026-12-17
+
+### Changed
+- **Unified Design System & Nav Control Sizing (`TopNavbar.tsx`, `page.tsx`, `DesktopDashboard.tsx`)**: Standardized every navbar and toolbar pill/button to uniform **`h-8 rounded-xl`** (`TopNavbar` & Mobile bar) and **`h-9 rounded-xl`** (Desktop subheader/fullscreen), fixing mismatched capsule vs. curved-rectangle heights & radii.
+- **Redesigned `UBus Menu` Drawer (`TopNavbar.tsx`)**: Replaced stacked full-width banners with a clean `2x2` icon tile grid (`Map`, `Departure`, `Classes`, `Driver App`), structured list rows (`Notices`, `Appearance Mode`, `About & Team`, `Settings`), and aligned account footer.
+- **Synchronized Time & Date Icons (`DesktopDashboard.tsx`, `page.tsx`)**: Added `<Clock />` and `<Calendar />` icons to standard desktop subheader pills and unified `<Clock />` to match `<Calendar />` in subtle neutral slate color (`text-slate-500` / `text-slate-400`) across all views.
+- **Mobile Left-Side Compact `RightPanel` (`page.tsx`, `RightPanel.tsx`, `QuickRideModal.tsx`)**: Moved the `<SlidersHorizontal />` Trip toggle button to the left of `<Clock />` in the mobile top bar, and converted `RightPanel` into a sleek left-sliding floating card (`top-[90px]`, `max-h-[calc(100%-174px)]`) matching `QuickRideModal` proportions with zero top or bottom overlap.
+
 ## [2.1.9] - 2026-12-16
 
 ### Changed

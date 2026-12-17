@@ -314,22 +314,22 @@ export default function DesktopDashboard({
             />
           </div>
 
-          {/* TOP-LEFT OVERLAY: Theme-aware Time & Date Badges */}
+          {/* TOP-LEFT OVERLAY: Theme-aware Time & Date Badges (Unified icon color & h-9 rounded-xl) */}
           <div className="absolute top-4 left-4 z-20 flex items-center gap-2">
-            <div className={`px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-lg border backdrop-blur-md flex items-center gap-1.5 tabular-nums ${
+            <div className={`h-9 px-3 rounded-xl text-xs font-bold shadow-lg border backdrop-blur-md flex items-center gap-1.5 tabular-nums ${
               theme === "light"
                 ? "bg-white/95 border-slate-200 text-slate-900"
                 : "bg-[#1c1f1a]/95 border-[#2c3327] text-white"
             }`}>
-              <Clock className="w-3.5 h-3.5 text-[#facc15]" />
+              <Clock className={`w-3.5 h-3.5 shrink-0 ${theme === "light" ? "text-slate-500" : "text-slate-400"}`} />
               <span>{currentTime}</span>
             </div>
-            <div className={`px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-lg border backdrop-blur-md flex items-center gap-1.5 tabular-nums ${
+            <div className={`h-9 px-3 rounded-xl text-xs font-bold shadow-lg border backdrop-blur-md flex items-center gap-1.5 tabular-nums ${
               theme === "light"
                 ? "bg-white/95 border-slate-200 text-slate-900"
                 : "bg-[#1c1f1a]/95 border-[#2c3327] text-white"
             }`}>
-              <Calendar className="w-3.5 h-3.5 text-slate-400" />
+              <Calendar className={`w-3.5 h-3.5 shrink-0 ${theme === "light" ? "text-slate-500" : "text-slate-400"}`} />
               <span>{currentDate}</span>
             </div>
           </div>
@@ -1089,21 +1089,23 @@ export default function DesktopDashboard({
           }`}>
             <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
               {/* Time Badge */}
-              <div className={`h-9 px-3 rounded-xl text-xs font-bold border flex items-center tabular-nums ${
+              <div className={`h-9 px-3 rounded-xl text-xs font-bold border flex items-center gap-1.5 tabular-nums ${
                 theme === "light"
                   ? "bg-slate-100 border-slate-200 text-slate-800"
                   : "bg-[#1c201a] border-[#2c3327] text-slate-200"
               }`}>
-                {currentTime}
+                <Clock className={`w-3.5 h-3.5 shrink-0 ${theme === "light" ? "text-slate-500" : "text-slate-400"}`} />
+                <span>{currentTime}</span>
               </div>
 
               {/* Date Badge */}
-              <div className={`hidden sm:flex h-9 px-3 rounded-xl text-xs font-bold border items-center tabular-nums ${
+              <div className={`hidden sm:flex h-9 px-3 rounded-xl text-xs font-bold border items-center gap-1.5 tabular-nums ${
                 theme === "light"
                   ? "bg-slate-100 border-slate-200 text-slate-800"
                   : "bg-[#1c201a] border-[#2c3327] text-slate-200"
               }`}>
-                {currentDate}
+                <Calendar className={`w-3.5 h-3.5 shrink-0 ${theme === "light" ? "text-slate-500" : "text-slate-400"}`} />
+                <span>{currentDate}</span>
               </div>
 
               {/* Weather & Road Status */}

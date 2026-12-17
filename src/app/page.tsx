@@ -735,23 +735,38 @@ export default function App() {
                     />
                   </div>
 
-                  {/* Top Overlay: Live Time, Date, On Bus, Notice Bell & Trip Settings */}
-                  <div className="absolute top-2 left-2.5 right-2.5 z-[450] flex items-center justify-between gap-2 pointer-events-auto">
+                  {/* Top Overlay: Left [Trip Panel Toggle, Time, Date] & Right [On Bus, Notice Bell] */}
+                  <div className="absolute top-2 left-2.5 right-2.5 z-[450] flex items-center justify-between gap-1.5 pointer-events-auto">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <div className={`h-8 text-[10px] font-bold px-2 rounded-lg border shadow-md backdrop-blur-md flex items-center gap-1 shrink-0 tabular-nums ${
+                      <button
+                        type="button"
+                        onClick={() => setIsRightPanelOpen((prev) => !prev)}
+                        title="Trip Details & Route Form"
+                        aria-expanded={isRightPanelOpen}
+                        className={`w-8 h-8 rounded-xl border shadow-md backdrop-blur-md flex items-center justify-center shrink-0 active:scale-95 transition-all cursor-pointer ${
+                          isRightPanelOpen
+                            ? "bg-[#facc15] border-[#facc15] text-black"
+                            : appTheme === "light"
+                            ? "bg-white/95 border-slate-200 text-slate-700"
+                            : "bg-[#141613]/90 border-[#2c3327] text-slate-200"
+                        }`}
+                      >
+                        <SlidersHorizontal className="w-3.5 h-3.5" />
+                      </button>
+                      <div className={`h-8 text-[10px] font-bold px-2 rounded-xl border shadow-md backdrop-blur-md flex items-center gap-1 shrink-0 tabular-nums ${
                         appTheme === "light"
                           ? "bg-white/95 border-slate-200 text-slate-800"
                           : "bg-[#141613]/90 border-[#2c3327] text-slate-200"
                       }`}>
-                        <Clock className="w-3 h-3 text-[#facc15] shrink-0" />
+                        <Clock className={`w-3 h-3 shrink-0 ${appTheme === "light" ? "text-slate-500" : "text-slate-400"}`} />
                         <span>{mobileTime}</span>
                       </div>
-                      <div className={`h-8 text-[10px] font-bold px-2 rounded-lg border shadow-md backdrop-blur-md flex items-center gap-1 shrink-0 tabular-nums ${
+                      <div className={`h-8 text-[10px] font-bold px-2 rounded-xl border shadow-md backdrop-blur-md flex items-center gap-1 shrink-0 tabular-nums ${
                         appTheme === "light"
                           ? "bg-white/95 border-slate-200 text-slate-800"
                           : "bg-[#141613]/90 border-[#2c3327] text-slate-200"
                       }`}>
-                        <Calendar className="w-3 h-3 text-slate-400 shrink-0" />
+                        <Calendar className={`w-3 h-3 shrink-0 ${appTheme === "light" ? "text-slate-500" : "text-slate-400"}`} />
                         <span>{mobileDate}</span>
                       </div>
                     </div>
@@ -762,7 +777,7 @@ export default function App() {
                         data-quick-ride-trigger="true"
                         onClick={() => setIsQuickRideOpen((prev) => !prev)}
                         title="I'm On This Bus / Report Jam"
-                        className={`h-8 px-2.5 rounded-lg border shadow-md backdrop-blur-md flex items-center gap-1 text-[11px] font-black active:scale-95 transition-all ${
+                        className={`h-8 px-2.5 rounded-xl border shadow-md backdrop-blur-md flex items-center gap-1 text-[11px] font-black active:scale-95 transition-all cursor-pointer ${
                           isSharingRide
                             ? "bg-sky-600 border-sky-500 text-white"
                             : appTheme === "light"
@@ -774,9 +789,10 @@ export default function App() {
                         <span>{isSharingRide ? sharingBusNo : "On Bus"}</span>
                       </button>
                       <button
+                        type="button"
                         onClick={() => setIsNoticeBoardOpen(true)}
                         title="Notices & Alerts"
-                        className={`relative w-8 h-8 rounded-lg border shadow-md backdrop-blur-md flex items-center justify-center active:scale-95 transition-all ${
+                        className={`relative w-8 h-8 rounded-xl border shadow-md backdrop-blur-md flex items-center justify-center active:scale-95 transition-all cursor-pointer ${
                           appTheme === "light"
                             ? "bg-white/95 border-slate-200 text-slate-700"
                             : "bg-[#141613]/90 border-[#2c3327] text-[#facc15]"
@@ -784,17 +800,6 @@ export default function App() {
                       >
                         <Bell className="w-3.5 h-3.5" />
                         <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-[#facc15] rounded-full" />
-                      </button>
-                      <button
-                        onClick={() => setIsRightPanelOpen(!isRightPanelOpen)}
-                        title="Trip Details & Route Form"
-                        className={`w-8 h-8 rounded-lg border shadow-md backdrop-blur-md flex items-center justify-center active:scale-95 transition-all ${
-                          appTheme === "light"
-                            ? "bg-white/95 border-slate-200 text-slate-700"
-                            : "bg-[#141613]/90 border-[#2c3327] text-slate-200"
-                        }`}
-                      >
-                        <SlidersHorizontal className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>

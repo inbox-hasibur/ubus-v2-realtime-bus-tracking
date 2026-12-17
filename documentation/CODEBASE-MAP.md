@@ -15,14 +15,14 @@ src/
 │   ├── api/chat/route.ts       # POST Gemini-powered UBus AI Assistant endpoint (with local fallback)
 │   └── api/scan-schedule/route.ts # POST Gemini Vision routine image OCR endpoint
 ├── components/
-│   ├── TopNavbar.tsx           # Elevated sticky header (Map, Departure, Classes, About & Team, Driver App), logo home nav, theme toggle
+│   ├── TopNavbar.tsx           # Unified h-8 rounded-xl header, redesigned 2x2 grid menu drawer, theme toggle & auth triggers
 │   ├── MobileBottomNav.tsx     # Mobile 5-slot bottom nav bar (Map, Departure, Track FAB, Classes, Settings)
-│   ├── DesktopDashboard.tsx    # Full-bleed dashboard (Map, Departure, Classes, Driver App, Settings) + Route Timeline default panel & fullscreen overlay
+│   ├── DesktopDashboard.tsx    # Full-bleed dashboard (Map, Departure, Classes, Driver App, Settings), Clock/Calendar icons, Route Timeline default
 │   ├── LiveFleetBar.tsx        # Reusable fleet/shuttle strip component with source/freshness badges
 │   ├── QuickRideModal.tsx      # Unified side-companion / mobile-popup card (All Buses grid + GPS sharing + Jam & Feedback tabs)
 │   ├── Map.tsx                 # Dual-engine map wrapper (Leaflet 2D + MapLibre 3D), Google-style side Layers popover, crowd fusion
 │   ├── MapLibreView.tsx        # MapLibre GL 3D vector renderer + fused fleet markers + shared layerControl slot
-│   ├── RightPanel.tsx          # Theme-aware mobile slide-over trip info & navigation form
+│   ├── RightPanel.tsx          # Compact left-sliding mobile Trip Route & Telemetry card bounded cleanly between search & bottom sheet
 │   ├── LocationSearchBar.tsx   # Mobile top floating stop selector & navigation trigger
 │   ├── BottomBusCard.tsx       # Mobile bottom floating card with swappable Summary / vertical scrollable RouteTimeline
 │   ├── RouteTimeline.tsx       # Bottom-Start -> Top-Finish vertical timeline (Yellow/White-Dark milestones) + More trigger

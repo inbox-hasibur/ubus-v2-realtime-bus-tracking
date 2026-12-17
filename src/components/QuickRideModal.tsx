@@ -317,7 +317,7 @@ export default function QuickRideModal({
             ? "fixed slide-in-from-right-4"
             : layout.isDesktopAnchored
             ? "fixed"
-            : "relative w-full max-w-md max-h-[82dvh] zoom-in-95"
+            : "relative w-full max-w-[356px] max-h-[calc(100dvh-200px)] zoom-in-95"
         } ${
           isLight ? "bg-white/95 border-slate-200 text-slate-900" : "bg-[#161916]/95 border-[#262a25] text-white"
         } backdrop-blur-xl`}
