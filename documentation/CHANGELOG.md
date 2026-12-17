@@ -2,6 +2,12 @@
 
 All notable changes to **UBUS V2** are documented in this file.
 
+## [2.2.1] - 2026-12-18
+
+### Changed
+- **Cleaned Up Main Navigation (`TopNavbar.tsx`, `DesktopDashboard.tsx`)**: Removed `Driver App` from the Desktop navbar, left sidebar, Fullscreen dropdown, and `UBus Menu` `2x2` grid (`Map`, `Departure`, `Classes`, `Settings`) so Desktop navigation aligns cleanly with Mobile bottom navigation.
+- **Redesigned `Settings` with 3-Dashboard Slider (`Settings.tsx`, `page.tsx`)**: Rebuilt `Settings` following UBus design principles and Light/Dark theme parity with a swipeable **`User` | `Driver` | `Admin`** role slider — offering a practical **User** preferences hub (Account, Theme, 2D/3D Map Engine, Shake-to-Report, Quick Rider Shortcuts), an embedded **Driver** GPS Telemetry Cockpit (`DriverCockpit`), and a Light/Dark theme-synced **Admin** Portal (Hardware/YOLO Simulator, Supabase Route CRUD, Emergency Broadcasts).
+
 ## [2.2.0] - 2026-12-17
 
 ### Changed

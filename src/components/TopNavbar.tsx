@@ -9,7 +9,6 @@ import {
   Moon,
   Map as MapIcon,
   Calendar,
-  Navigation,
   Settings,
   Users,
   X,
@@ -30,7 +29,6 @@ interface TopNavbarProps {
 export default function TopNavbar({
   activeTab,
   setActiveTab,
-  onOpenDriver,
   onOpenAuth,
   onOpenNotices,
 }: TopNavbarProps) {
@@ -97,16 +95,12 @@ export default function TopNavbar({
         .toUpperCase()
     : "MM";
 
-  const navPillClass = (isActive: boolean, accentDriver = false) =>
+  const navPillClass = (isActive: boolean) =>
     `h-8 px-3 rounded-xl text-xs font-bold flex items-center transition-all cursor-pointer ${
       isActive
         ? isLight
           ? "bg-slate-100 text-slate-950 font-black border border-slate-300"
           : "bg-[#1f241d] text-[#facc15] font-black border border-[#2f382b]"
-        : accentDriver
-        ? isLight
-          ? "text-amber-700 hover:bg-amber-50"
-          : "text-amber-400 hover:text-amber-300 hover:bg-[#1a1d18]"
         : isLight
         ? "text-slate-600 hover:text-slate-950 hover:bg-slate-100/70"
         : "text-slate-300 hover:text-[#facc15] hover:bg-[#1a1d18]"
@@ -161,16 +155,6 @@ export default function TopNavbar({
           </button>
           <button type="button" onClick={() => handleNav("about")} className={navPillClass(activeTab === "about")}>
             About & Team
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              if (onOpenDriver) onOpenDriver();
-              else handleNav("driver");
-            }}
-            className={navPillClass(activeTab === "driver", true)}
-          >
-            Driver App
           </button>
         </nav>
 
@@ -341,13 +325,13 @@ export default function TopNavbar({
               </button>
             </div>
 
-            {/* Primary Navigation 2x2 Tile Grid */}
+            {/* Primary Navigation 2x2 Tile Grid (Matched with Mobile Bottom Nav) */}
             <div className="grid grid-cols-2 gap-2">
               {[
                 { id: "dashboard", label: "Map", sub: "Live tracker", icon: MapIcon },
                 { id: "schedule", label: "Departure", sub: "Bus timetable", icon: Bus },
                 { id: "class", label: "Classes", sub: "My routine", icon: Calendar },
-                { id: "driver", label: "Driver App", sub: "GPS broadcast", icon: Navigation, isDriver: true },
+                { id: "settings", label: "Settings", sub: "User, Driver, Admin", icon: Settings },
               ].map((item) => {
                 const Icon = item.icon;
                 const active = activeTab === item.id;
@@ -355,14 +339,7 @@ export default function TopNavbar({
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => {
-                      if (item.isDriver && onOpenDriver) {
-                        setIsMenuOpen(false);
-                        onOpenDriver();
-                      } else {
-                        handleNav(item.id);
-                      }
-                    }}
+                    onClick={() => handleNav(item.id)}
                     className={`p-3 rounded-xl border text-left flex items-center gap-2.5 transition-all cursor-pointer active:scale-95 ${
                       active
                         ? "bg-[#facc15] border-[#facc15] text-black shadow-sm"
@@ -456,24 +433,6 @@ export default function TopNavbar({
                 <span className="flex items-center gap-2.5">
                   <Users className="w-4 h-4 text-sky-500" />
                   <span>About & Team</span>
-                </span>
-                <ChevronRight className="w-3.5 h-3.5 opacity-60" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleNav("settings")}
-                className={`w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-bold transition-colors cursor-pointer ${
-                  activeTab === "settings"
-                    ? "text-[#eab308] font-black"
-                    : isLight
-                    ? "hover:bg-slate-100 text-slate-800"
-                    : "hover:bg-white/[0.04] text-slate-200"
-                }`}
-              >
-                <span className="flex items-center gap-2.5">
-                  <Settings className="w-4 h-4 text-slate-400" />
-                  <span>Settings</span>
                 </span>
                 <ChevronRight className="w-3.5 h-3.5 opacity-60" />
               </button>

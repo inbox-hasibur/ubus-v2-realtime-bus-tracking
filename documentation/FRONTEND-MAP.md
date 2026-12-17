@@ -39,9 +39,9 @@ Quick reference for fixing layout, responsiveness, theme, and visual bugs.
 | Area | File | Key Elements / Classes |
 | :--- | :--- | :--- |
 | Global CSS & Map Markers | `src/app/globals.css` | `.bus-marker-badge`, `.bus-marker-pointer`, `.user-gps-marker`, `.user-pulse-ring` |
-| Header & Mobile Menu | `src/components/TopNavbar.tsx` | Unified `h-8 rounded-xl` toolbar controls (`Map`, `Departure`, `Classes`, `About & Team`, `Driver App`, `Theme`, `Auth`) & redesigned 2x2 grid navigation drawer |
+| Header & Mobile Menu | `src/components/TopNavbar.tsx` | Unified `h-8 rounded-xl` toolbar controls (`Map`, `Departure`, `Classes`, `About & Team`, `Theme`, `Auth`) & redesigned `2x2` menu (`Map`, `Departure`, `Classes`, `Settings`) |
 | Mobile Bottom Nav | `src/components/MobileBottomNav.tsx` | Fixed `bottom-0 z-40` 5-slot bar (`Map`, `Departure`, raised yellow Track FAB, `Classes`, `Settings`) |
-| Desktop Frame | `src/components/DesktopDashboard.tsx` | Full-bleed `w-full` block, aligned sidebar (`Map`, `Departure`, `Classes`, `Driver App`, `Settings`), `Route Timeline` default (`Nav & ETA` swapper + 2-dot capsule in fullscreen) |
+| Desktop Frame | `src/components/DesktopDashboard.tsx` | Full-bleed `w-full` block, aligned sidebar (`Map`, `Departure`, `Classes`, `Settings`, `Support`), `Route Timeline` default (`Nav & ETA` swapper + 2-dot capsule in fullscreen) |
 | Map & Layers Popover | `src/components/Map.tsx` & `MapLibreView.tsx` | Vertically centered desktop right-side control stack (`Compass`, `Campus`, `Fit Buses`, `GPS`, `+/-`, `<Layers />`) opening a Google-Maps-style Map Type, 2D/3D, Overpass & Routing popover |
 | Rider Check-In & Shake | `src/components/QuickRideModal.tsx` & `src/hooks/useShakeDetector.ts` | Unified side-companion panel on desktop (`More` & `I'm On Bus`) matching panel size beside timeline (mobile popup), with all-bus grid, GPS share, jam & feedback tabs |
 | About & Team | `src/components/LandingPage.tsx` | Minimal theme-aware overview, 3-card highlights, testimonials, team, `/api/crowd` contact form, and `Incode BD` credit link |
@@ -52,6 +52,7 @@ Quick reference for fixing layout, responsiveness, theme, and visual bugs.
 | Mobile Trip Drawer | `src/components/RightPanel.tsx` | Left-sliding compact trip & telemetry card (`top-[90px] max-w-[348px] max-h-[calc(100%-174px)]`) triggered from top-left `<SlidersHorizontal />` |
 | Bus Timetable | `src/components/BusSchedule.tsx` | Hydrated Supabase routes, `All / Shuttles / City Routes` filter, stop drilldown & `Track` map jump |
 | Class Routine | `src/components/ClassSchedule.tsx` | Supabase + localStorage persistence, day filter, live countdowns, shuttle leave-by banner & CRUD |
+| Settings & Role Hubs | `src/components/Settings.tsx` | 3-Role Dashboard Slider (**`User` | `Driver` | `Admin`**) with User preferences, embedded `DriverCockpit`, and Light/Dark-synced Admin console |
 
 ## 5. Design System Principles
 - **Typography & Line Spacing**: Root uses `Geist` (`--font-geist-sans`) with `leading-relaxed` (`1.625`) on descriptions, `leading-snug` on card headings, and `tabular-nums` on live clocks, stopwatches, speeds, and ETAs.

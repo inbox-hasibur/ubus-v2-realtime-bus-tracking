@@ -17,7 +17,7 @@ src/
 ├── components/
 │   ├── TopNavbar.tsx           # Unified h-8 rounded-xl header, redesigned 2x2 grid menu drawer, theme toggle & auth triggers
 │   ├── MobileBottomNav.tsx     # Mobile 5-slot bottom nav bar (Map, Departure, Track FAB, Classes, Settings)
-│   ├── DesktopDashboard.tsx    # Full-bleed dashboard (Map, Departure, Classes, Driver App, Settings), Clock/Calendar icons, Route Timeline default
+│   ├── DesktopDashboard.tsx    # Full-bleed dashboard (Map, Departure, Classes, Settings, Support), Clock/Calendar icons, Route Timeline default
 │   ├── LiveFleetBar.tsx        # Reusable fleet/shuttle strip component with source/freshness badges
 │   ├── QuickRideModal.tsx      # Unified side-companion / mobile-popup card (All Buses grid + GPS sharing + Jam & Feedback tabs)
 │   ├── Map.tsx                 # Dual-engine map wrapper (Leaflet 2D + MapLibre 3D), Google-style side Layers popover, crowd fusion
@@ -29,7 +29,7 @@ src/
 │   ├── BusSchedule.tsx         # Hydrated Supabase route list, shuttle/city filter, stop drilldown & Map Track (clean borderless cards)
 │   ├── ClassSchedule.tsx       # Supabase + localStorage student routine, day filter, live countdown & departure helper
 │   ├── DriverCockpit.tsx       # Redesigned driver GPS & shuttle broadcaster, road incident & occupancy cockpit
-│   ├── Settings.tsx            # Admin route CRUD (Supabase `routes`) & system overview
+│   ├── Settings.tsx            # Redesigned 3-Dashboard Slider (User Preferences | Driver Cockpit | Admin Control, Light/Dark synced)
 │   ├── AuthModal.tsx           # Theme-aware Login / Sign-up modal (Supabase Auth + localStorage student_id)
 │   ├── NoticeBoardModal.tsx    # Theme-aware Notice Board merging live /api/crowd jam alerts & campus notices
 │   ├── LandingPage.tsx         # About & Team overview, /api/crowd connected contact form & Incode BD credit link
@@ -94,7 +94,7 @@ src/
   - `src/app/driver/page.tsx` (`DriverPage`): owns `theme` and renders `DriverCockpit`.
 - **State & Persistence**:
   - `localStorage`: `ubus_theme` (`"dark" | "light"`), `student_id`, `user_display_name`.
-  - `window` events: `set-map-theme`, `set-app-theme`, `track-user`, `toggle-map-layer`, `user-location`, `ubus-go-home`, `switch-map-engine`, `ubus-engine-changed`, `ubus-crowd-updated`, `ubus-track-route`, `ubus-focus-stop`, `ubus-open-quick-ride`.
+  - `window` events: `set-map-theme`, `set-app-theme`, `track-user`, `toggle-map-layer`, `user-location`, `ubus-go-home`, `switch-map-engine`, `ubus-engine-changed`, `ubus-crowd-updated`, `ubus-track-route`, `ubus-focus-stop`, `ubus-open-quick-ride`, `ubus-open-notices`, `ubus-open-auth`, `ubus-set-shake`, `ubus-go-tab`.
 - **CSS**:
   - `src/app/globals.css`: `@import "tailwindcss"`, `.bus-marker-badge`, `.bus-marker-pointer`, `.leaflet-interactive`, `.user-gps-marker`, `.user-pulse-ring`, `.user-dot`.
   - Tailwind CSS v4 inline utility classes across all components.

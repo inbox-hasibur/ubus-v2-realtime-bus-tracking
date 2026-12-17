@@ -324,7 +324,34 @@ export default function App() {
       }
     };
     window.addEventListener("ubus-open-quick-ride", handleOpenQuickRide);
-    return () => window.removeEventListener("ubus-open-quick-ride", handleOpenQuickRide);
+    const handleOpenNotices = () => setIsNoticeBoardOpen(true);
+    const handleOpenAuth = (e: Event) => {
+      const custom = e as CustomEvent<{ mode?: "login" | "signup" }>;
+      setAuthModal({ isOpen: true, mode: custom.detail?.mode || "login" });
+    };
+    const handleSetShake = (e: Event) => {
+      const custom = e as CustomEvent<boolean>;
+      const next = Boolean(custom.detail);
+      setShakeEnabled(next);
+      if (typeof window !== "undefined") {
+        localStorage.setItem("ubus_shake_enabled", String(next));
+      }
+    };
+    const handleGoTab = (e: Event) => {
+      const custom = e as CustomEvent<string>;
+      if (custom.detail) setActiveTab(custom.detail);
+    };
+    window.addEventListener("ubus-open-notices", handleOpenNotices);
+    window.addEventListener("ubus-open-auth", handleOpenAuth);
+    window.addEventListener("ubus-set-shake", handleSetShake);
+    window.addEventListener("ubus-go-tab", handleGoTab);
+    return () => {
+      window.removeEventListener("ubus-open-quick-ride", handleOpenQuickRide);
+      window.removeEventListener("ubus-open-notices", handleOpenNotices);
+      window.removeEventListener("ubus-open-auth", handleOpenAuth);
+      window.removeEventListener("ubus-set-shake", handleSetShake);
+      window.removeEventListener("ubus-go-tab", handleGoTab);
+    };
   }, []);
 
   // Live time & date for mobile top bar
@@ -929,13 +956,12 @@ export default function App() {
         onStopSharingRide={handleStopSharingRide}
         shakeEnabled={shakeEnabled}
         onToggleShake={() => {
-          setShakeEnabled((prev) => {
-            const next = !prev;
-            if (typeof window !== "undefined") {
-              localStorage.setItem("ubus_shake_enabled", String(next));
-            }
-            return next;
-          });
+          const next = !shakeEnabled;
+          setShakeEnabled(next);
+          if (typeof window !== "undefined") {
+            localStorage.setItem("ubus_shake_enabled", String(next));
+            window.dispatchEvent(new CustomEvent("ubus-shake-changed", { detail: next }));
+          }
         }}
         onCrowdUpdated={refreshCrowdSignals}
       />
